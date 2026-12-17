@@ -73,8 +73,23 @@ const i18n = {
     "quote.sub": "Four quick questions. We'll reply by text or call with your exact price and delivery time — usually within about 15 minutes.",
     "quote.hint": "Tip: include your debris type so the quote is exact the first time.",
     "quote.step": "Step",
+    "quote.step1": "Location",
+    "quote.step2": "Size",
+    "quote.step3": "Details",
+    "quote.step4": "Send",
+    "quote.progressLabel": "Quote progress",
+    "quote.progressValue": "Step {step} of 4: {label}",
     "quote.zipLabel": "Delivery ZIP code",
     "quote.zipHelp": "We serve Fresno, Clovis, and nearby. Outside that? We'll confirm.",
+    "quote.zipErr": "Enter a 5-digit ZIP.",
+    "quote.zipCore": "Within core service area (Fresno/Clovis).",
+    "quote.zipOutside": "Outside core area — we’ll confirm availability by text/call.",
+    "quote.errZipEmpty": "Enter a 5-digit delivery ZIP code to continue.",
+    "quote.errZipInvalid": "Enter a valid 5-digit ZIP code to continue.",
+    "quote.errSize": "Choose a dumpster size to continue.",
+    "quote.errDebris": "Choose a debris type to continue.",
+    "quote.copied": "Copied",
+    "quote.copyFailed": "Copy failed",
     "quote.sizeLabel": "Choose a size",
     "quote.back": "← Back",
     "quote.size14": "Cleanouts · small remodels",
@@ -362,8 +377,23 @@ const i18n = {
     "quote.sub": "Cuatro preguntas rápidas. Respondemos por texto o llamada con su precio exacto y hora de entrega — normalmente en unos 15 minutos.",
     "quote.hint": "Consejo: incluya el tipo de material para que la cotización sea exacta a la primera.",
     "quote.step": "Paso",
+    "quote.step1": "Ubicación",
+    "quote.step2": "Tamaño",
+    "quote.step3": "Detalles",
+    "quote.step4": "Enviar",
+    "quote.progressLabel": "Progreso de la cotización",
+    "quote.progressValue": "Paso {step} de 4: {label}",
     "quote.zipLabel": "Código postal de entrega",
     "quote.zipHelp": "Servimos Fresno, Clovis y alrededores. ¿Está más lejos? Lo confirmamos.",
+    "quote.zipErr": "Ingresa un código postal de 5 dígitos.",
+    "quote.zipCore": "Dentro de la zona principal (Fresno/Clovis).",
+    "quote.zipOutside": "Fuera de la zona principal — confirmamos disponibilidad por texto o llamada.",
+    "quote.errZipEmpty": "Ingresa un código postal de entrega de 5 dígitos para continuar.",
+    "quote.errZipInvalid": "Ingresa un código postal válido de 5 dígitos para continuar.",
+    "quote.errSize": "Elige un tamaño de contenedor para continuar.",
+    "quote.errDebris": "Elige un tipo de material para continuar.",
+    "quote.copied": "Copiado",
+    "quote.copyFailed": "Error al copiar",
     "quote.sizeLabel": "Elija un tamaño",
     "quote.back": "← Atrás",
     "quote.size14": "Limpiezas · remodelaciones pequeñas",
@@ -584,6 +614,36 @@ let lang = (() => {
   catch (e) { return 'en'; }
 })();
 
+function t(key, fallback = "") {
+  return i18n[lang]?.[key] ?? i18n.en?.[key] ?? fallback;
+}
+
+function updateQuoteProgressA11y(currentStep) {
+  const progress = document.getElementById("progress");
+  const stepLabel = document.getElementById("stepLabel");
+  const stepNum = document.getElementById("stepNum");
+  const activeStep = Number(
+    currentStep ??
+    progress?.getAttribute("aria-valuenow") ??
+    stepNum?.textContent ??
+    1
+  ) || 1;
+  const label = t(`quote.step${activeStep}`, "");
+
+  if (stepLabel && label) {
+    stepLabel.textContent = label;
+  }
+  if (progress) {
+    progress.setAttribute("aria-valuenow", String(activeStep));
+    progress.setAttribute("aria-label", t("quote.progressLabel", "Quote progress"));
+    const valueTemplate = t("quote.progressValue", "Step {step} of 4: {label}");
+    progress.setAttribute(
+      "aria-valuetext",
+      valueTemplate.replace("{step}", String(activeStep)).replace("{label}", label)
+    );
+  }
+}
+
 function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.getAttribute("data-i18n");
@@ -591,5 +651,6 @@ function applyLang() {
     if (val) el.textContent = val;
   });
   document.documentElement.lang = lang;
+  updateQuoteProgressA11y();
   try { localStorage.setItem('bigBrosLang', lang); } catch (e) { /* private mode */ }
 }

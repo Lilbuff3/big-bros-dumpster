@@ -700,19 +700,20 @@
               <div id="stepLabel">Location</div>
             </div>
             <div class="mt-3 h-1 rounded-full bg-hairline overflow-hidden">
-              <div id="progress" class="h-full bg-[var(--orange)]" style="width: 25%"></div>
+              <div id="progress" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-label="Quote progress" aria-valuetext="Step 1 of 4: Location" class="h-full bg-[var(--orange)]" style="width: 25%"></div>
             </div>
 
             <form id="quoteForm" class="mt-6 space-y-5" autocomplete="on">
+              <div id="quoteStepError" role="alert" class="quote-step-error"></div>
               <!-- Step 1 -->
               <div class="step" data-step="1">
                 <label class="block font-display text-xl sm:text-2xl font-semibold" for="zip"
                   data-i18n="quote.zipLabel">Delivery ZIP code</label>
-                <input id="zip" name="zip" inputmode="numeric" maxlength="5" placeholder="93611"
+                <input id="zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" aria-describedby="zipHelp" placeholder="93611"
                   class="input mt-3 text-2xl sm:text-3xl font-semibold tracking-widest" />
                 <p id="zipHelp" class="text-sm text-stone mt-2" data-i18n="quote.zipHelp">We serve Fresno, Clovis, and
                   nearby. Outside that? We'll confirm.</p>
-                <div id="zipStatus" class="hidden mt-3 rounded-lg border border-hairline p-3 text-sm"></div>
+                <div id="zipStatus" role="status" aria-live="polite" class="zip-status"></div>
               </div>
 
               <!-- Step 2 -->
@@ -724,13 +725,13 @@
                     Back</button>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
-                  <button type="button" class="sizeBtn card p-5 text-left hover:border-orange transition"
+                  <button type="button" aria-pressed="false" class="sizeBtn card p-5 text-left hover:border-orange transition"
                     data-value="14">
                     <div class="font-display font-semibold text-xl">14 yard <span class="price text-orange-deep">
                         $399</span></div>
                     <div class="text-sm text-stone mt-1" data-i18n="quote.size14">Cleanouts · small remodels</div>
                   </button>
-                  <button type="button" class="sizeBtn card p-5 text-left hover:border-orange transition"
+                  <button type="button" aria-pressed="false" class="sizeBtn card p-5 text-left hover:border-orange transition"
                     data-value="20">
                     <div class="font-display font-semibold text-xl">20 yard <span class="price text-orange-deep">
                         $499</span></div>
@@ -749,13 +750,13 @@
                     Back</button>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-                  <button type="button" class="debrisBtn card p-4 text-left font-medium text-sm hover:border-orange transition"
+                  <button type="button" aria-pressed="false" class="debrisBtn card p-4 text-left font-medium text-sm hover:border-orange transition"
                     data-value="Household junk" data-i18n="debris.household">Household junk</button>
-                  <button type="button" class="debrisBtn card p-4 text-left font-medium text-sm hover:border-orange transition"
+                  <button type="button" aria-pressed="false" class="debrisBtn card p-4 text-left font-medium text-sm hover:border-orange transition"
                     data-value="Construction debris" data-i18n="debris.construction">Construction debris</button>
-                  <button type="button" class="debrisBtn card p-4 text-left font-medium text-sm hover:border-orange transition"
+                  <button type="button" aria-pressed="false" class="debrisBtn card p-4 text-left font-medium text-sm hover:border-orange transition"
                     data-value="Yard waste" data-i18n="debris.yard">Yard waste</button>
-                  <button type="button" class="debrisBtn card p-4 text-left font-medium text-sm hover:border-orange transition"
+                  <button type="button" aria-pressed="false" class="debrisBtn card p-4 text-left font-medium text-sm hover:border-orange transition"
                     data-value="Concrete / dirt (heavy)" data-i18n="debris.heavy">Concrete / dirt (heavy)</button>
                 </div>
                 <input type="hidden" id="debris" name="debris" value="" />
@@ -797,11 +798,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
                   <label class="block">
                     <span class="text-sm text-stone" data-i18n="quote.name">Name</span>
-                    <input id="name" name="name" placeholder="" class="input mt-2" />
+                    <input id="name" name="name" autocomplete="name" placeholder="" class="input mt-2" />
                   </label>
                   <label class="block">
                     <span class="text-sm text-stone" data-i18n="quote.phone">Phone (text ok)</span>
-                    <input id="phone" name="phone" inputmode="tel" placeholder="559..." class="input mt-2" />
+                    <input id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="559..." class="input mt-2" />
                   </label>
                 </div>
                 <label class="block mt-4">
