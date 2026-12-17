@@ -3,6 +3,10 @@ const i18n = {
     "top.sameDay": "Delivering today across Fresno & Clovis",
     "top.family": "Family-owned · Hablamos español",
     "top.dispatchLine": "Talk to a real person:",
+    "nav.skip": "Skip to content",
+    "nav.menu": "Menu",
+    "nav.cleanouts": "Cleanouts",
+    "nav.contractors": "Contractors",
     "nav.sizes": "Sizes & pricing",
     "nav.pricing": "Quick quote",
     "nav.area": "Service area",
@@ -67,8 +71,22 @@ const i18n = {
     "sizes.14desc": "The right call for most home jobs. Not sure? Start here — we'll tell you straight if you need more.",
     "sizes.tip2": "Best when you know you have volume",
     "sizes.20desc": "Renovations and whole-home cleanouts. We'll confirm placement space before we deliver.",
+    "sizes.14title": "14 yard",
+    "sizes.20title": "20 yard",
+    "sizes.14label": "14-yard",
+    "sizes.20label": "20-yard",
+    "sizes.included": "Included in the flat rate",
+    "sizes.includedAlt": "Included — no hidden fees",
+    "sizes.inc1": "Keep it 7+ days (just ask)",
+    "sizes.inc2": "Same-day delivery available",
+    "sizes.inc3": "We take everything",
     "sizes.select": "Choose the 14 yard",
     "sizes.select20": "Choose the 20 yard",
+    "quote.kicker": "QUOTE",
+    "quote.step1": "Location",
+    "quote.step2": "Size",
+    "quote.step3": "Details",
+    "quote.step4": "Send",
     "quote.title": "Get your price in writing",
     "quote.sub": "Four quick questions. We'll reply by text or call with your exact price and delivery time — usually within about 15 minutes.",
     "quote.hint": "Tip: include your debris type so the quote is exact the first time.",
@@ -100,7 +118,7 @@ const i18n = {
     "quote.sendNote": "This opens your text or email app with everything pre-filled.",
     "quote.next": "Next →",
     "pricing.head": "Pricing",
-    "pricing.title": "Pricing with zero fine print",
+    "pricing.title": "One flat price, published",
     "quote.eyebrow": "Let's get your space back",
     "pricing.body": "14 yard: $399 flat. 20 yard: $499 flat. Seven-day rental, delivery, pickup, and disposal included — plus mattresses, appliances, and furniture at no extra charge.",
     "pricing.b1": "The quote is the invoice",
@@ -120,7 +138,7 @@ const i18n = {
     "reassure.k1": "Delivery",
     "reassure.t1": "Same-day, actually",
     "reassure.b1": "We answer around the clock and make same-day drops happen. If today isn't possible, we say so — and give you a real time.",
-    "reassure.k2": "Fair feels better",
+    "reassure.k2": "Pricing",
     "reassure.t2": "One price covers it",
     "reassure.b2": "The quote is the invoice. Mattresses, appliances, and furniture ride free — no surprise line items when the bin leaves.",
     "reassure.k3": "Licensed & local",
@@ -156,7 +174,7 @@ const i18n = {
     "sustain.cta": "Ask what happens to your load",
     "rules.head": "What can't go in",
     "rules.body": "Hazardous items (paint, chemicals), batteries, and some appliances need extra steps. Ask us — we'll point you to the right disposal option.",
-    "cta.side": "Ready when you are",
+    "cta.side": "Need it today?",
     "cta.call": "Call us",
     "cta.text": "Text us",
     "area.title": "Service area",
@@ -167,8 +185,24 @@ const i18n = {
     "area.cta": "Not listed? Text us your ZIP and we'll confirm whether we can get to you.",
     "area.seo": "We cover the Fresno and Clovis metro plus nearby Central Valley cities. Text your ZIP to confirm.",
     "booking.title": "Pick a delivery day",
+    "booking.sub": "24/7 delivery • Select your date & time",
     "booking.status": "Delivering today",
+    "booking.mobileBody": "Tell us what you need and we'll text back with availability and the best deal.",
     "booking.mobileQuote": "Text for a quick quote",
+    "booking.mobileNote": "No payment needed • Instant reply",
+    "booking.prev": "← Prev",
+    "booking.next": "Next →",
+    "booking.sun": "Sun",
+    "booking.mon": "Mon",
+    "booking.tue": "Tue",
+    "booking.wed": "Wed",
+    "booking.thu": "Thu",
+    "booking.fri": "Fri",
+    "booking.sat": "Sat",
+    "booking.debris.household": "Household Junk",
+    "booking.debris.construction": "Construction Debris",
+    "booking.debris.yard": "Yard Waste",
+    "booking.debris.furniture": "Furniture / Estate Sales",
     "booking.selectedDate": "Selected date",
     "booking.selectDatePrompt": "Select a date",
     "booking.timePrompt": "Choose a delivery window (1 hour)",
@@ -178,7 +212,10 @@ const i18n = {
     "booking.bookNow": "Check availability",
     "booking.secureNote": "No payment now · we reply fast to confirm",
     "faq.title": "Questions",
-    "faq.kicker": "We've got straight answers",
+    "faq.kicker": "What people ask us every day",
+    "faq.qSize": "How do I know which size I need?",
+    "faq.aSizePrefix": "Not sure between a 14 and 20 yard? Text a photo to ",
+    "faq.aSizeSuffix": " and we'll size it. No guesswork, no paying for the wrong one.",
     "faq.q1": "How long can I keep the dumpster?",
     "faq.a1": "Most people keep it a few days to a week — it's included in the flat rate. Need longer? Tell us your timeline and we'll make it work.",
     "faq.q2": "Can I put it on the street?",
@@ -209,10 +246,19 @@ const i18n = {
     "footer.hours": "Call or text any time — day or night",
     "footer.credit": "Website by",
     "modal.title": "Jump to the quote form",
+    "modal.close": "Close",
     "modal.body": "We'll take you to the quick quote form. Prefer a person? Call or text and we'll handle it.",
     "modal.go": "Go to form",
     "modal.call": "Call",
     "modal.text": "Text",
+    "smsModal.title": "Text us from your phone",
+    "smsModal.body": "Scan this code to start a text message for a quick quote.",
+    "smsModal.manual": "Or text manually to",
+    "rating.onGoogle": "on Google",
+    "rating.fiveStar": "5-star rated on Google",
+    "review.ctaPrompt": "Happy customer?",
+    "review.ctaLink": "Leave us a review on Google",
+    "review.ctaBtn": "Review on Google",
     "cleanouts.hero.kicker": "Residential cleanouts",
     "cleanouts.hero.title1": "Clearing out?",
     "cleanouts.hero.title2": "",
@@ -292,6 +338,10 @@ const i18n = {
     "top.sameDay": "Entregando hoy en Fresno y Clovis",
     "top.family": "Negocio familiar · Hablamos español",
     "top.dispatchLine": "Hable con una persona real:",
+    "nav.skip": "Ir al contenido",
+    "nav.menu": "Menú",
+    "nav.cleanouts": "Limpiezas",
+    "nav.contractors": "Contratistas",
     "nav.sizes": "Tamaños y precios",
     "nav.pricing": "Cotización rápida",
     "nav.area": "Área de servicio",
@@ -356,8 +406,22 @@ const i18n = {
     "sizes.14desc": "La opción correcta para la mayoría de los trabajos de casa. ¿No está seguro? Empiece aquí — le decimos con claridad si necesita más.",
     "sizes.tip2": "Ideal cuando sabe que tiene volumen",
     "sizes.20desc": "Renovaciones y limpiezas de casa completa. Confirmamos el espacio antes de entregar.",
+    "sizes.14title": "14 yardas",
+    "sizes.20title": "20 yardas",
+    "sizes.14label": "14 yardas",
+    "sizes.20label": "20 yardas",
+    "sizes.included": "Incluido en el precio fijo",
+    "sizes.includedAlt": "Incluido — sin cargos ocultos",
+    "sizes.inc1": "Quédeselo 7+ días (solo pregunte)",
+    "sizes.inc2": "Entrega el mismo día disponible",
+    "sizes.inc3": "Nos llevamos todo",
     "sizes.select": "Elegir el de 14 yardas",
     "sizes.select20": "Elegir el de 20 yardas",
+    "quote.kicker": "COTIZACIÓN",
+    "quote.step1": "Ubicación",
+    "quote.step2": "Tamaño",
+    "quote.step3": "Detalles",
+    "quote.step4": "Enviar",
     "quote.title": "Reciba su precio por escrito",
     "quote.sub": "Cuatro preguntas rápidas. Respondemos por texto o llamada con su precio exacto y hora de entrega — normalmente en unos 15 minutos.",
     "quote.hint": "Consejo: incluya el tipo de material para que la cotización sea exacta a la primera.",
@@ -389,7 +453,7 @@ const i18n = {
     "quote.sendNote": "Se abrirá su app de texto o correo con todo prellenado.",
     "quote.next": "Siguiente →",
     "pricing.head": "Precios",
-    "pricing.title": "Precios sin letra pequeña",
+    "pricing.title": "Un precio fijo, publicado",
     "quote.eyebrow": "Recuperemos su espacio",
     "pricing.body": "14 yardas: $399 fijo. 20 yardas: $499 fijo. Incluye 7 días de renta, entrega, recogida y descarga — más colchones, electrodomésticos y muebles sin costo extra.",
     "pricing.b1": "La cotización es la factura",
@@ -409,7 +473,7 @@ const i18n = {
     "reassure.k1": "Entrega",
     "reassure.t1": "El mismo día, de verdad",
     "reassure.b1": "Contestamos a toda hora y hacemos entregas el mismo día. Si hoy no es posible, se lo decimos — con una hora real.",
-    "reassure.k2": "Lo justo se siente mejor",
+    "reassure.k2": "Precios",
     "reassure.t2": "Un precio lo cubre todo",
     "reassure.b2": "La cotización es la factura. Colchones, electrodomésticos y muebles van incluidos — sin cargos sorpresa al recoger.",
     "reassure.k3": "Con licencia y local",
@@ -445,7 +509,7 @@ const i18n = {
     "sustain.cta": "Pregunte qué pasa con su carga",
     "rules.head": "Lo que no se puede tirar",
     "rules.body": "Artículos peligrosos (pintura, químicos), baterías y algunos electrodomésticos requieren pasos extra. Pregúntenos — le indicamos la opción correcta.",
-    "cta.side": "Listos cuando usted diga",
+    "cta.side": "¿Lo necesita hoy?",
     "cta.call": "Llámenos",
     "cta.text": "Envíenos un texto",
     "area.title": "Área de servicio",
@@ -456,8 +520,24 @@ const i18n = {
     "area.cta": "¿No aparece su zona? Envíenos su código postal por texto y le confirmamos si llegamos.",
     "area.seo": "Cubrimos el área metro de Fresno y Clovis más ciudades cercanas del Valle Central. Envíe su código postal para confirmar.",
     "booking.title": "Elija un día de entrega",
+    "booking.sub": "Entrega 24/7 • Seleccione fecha y horario",
     "booking.status": "Entregando hoy",
+    "booking.mobileBody": "Díganos qué necesita y le respondemos por texto con disponibilidad y el mejor precio.",
     "booking.mobileQuote": "Texto para cotización rápida",
+    "booking.mobileNote": "Sin pago ahora • Respuesta inmediata",
+    "booking.prev": "← Anterior",
+    "booking.next": "Siguiente →",
+    "booking.sun": "Dom",
+    "booking.mon": "Lun",
+    "booking.tue": "Mar",
+    "booking.wed": "Mié",
+    "booking.thu": "Jue",
+    "booking.fri": "Vie",
+    "booking.sat": "Sáb",
+    "booking.debris.household": "Basura de casa",
+    "booking.debris.construction": "Escombro de construcción",
+    "booking.debris.yard": "Residuos de jardín",
+    "booking.debris.furniture": "Muebles / Limpieza de herencias",
     "booking.selectedDate": "Fecha seleccionada",
     "booking.selectDatePrompt": "Seleccione una fecha",
     "booking.timePrompt": "Elija una ventana de entrega (1 hora)",
@@ -468,6 +548,9 @@ const i18n = {
     "booking.secureNote": "Sin pago ahora · respondemos rápido para confirmar",
     "faq.title": "Preguntas",
     "faq.kicker": "Lo que nos preguntan todos los días",
+    "faq.qSize": "¿Cómo sé qué tamaño necesito?",
+    "faq.aSizePrefix": "¿No está seguro entre 14 y 20 yardas? Envíe una foto al ",
+    "faq.aSizeSuffix": " y le decimos el tamaño. Sin adivinar ni pagar de más.",
     "faq.q1": "¿Cuánto tiempo puedo tener el contenedor?",
     "faq.a1": "La mayoría lo tiene de unos días a una semana — va incluido en el precio fijo. ¿Necesita más? Díganos su plan y lo resolvemos.",
     "faq.q2": "¿Se puede dejar en la calle?",
@@ -498,10 +581,19 @@ const i18n = {
     "footer.hours": "Llame o escriba a cualquier hora — día o noche",
     "footer.credit": "Sitio web por",
     "modal.title": "Ir al formulario",
+    "modal.close": "Cerrar",
     "modal.body": "Le llevamos al formulario rápido. ¿Prefiere hablar con alguien? Llame o envíe un texto y lo resolvemos.",
     "modal.go": "Ir al formulario",
     "modal.call": "Llamar",
     "modal.text": "Texto",
+    "smsModal.title": "Envíenos un texto desde su teléfono",
+    "smsModal.body": "Escanee este código para iniciar un mensaje de texto y recibir una cotización rápida.",
+    "smsModal.manual": "O envíe un texto manualmente al",
+    "rating.onGoogle": "en Google",
+    "rating.fiveStar": "Calificado con 5 estrellas en Google",
+    "review.ctaPrompt": "¿Cliente satisfecho?",
+    "review.ctaLink": "Déjanos una reseña en Google",
+    "review.ctaBtn": "Reseñar en Google",
     "cleanouts.hero.kicker": "Limpiezas residenciales",
     "cleanouts.hero.title1": "¿Vaciando la casa?",
     "cleanouts.hero.title2": "",
@@ -584,12 +676,64 @@ let lang = (() => {
   catch (e) { return 'en'; }
 })();
 
+let i18nApplied = false;
+
+function updateLangButtons() {
+  const label = lang === 'es' ? 'English' : 'Español';
+  const aria = lang === 'es' ? 'Switch to English' : 'Cambiar a español';
+  ['langBtn', 'langBtnMobile'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    if (btn.textContent.trim() !== label) btn.textContent = label;
+    btn.setAttribute('aria-label', aria);
+  });
+}
+
 function applyLang() {
+  // Skip all DOM text writes on initial English load so static HTML is never overwritten.
+  if (lang === 'en' && !i18nApplied) {
+    if (document.documentElement.lang !== 'en') {
+      document.documentElement.lang = 'en';
+    }
+    return;
+  }
+
+  i18nApplied = true;
+
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.getAttribute("data-i18n");
-    const val = i18n[lang]?.[key];
-    if (val) el.textContent = val;
+    if (lang === 'es') {
+      if (el.dataset.en === undefined) el.dataset.en = el.textContent;
+      const val = i18n.es?.[key];
+      if (val !== undefined && val !== "") el.textContent = val;
+    } else {
+      const val = el.dataset.en !== undefined ? el.dataset.en : i18n.en?.[key];
+      if (val !== undefined && val !== "") el.textContent = val;
+    }
   });
+
+  document.querySelectorAll("[data-es]").forEach(el => {
+    if (lang === 'es') {
+      if (el.dataset.en === undefined) el.dataset.en = el.textContent;
+      const val = el.getAttribute("data-es");
+      if (val !== null) el.textContent = val;
+    } else if (el.dataset.en !== undefined) {
+      el.textContent = el.dataset.en;
+    }
+  });
+
+  document.querySelectorAll("[data-es-placeholder]").forEach(el => {
+    if (lang === 'es') {
+      if (el.dataset.enPlaceholder === undefined) {
+        el.dataset.enPlaceholder = el.getAttribute("placeholder") || "";
+      }
+      el.setAttribute("placeholder", el.getAttribute("data-es-placeholder") || "");
+    } else if (el.dataset.enPlaceholder !== undefined) {
+      el.setAttribute("placeholder", el.dataset.enPlaceholder);
+    }
+  });
+
+  updateLangButtons();
   document.documentElement.lang = lang;
   try { localStorage.setItem('bigBrosLang', lang); } catch (e) { /* private mode */ }
 }

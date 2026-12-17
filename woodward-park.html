@@ -160,30 +160,30 @@
 
 <body class="selection:bg-orange-wash selection:text-ink">
   <a href="#main"
-    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:bg-white focus:text-ink focus:border focus:border-hairline focus:rounded-lg focus:px-4 focus:py-2">Skip
-    to content</a>
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:bg-white focus:text-ink focus:border focus:border-hairline focus:rounded-lg focus:px-4 focus:py-2" data-i18n="nav.skip">Skip to content</a>
 
   <!-- Utility bar -->
   <div class="bg-card border-b border-hairline">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2">
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-center gap-3 flex-wrap">
-          <span class="chip chip--green"><span class="dot"></span><span data-i18n="top.sameDay">Delivering today across Fresno &amp; Clovis</span></span>
-          <span class="hidden md:inline text-sm text-stone" data-i18n="top.family">Family-owned · Hablamos español</span>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="chip chip--green max-w-full min-w-0 !px-2.5 sm:!px-3.5 !py-1.5 !text-[11.5px] sm:!text-[13.5px] whitespace-nowrap"><span class="dot"></span><span class="truncate" data-i18n="top.sameDay">Delivering today across Fresno &amp; Clovis</span></span>
+          <span class="hidden md:inline text-sm text-stone shrink-0" data-i18n="top.family">Family-owned · Hablamos español</span>
         </div>
-        <div class="hidden sm:flex items-center justify-end gap-4">
+        <div class="flex items-center justify-end gap-4 shrink-0">
           <button id="langBtn"
-            class="text-xs font-semibold rounded-lg border border-hairline text-stone px-3 py-1.5 hover:border-orange hover:text-orange-deep transition-colors focus-ring"
-            aria-label="Toggle language">
-            EN / ES
+            class="inline-flex items-center justify-center rounded-full border border-hairline bg-card px-3 py-1.5 text-xs font-semibold leading-none text-ink hover:border-orange hover:text-orange-deep transition-colors focus-ring shrink-0"
+            aria-label="Cambiar a español">
+            Español
           </button>
-          <a id="topPhone" class="text-sm text-ink hover:text-orange-deep" href="tel:+15594958034">
+          <a id="topPhone" class="hidden sm:inline text-sm text-ink hover:text-orange-deep whitespace-nowrap" href="tel:+15594958034">
             <span data-i18n="top.dispatchLine">Talk to a real person:</span>
             <span class="price ml-1">(559) 495‑8034</span>
           </a>
         </div>
       </div>
     </div>
+  </div>
   </div>
 
   <!-- Navigation -->
@@ -198,7 +198,7 @@
         <div class="hidden lg:flex items-center gap-8 text-sm font-medium text-stone">
           <a class="hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
           <a class="hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
-          <a class="hover:text-ink" href="/cleanouts">Cleanouts</a>
+          <a class="hover:text-ink" href="/cleanouts" data-i18n="nav.cleanouts">Cleanouts</a>
           <div class="relative group">
             <button class="hover:text-ink flex items-center gap-1">
               <span>Fresno / Clovis</span>
@@ -218,7 +218,7 @@
 
         <div class="flex items-center gap-3 lg:hidden">
           <button id="menuBtn" class="btn-ghost text-sm py-2 px-4 focus-ring" aria-expanded="false"
-            aria-controls="mobileMenu">
+            aria-controls="mobileMenu" data-i18n="nav.menu">
             Menu
           </button>
         </div>
@@ -228,16 +228,11 @@
         <div class="grid gap-1 text-sm font-medium text-stone">
           <a class="block py-3 hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
           <a class="block py-3 hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
-          <a class="block py-3 hover:text-ink" href="/cleanouts">Cleanouts</a>
+          <a class="block py-3 hover:text-ink" href="/cleanouts" data-i18n="nav.cleanouts">Cleanouts</a>
           <a class="block py-3 hover:text-ink" href="/fresno">Fresno</a>
           <a class="block py-3 hover:text-ink" href="/clovis">Clovis</a>
           <a class="block py-3 hover:text-ink" href="#area" data-i18n="nav.area">Service area</a>
           <a class="block py-3 hover:text-ink" href="#faq" data-i18n="nav.faq">FAQ</a>
-          <button id="langBtnMobile"
-            class="text-xs font-semibold rounded-lg border border-hairline text-stone px-3 py-2 text-left w-fit hover:border-orange hover:text-orange-deep transition-colors"
-            aria-label="Toggle language">
-            EN / ES
-          </button>
         </div>
       </div>
     </nav>
@@ -250,15 +245,15 @@
       <div class="lg:col-span-7 space-y-7">
         <div class="flex items-center gap-4">
           <span class="h-[2px] w-10 bg-[var(--orange)]"></span>
-          <span class="kicker">Woodward Park Dumpster Service</span>
+          <span class="kicker" data-es="Servicio de contenedores en Woodward Park">Woodward Park Dumpster Service</span>
         </div>
 
         <h1 class="text-5xl sm:text-6xl lg:text-7xl font-display font-semibold leading-[1.05] tracking-tight">
-          <span>Same-day dumpsters,</span><br>
-          <span class="text-orange-deep">delivered in Woodward Park.</span>
+          <span data-es="Contenedores el mismo día,">Same-day dumpsters,</span><br>
+          <span class="text-orange-deep" data-es="entregados en Woodward Park.">delivered in Woodward Park.</span>
         </h1>
 
-        <p class="text-lg sm:text-xl text-stone max-w-2xl leading-relaxed">
+        <p class="text-lg sm:text-xl text-stone max-w-2xl leading-relaxed" data-es="Sirviendo la zona de Woodward Park en el norte de Fresno — casas más nuevas, driveways amplios para colocación fácil y servicio conforme a HOA. Contenedores de 14 y 20 yardas a precio todo incluido.">
           Serving the Woodward Park area of north Fresno -- newer homes, wide driveways for easy placement, and HOA-compliant service. 14 &amp; 20 yard roll-offs with all-in pricing.
         </p>
 
@@ -280,8 +275,8 @@
             <div class="font-bold" data-i18n="badges.flatRate">Mattresses &amp; appliances included</div>
           </div>
           <div class="rounded-xl border border-hairline bg-card p-4">
-            <div class="kicker--muted">HOA-Friendly</div>
-            <div class="font-bold">Clean equipment, fast pickup</div>
+            <div class="kicker--muted" data-es="Apto para HOA">HOA-Friendly</div>
+            <div class="font-bold" data-es="Equipo limpio, recogida rápida">Clean equipment, fast pickup</div>
           </div>
         </div>
 
@@ -300,10 +295,10 @@
           <div class="absolute bottom-5 left-5 right-5 glass p-4">
             <div class="flex items-start justify-between gap-4">
               <div>
-                <div class="kicker">
+                <div class="kicker" data-es="Popular en Woodward Park">
                   Popular in Woodward Park</div>
                 <div class="font-display font-semibold text-xl" data-i18n="hero.cardTitle">14-yard dumpster</div>
-                <div class="text-stone text-sm">Remodels &bull; Pool Cleanouts</div>
+                <div class="text-stone text-sm" data-es="Remodelaciones • Limpieza de piscina">Remodels &bull; Pool Cleanouts</div>
               </div>
               <button
                 class="btn-ghost text-sm py-2 px-3 bg-card"
@@ -319,7 +314,7 @@
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight" data-i18n="sizes.title">Sizes and pricing</h2>
-          <p class="kicker--muted" data-i18n="sizes.kicker">Two sizes, one flat price each</p>
+          <p class="kicker--muted" data-es="Dos tamaños, un precio fijo cada uno">Two sizes, one flat price each</p>
         </div>
         <div class="kicker--muted">
           <span class="inline-flex items-center gap-2"><span
@@ -333,7 +328,7 @@
           class="group rounded-2xl bg-card border border-hairline hover:border-[var(--orange)] transition p-6 sm:p-8 flex flex-col gap-6">
           <div class="flex items-start justify-between">
             <div>
-              <h3 class="font-display text-2xl sm:text-3xl font-semibold">14 Yard</h3>
+              <h3 class="font-display text-2xl sm:text-3xl font-semibold" data-i18n="sizes.14title">14 yard</h3>
               <div class="kicker" data-i18n="sizes.14tag">Cleanouts and small remodels</div>
             </div>
             <div class="text-right">
@@ -356,11 +351,11 @@
           </ul>
 
           <div class="border-t border-hairline pt-4">
-            <div class="kicker--muted mb-2">Included -- no hidden fees</div>
+            <div class="kicker--muted mb-2" data-i18n="sizes.includedAlt">Included — no hidden fees</div>
             <ul class="grid gap-1.5 text-sm text-ink/80">
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> Keep it 7+ days (just ask)</li>
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> Same-day delivery available</li>
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> We take everything</li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="sizes.inc1">Keep it 7+ days (just ask)</span></li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="sizes.inc2">Same-day delivery available</span></li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="sizes.inc3">We take everything</span></li>
             </ul>
           </div>
 
@@ -378,7 +373,7 @@
           class="group rounded-2xl bg-card border border-hairline hover:border-[var(--orange)] transition p-6 sm:p-8 flex flex-col gap-6">
           <div class="flex items-start justify-between">
             <div>
-              <h3 class="font-display text-2xl sm:text-3xl font-semibold">20 Yard</h3>
+              <h3 class="font-display text-2xl sm:text-3xl font-semibold" data-i18n="sizes.20title">20 yard</h3>
               <div class="kicker" data-i18n="sizes.20tag">Renovations, big cleanouts, light demo</div>
             </div>
             <div class="text-right">
@@ -401,11 +396,11 @@
           </ul>
 
           <div class="border-t border-hairline pt-4">
-            <div class="kicker--muted mb-2">Included -- no hidden fees</div>
+            <div class="kicker--muted mb-2" data-i18n="sizes.includedAlt">Included — no hidden fees</div>
             <ul class="grid gap-1.5 text-sm text-ink/80">
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> Keep it 7+ days (just ask)</li>
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> Same-day delivery available</li>
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> We take everything</li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="sizes.inc1">Keep it 7+ days (just ask)</span></li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="sizes.inc2">Same-day delivery available</span></li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="sizes.inc3">We take everything</span></li>
             </ul>
           </div>
 
@@ -425,11 +420,11 @@
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-px rounded-2xl bg-hairline border border-hairline overflow-hidden">
       <div class="bg-card p-8 sm:p-12 lg:p-14 space-y-6">
         <div>
-          <p class="kicker">North Fresno's go-to dumpster service</p>
-          <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight mt-2">Why Woodward Park homeowners choose Big Bros</h2>
+          <p class="kicker" data-es="El servicio de contenedores preferido del norte de Fresno">North Fresno's go-to dumpster service</p>
+          <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight mt-2" data-es="Por qué los propietarios de Woodward Park eligen Big Bros">Why Woodward Park homeowners choose Big Bros</h2>
         </div>
 
-        <p class="text-stone text-lg leading-relaxed">
+        <p class="text-stone text-lg leading-relaxed" data-es="Woodward Park es uno de los vecindarios más nuevos y cuidados de Fresno. Los propietarios esperan equipo limpio, servicio puntual y cero daños al driveway. Eso es exactamente lo que ofrecemos.">
           Woodward Park is one of Fresno's newest and most well-maintained neighborhoods. That means homeowners here expect clean equipment, on-time service, and zero driveway damage. We deliver exactly that.
         </p>
 
@@ -442,8 +437,8 @@
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
             </div>
-            <div class="font-bold">Newer Construction Remodels</div>
-            <div class="text-stone text-sm">Kitchen &amp; bath upgrades, flooring swaps, and whole-room teardowns in homes built after 2000.</div>
+            <div class="font-bold" data-es="Remodelaciones en casas recientes">Newer Construction Remodels</div>
+            <div class="text-stone text-sm" data-es="Renovaciones de cocina y baño, cambios de piso y remodelaciones completas en casas construidas después del 2000.">Kitchen &amp; bath upgrades, flooring swaps, and whole-room teardowns in homes built after 2000.</div>
           </div>
           <div class="space-y-2">
             <div class="rounded-lg w-10 h-10 border border-hairline flex items-center justify-center">
@@ -452,8 +447,8 @@
                 <path d="M12 2l7 4v6c0 5-3 9-7 10-4-1-7-5-7-10V6l7-4z" />
               </svg>
             </div>
-            <div class="font-bold">HOA-Friendly Service</div>
-            <div class="text-stone text-sm">Clean, well-maintained dumpsters placed carefully on wide driveways. We respect neighborhood standards.</div>
+            <div class="font-bold" data-es="Servicio apto para HOA">HOA-Friendly Service</div>
+            <div class="text-stone text-sm" data-es="Contenedores limpios y bien cuidados, colocados con precisión en driveways amplios. Respetamos las normas del vecindario.">Clean, well-maintained dumpsters placed carefully on wide driveways. We respect neighborhood standards.</div>
           </div>
           <div class="space-y-2">
             <div class="rounded-lg w-10 h-10 border border-hairline flex items-center justify-center">
@@ -463,8 +458,8 @@
                 <path d="M8 12l2 2 4-4" />
               </svg>
             </div>
-            <div class="font-bold">Pool Area Cleanouts</div>
-            <div class="text-stone text-sm">Backyard renovations, pool deck removal, and landscape overhauls are common out here. We handle the debris.</div>
+            <div class="font-bold" data-es="Limpiezas de área de piscina">Pool Area Cleanouts</div>
+            <div class="text-stone text-sm" data-es="Renovaciones de patio, retiro de cubierta de piscina y paisajismo son comunes aquí. Nosotros nos encargamos del escombro.">Backyard renovations, pool deck removal, and landscape overhauls are common out here. We handle the debris.</div>
           </div>
           <div class="space-y-2">
             <div class="rounded-lg w-10 h-10 border border-hairline flex items-center justify-center">
@@ -474,14 +469,14 @@
                 <path d="M16 7V5a4 4 0 0 0-8 0v2" />
               </svg>
             </div>
-            <div class="font-bold">Large Garage Projects</div>
-            <div class="text-stone text-sm">Three-car garages full of years of stuff? We drop on the driveway and you load at your own pace.</div>
+            <div class="font-bold" data-es="Proyectos grandes de garaje">Large Garage Projects</div>
+            <div class="text-stone text-sm" data-es="¿Garajes de tres autos llenos de cosas acumuladas? Dejamos el contenedor en su driveway y usted carga a su ritmo.">Three-car garages full of years of stuff? We drop on the driveway and you load at your own pace.</div>
           </div>
         </div>
 
         <div class="rounded-xl border border-hairline bg-ground p-4">
-          <div class="kicker--muted">Clean equipment guarantee</div>
-          <div class="text-ink/80">Every dumpster we deliver to Woodward Park is swept out and presentable. Your neighbors won't have a reason to complain.</div>
+          <div class="kicker--muted" data-es="Garantía de equipo limpio">Clean equipment guarantee</div>
+          <div class="text-ink/80" data-es="Cada contenedor que entregamos en Woodward Park llega barrido y presentable. Sus vecinos no tendrán motivos de queja.">Every dumpster we deliver to Woodward Park is swept out and presentable. Your neighbors won't have a reason to complain.</div>
         </div>
       </div>
 
@@ -490,11 +485,11 @@
           class="w-full h-full object-cover" loading="lazy" width="1024" height="1024" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"></div>
         <div class="absolute bottom-6 left-6 right-6 text-white">
-          <div class="text-xs font-semibold uppercase tracking-wider text-orange-wash">
+          <div class="text-xs font-semibold uppercase tracking-wider text-orange-wash" data-es="Negocio familiar">
             Family Owned</div>
-          <div class="mt-2 text-xl sm:text-2xl font-display font-semibold">The Big Bros
+          <div class="mt-2 text-xl sm:text-2xl font-display font-semibold" data-es="El equipo de Big Bros">The Big Bros
             Team</div>
-          <p class="mt-2 text-white/85 text-sm leading-relaxed">We are a local, family-run
+          <p class="mt-2 text-white/85 text-sm leading-relaxed" data-es="Somos un equipo local y familiar dedicado al Valle Central. Cuando nos llama, habla directamente con los dueños — no con un intermediario ni un call center.">We are a local, family-run
             team dedicated to the Central Valley. When you call us, you talk to the owners directly -- not a broker or call
             center.</p>
         </div>
@@ -506,7 +501,7 @@
       <div class="rounded-2xl bg-card border border-hairline p-6 sm:p-10 relative overflow-hidden">
         <div class="absolute inset-0 grid-overlay opacity-[0.05]"></div>
         <div
-          class="absolute top-0 right-0 p-6 opacity-[0.06] font-display font-semibold text-7xl sm:text-9xl select-none">
+          class="absolute top-0 right-0 p-6 opacity-[0.06] font-display font-semibold text-7xl sm:text-9xl select-none" data-i18n="quote.kicker">
           QUOTE</div>
 
         <div class="relative">
@@ -522,7 +517,7 @@
             <div class="lg:col-span-7">
               <div class="flex items-center justify-between text-sm text-stone">
                 <div><span data-i18n="quote.step">Step</span> <span id="stepNum">1</span>/4</div>
-                <div id="stepLabel" class="text-stone">Location</div>
+                <div id="stepLabel" class="text-stone" data-i18n="quote.step1">Location</div>
               </div>
               <div class="mt-3 h-1 bg-card">
                 <div id="progress" class="h-full bg-[var(--orange)]" style="width: 25%"></div>
@@ -553,13 +548,13 @@
                     <button type="button"
                       class="sizeBtn rounded-xl p-5 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
                       data-value="14">
-                      <div class="font-display font-semibold text-2xl">14 Yard <span class="price text-orange-deep">$399</span></div>
+                      <div class="font-display font-semibold text-2xl"><span data-i18n="sizes.14title">14 yard</span> <span class="price text-orange-deep">$399</span></div>
                       <div class="kicker--muted" data-i18n="quote.size14">Cleanouts · small remodels</div>
                     </button>
                     <button type="button"
                       class="sizeBtn rounded-xl p-5 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
                       data-value="20">
-                      <div class="font-display font-semibold text-2xl">20 Yard <span class="price text-orange-deep">$499</span></div>
+                      <div class="font-display font-semibold text-2xl"><span data-i18n="sizes.20title">20 yard</span> <span class="price text-orange-deep">$499</span></div>
                       <div class="kicker--muted" data-i18n="quote.size20">Renovations · big volume</div>
                     </button>
                   </div>
@@ -614,7 +609,7 @@
 
                   <div class="pt-2">
                     <button type="button" id="toStep4"
-                      class="w-full bg-[var(--orange)] text-white py-4 font-display font-semibold text-lg hover:bg-[var(--orange-deep)] transition">Next
+                      class="w-full bg-[var(--orange)] text-white py-4 font-display font-semibold text-lg hover:bg-[var(--orange-deep)] transition" data-i18n="quote.next">Next
                       &rarr;</button>
                   </div>
                 </div>
@@ -744,12 +739,12 @@
           <div class="kicker--muted mb-1"
             data-i18n="faq.ctaKicker">Still have
             questions?</div>
-          <div class="font-display font-semibold text-2xl sm:text-3xl text-ink mb-2" data-i18n="faq.ctaTitle">Text a photo, we'll size it</div>
-          <div class="text-ink/80 text-lg" data-i18n="faq.ctaBody">Send a pic of what you're hauling and we'll recommend the right size. No guesswork.</div>
+          <div class="font-display font-semibold text-2xl sm:text-3xl text-ink mb-2" data-i18n="faq.ctaTitle">Text a photo — we'll size it</div>
+          <div class="text-ink/80 text-lg" data-i18n="faq.ctaBody">Send a picture of what you're hauling and we'll recommend the right size. No guesswork.</div>
         </div>
         <a id="textCta2" href="#"
           class="bg-[var(--orange)] text-white px-6 py-4 font-display font-semibold hover:bg-[var(--orange-deep)] transition focus-ring"
-          data-i18n="faq.text">Text the Bros</a>
+          data-i18n="faq.text">Text us</a>
       </div>
     </section>
 
@@ -772,8 +767,8 @@
           <a href="#pricing" class="hover:text-ink" data-i18n="nav.pricing">Quick quote</a>
           <a href="/fresno" class="hover:text-ink">Fresno</a>
           <a href="/clovis" class="hover:text-ink">Clovis</a>
-          <a href="/contractors" class="hover:text-ink">Contractors</a>
-          <a href="/cleanouts" class="hover:text-ink">Cleanouts</a>
+          <a href="/contractors" class="hover:text-ink" data-i18n="nav.contractors">Contractors</a>
+          <a href="/cleanouts" class="hover:text-ink" data-i18n="nav.cleanouts">Cleanouts</a>
           <a href="#faq" class="hover:text-ink" data-i18n="nav.faq">FAQ</a>
         </div>
       </div>
@@ -834,8 +829,8 @@
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
         </div>
-        <h3 class="font-display text-2xl font-semibold leading-tight">Text us from your phone</h3>
-        <p class="text-stone text-sm">Scan this code to start a text message for a quick quote.</p>
+        <h3 class="font-display text-2xl font-semibold leading-tight" data-i18n="smsModal.title">Text us from your phone</h3>
+        <p class="text-stone text-sm" data-i18n="smsModal.body">Scan this code to start a text message for a quick quote.</p>
 
         <div class="bg-white p-4 inline-block rounded-lg border border-hairline">
           <img id="smsQrCode" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
@@ -843,7 +838,7 @@
         </div>
 
         <div class="pt-4 border-t border-hairline">
-          <p class="text-sm text-stone mb-2">Or text manually to</p>
+          <p class="text-sm text-stone mb-2" data-i18n="smsModal.manual">Or text manually to</p>
           <div class="price text-2xl">(559) 495‑8034</div>
         </div>
       </div>
@@ -857,7 +852,7 @@
       <div class="card shadow-warm-lg overflow-hidden">
         <div class="flex items-center justify-between p-4 border-b border-hairline">
           <div id="modalTitle" class="kicker--muted" data-i18n="modal.title">Jump to the quote form</div>
-          <button class="btn-ghost text-sm py-2 px-3" data-close>Close</button>
+          <button class="btn-ghost text-sm py-2 px-3" data-close data-i18n="modal.close">Close</button>
         </div>
         <div class="p-5">
           <p class="text-stone" data-i18n="modal.body">We'll take you to the quick quote form. Prefer a person? Call or text and we'll handle it.</p>
