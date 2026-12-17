@@ -73,19 +73,9 @@ _qS("#scrollQuote")?.addEventListener("click", () => {
 });
 
 // -----------------------------
-// Quote wizard
+// Quote form & live summary
 // -----------------------------
-const stepLabel = _qS("#stepLabel");
-const stepNum = _qS("#stepNum");
-const progress = _qS("#progress");
-const nextBtn = _qS("#nextBtn");
-const toStep4 = _qS("#toStep4");
 const form = _qS("#quoteForm");
-
-const steps = _qSA(".step");
-let step = 1;
-
-const stepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
 
 // Service ZIP hints (not exhaustive)
 const coreZips = new Set([
@@ -95,59 +85,149 @@ const coreZips = new Set([
     "93611", "93612", "93619"
 ]);
 
-function showStep(n) {
-    step = n;
-    steps.forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== step));
-    if (stepNum) stepNum.textContent = String(step);
-    if (stepLabel) stepLabel.textContent = stepNames[step] || "";
-    if (progress) progress.style.width = `${(step / 4) * 100}%`;
-    if (nextBtn) {
-        nextBtn.classList.toggle('hidden', step >= 3);
+function t(key, fallback) {
+    return (typeof i18n !== "undefined" && i18n[lang]?.[key]) || fallback;
+}
+
+function getTodayLocalISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+}
+
+function setFieldError(errorId, targetEl, messageKey, isGroup = false) {
+    const errorEl = document.getElementById(errorId);
+    if (errorEl) {
+        if (messageKey) {
+            errorEl.dataset.errKey = messageKey;
+            errorEl.textContent = t(messageKey, "");
+            errorEl.classList.remove("hidden");
+        } else {
+            delete errorEl.dataset.errKey;
+            errorEl.textContent = "";
+            errorEl.classList.add("hidden");
+        }
+    }
+    if (targetEl) {
+        const cls = isGroup ? "group-error" : "input-error";
+        targetEl.classList.toggle(cls, Boolean(messageKey));
+        if (!isGroup) {
+            if (messageKey) targetEl.setAttribute("aria-invalid", "true");
+            else targetEl.removeAttribute("aria-invalid");
+        }
     }
 }
 
-function validateZip() {
-    const zip = String(_qS("#zip")?.value || "").trim();
-    const status = _qS("#zipStatus");
-    if (!status) return true;
+function refreshVisibleErrors() {
+    _qSA(".field-error[data-err-key]").forEach(el => {
+        const key = el.dataset.errKey;
+        if (key && !el.classList.contains("hidden")) {
+            el.textContent = t(key, el.textContent);
+        }
+    });
+}
 
-    if (zip.length === 0) {
-        status.classList.add('hidden');
+function validateZip() {
+    const zipEl = _qS("#zip");
+    const status = _qS("#zipStatus");
+    if (!zipEl) return true;
+
+    const clean = String(zipEl.value || "").replace(/\D/g, "").slice(0, 5);
+    if (zipEl.value !== clean) zipEl.value = clean;
+
+    if (!status) return /^\d{5}$/.test(clean);
+
+    if (clean.length === 0) {
+        status.classList.add("hidden");
         status.textContent = "";
         return false;
     }
 
-    if (!/^\d{5}$/.test(zip)) {
-        status.classList.remove('hidden');
-        status.className = "mt-3 rounded-lg border p-3 text-sm zip-err";
-        status.textContent = lang === 'es' ? "Ingresa un ZIP de 5 dígitos." : "Enter a 5-digit ZIP.";
+    if (!/^\d{5}$/.test(clean)) {
+        status.classList.remove("hidden");
+        status.className = "mt-2 rounded-lg border p-2.5 text-xs zip-err";
+        status.textContent = t("quote.zipShort", "Enter a 5-digit ZIP code.");
         return false;
     }
 
-    const isCore = coreZips.has(zip);
-    status.classList.remove('hidden');
+    const isCore = coreZips.has(clean);
+    status.classList.remove("hidden");
     status.className = isCore
-        ? "mt-3 rounded-lg border p-3 text-sm zip-ok"
-        : "mt-3 rounded-lg border p-3 text-sm zip-out";
+        ? "mt-2 rounded-lg border p-2.5 text-xs zip-ok"
+        : "mt-2 rounded-lg border p-2.5 text-xs zip-out";
 
     status.textContent = isCore
-        ? (lang === 'es' ? "Dentro de zona principal (Fresno/Clovis)." : "Within core service area (Fresno/Clovis).")
-        : (lang === 'es' ? "Fuera de zona principal — confirmamos disponibilidad por texto/llamada." : "Outside core area — we’ll confirm availability by text/call.");
+        ? t("quote.zipCore", "Within core service area (Fresno/Clovis).")
+        : t("quote.zipOut", "Outside core area — we'll confirm availability by text/call.");
 
+    setFieldError("zipError", zipEl, null);
     return true;
 }
 
-function requireField(id) {
-    const el = document.getElementById(id);
-    if (!el) return false;
-    const val = (el.value || "").trim();
-    if (!val) {
-        el.classList.add("border-[var(--orange)]");
-        setTimeout(() => el.classList.remove("border-[var(--orange)]"), 700);
-        el.focus?.();
-        return false;
+function setSummaryState(el, state) {
+    if (!el) return;
+    el.classList.remove("summary-value--missing", "summary-value--muted", "summary-value--ready");
+    el.classList.add(`summary-value--${state}`);
+}
+
+function updateSummary() {
+    const zip = _qS("#zip")?.value?.trim() || "";
+    const size = _qS("#size")?.value || "";
+    const debris = _qS("#debris")?.value || "";
+    const date = _qS("#date")?.value || "";
+    const placementEl = _qS("#placement");
+
+    const summarySize = _qS("#summarySize");
+    if (summarySize) {
+        if (size === "14") {
+            summarySize.textContent = t("quote.size14Flat", "14 yard ($399 flat)");
+            setSummaryState(summarySize, "ready");
+        } else if (size === "20") {
+            summarySize.textContent = t("quote.size20Flat", "20 yard ($499 flat)");
+            setSummaryState(summarySize, "ready");
+        } else {
+            summarySize.textContent = t("quote.summaryChoose", "Choose one");
+            setSummaryState(summarySize, "muted");
+        }
     }
-    return true;
+
+    const summaryZip = _qS("#summaryZip");
+    if (summaryZip) {
+        if (/^\d{5}$/.test(zip)) {
+            summaryZip.textContent = zip;
+            setSummaryState(summaryZip, "ready");
+        } else {
+            summaryZip.textContent = t("quote.summaryNeeded", "Needed");
+            setSummaryState(summaryZip, "missing");
+        }
+    }
+
+    const summaryDebris = _qS("#summaryDebris");
+    if (summaryDebris) {
+        if (debris) {
+            const activeDebrisBtn = _qS(`.debrisBtn[data-value="${CSS.escape(debris)}"]`);
+            summaryDebris.textContent = activeDebrisBtn ? activeDebrisBtn.textContent.trim() : debris;
+            setSummaryState(summaryDebris, "ready");
+        } else {
+            summaryDebris.textContent = t("quote.summaryChoose", "Choose one");
+            setSummaryState(summaryDebris, "muted");
+        }
+    }
+
+    const summaryWhen = _qS("#summaryWhen");
+    if (summaryWhen) {
+        summaryWhen.textContent = date || t("quote.summaryAsap", "ASAP");
+        setSummaryState(summaryWhen, "ready");
+    }
+
+    const summaryPlacement = _qS("#summaryPlacement");
+    if (summaryPlacement && placementEl) {
+        const opt = placementEl.options[placementEl.selectedIndex];
+        summaryPlacement.textContent = opt ? opt.textContent.trim() : (placementEl.value || "");
+        setSummaryState(summaryPlacement, "ready");
+    }
 }
 
 function buildSummary() {
@@ -160,104 +240,198 @@ function buildSummary() {
     const phone = _qS("#phone")?.value?.trim() || "";
     const notes = _qS("#notes")?.value?.trim() || "";
 
+    const sizeDisplay = size === "14"
+        ? "14 yard ($399 flat)"
+        : (size === "20" ? "20 yard ($499 flat)" : (size ? `${size} yard` : ""));
+
     const lines = [
         `ZIP: ${zip}`,
-        `Size: ${size ? size + ' yard' : ''}`,
+        `Size: ${sizeDisplay}`,
         `Debris: ${debris}`,
-        `Needed: ${date || 'ASAP'}`,
+        `Needed: ${date || "ASAP"}`,
         `Placement: ${placement}`,
         `Name: ${name}`,
         `Phone: ${phone}`,
         notes ? `Notes: ${notes}` : ""
     ].filter(Boolean);
 
-    const summaryText = lines.join("\n");
-    const summaryEl = _qS("#summary");
-    if (summaryEl) summaryEl.textContent = summaryText;
-    return summaryText;
+    updateSummary();
+    return lines.join("\n");
 }
 
-function setSizeAndAdvance(val) {
+function setSize(val) {
     const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
-    showStep(3);
+    if (sizeEl) sizeEl.value = val || "";
+    _qSA(".sizeBtn").forEach(b => {
+        const selected = b.getAttribute("data-value") === val;
+        b.classList.toggle("is-selected", selected);
+        b.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+    if (val) setFieldError("sizeError", _qS("#sizeGroup"), null, true);
+    updateSummary();
+    saveProgress();
 }
 
 function setDebris(val) {
-    _qS("#debris").value = val;
-    // Stay on step 3; user can set date/placement then next
-    _qSA(".debrisBtn").forEach(b => b.classList.remove("is-selected"));
-    const btn = _qS(`.debrisBtn[data-value="${CSS.escape(val)}"]`);
-    btn?.classList.add("is-selected");
+    const debrisEl = _qS("#debris");
+    if (debrisEl) debrisEl.value = val || "";
+    _qSA(".debrisBtn").forEach(b => {
+        const selected = b.getAttribute("data-value") === val;
+        b.classList.toggle("is-selected", selected);
+        b.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+    if (val) setFieldError("debrisError", _qS("#debrisGroup"), null, true);
+    updateSummary();
+    saveProgress();
 }
 
-// Step nav
-nextBtn?.addEventListener('click', () => {
-    if (step === 1) {
-        if (!validateZip() || !requireField('zip')) return;
-        showStep(2);
-    } else if (step === 2) {
-        if (!requireField('size')) return;
-        showStep(3);
+function isValidPhone(raw) {
+    const digits = String(raw || "").replace(/\D/g, "");
+    return digits.length >= 10 && digits.length <= 15;
+}
+
+function validateQuoteForm() {
+    let firstInvalid = null;
+    const markFirst = (el) => { if (!firstInvalid && el) firstInvalid = el; };
+
+    // 1. ZIP
+    const zipEl = _qS("#zip");
+    const zipVal = String(zipEl?.value || "").trim();
+    if (!/^\d{5}$/.test(zipVal)) {
+        setFieldError("zipError", zipEl, "quote.errZip");
+        markFirst(zipEl);
+    } else {
+        setFieldError("zipError", zipEl, null);
     }
-});
 
-toStep4?.addEventListener('click', () => {
-    if (!requireField('debris')) return;
-    showStep(4);
-    buildSummary();
-});
+    // 2. Size
+    const sizeVal = _qS("#size")?.value || "";
+    const sizeGroup = _qS("#sizeGroup");
+    if (!sizeVal) {
+        setFieldError("sizeError", sizeGroup, "quote.errSize", true);
+        markFirst(_qS(".sizeBtn"));
+    } else {
+        setFieldError("sizeError", sizeGroup, null, true);
+    }
 
-_qSA("[data-prev]").forEach(btn => btn.addEventListener('click', () => {
-    showStep(Math.max(1, step - 1));
-}));
+    // 3. Debris
+    const debrisVal = _qS("#debris")?.value || "";
+    const debrisGroup = _qS("#debrisGroup");
+    if (!debrisVal) {
+        setFieldError("debrisError", debrisGroup, "quote.errDebris", true);
+        markFirst(_qS(".debrisBtn"));
+    } else {
+        setFieldError("debrisError", debrisGroup, null, true);
+    }
+
+    // 4. Date (optional if blank, must not be in the past when provided)
+    const dateEl = _qS("#date");
+    const dateVal = String(dateEl?.value || "").trim();
+    const todayISO = getTodayLocalISO();
+    if (dateVal && dateVal < todayISO) {
+        setFieldError("dateError", dateEl, "quote.errDate");
+        markFirst(dateEl);
+    } else {
+        setFieldError("dateError", dateEl, null);
+    }
+
+    // 5. Name
+    const nameEl = _qS("#name");
+    const nameVal = String(nameEl?.value || "").trim();
+    if (!nameVal) {
+        setFieldError("nameError", nameEl, "quote.errName");
+        markFirst(nameEl);
+    } else {
+        setFieldError("nameError", nameEl, null);
+    }
+
+    // 6. Phone
+    const phoneEl = _qS("#phone");
+    const phoneVal = String(phoneEl?.value || "").trim();
+    if (!isValidPhone(phoneVal)) {
+        setFieldError("phoneError", phoneEl, "quote.errPhone");
+        markFirst(phoneEl);
+    } else {
+        setFieldError("phoneError", phoneEl, null);
+    }
+
+    if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+        firstInvalid.focus({ preventScroll: true });
+        return false;
+    }
+
+    return true;
+}
+
+function handleSizeCardPick(val) {
+    setSize(val);
+    document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const zipEl = _qS("#zip");
+    if (zipEl && !zipEl.value.trim()) {
+        zipEl.focus({ preventScroll: true });
+    }
+}
 
 // ZIP live check
-_qS("#zip")?.addEventListener('input', validateZip);
+_qS("#zip")?.addEventListener("input", () => {
+    validateZip();
+    updateSummary();
+});
 
 // Size buttons
 _qSA(".sizeBtn").forEach(btn => {
-    btn.addEventListener('click', () => {
-        const val = btn.getAttribute('data-value');
-        _qS("#size").value = val;
-        _qSA(".sizeBtn").forEach(b => b.classList.remove("is-selected"));
-        btn.classList.add("is-selected");
-        showStep(3);
+    btn.addEventListener("click", () => {
+        setSize(btn.getAttribute("data-value"));
     });
 });
 
 // Debris buttons
 _qSA(".debrisBtn").forEach(btn => {
-    btn.addEventListener('click', () => {
-        setDebris(btn.getAttribute('data-value'));
+    btn.addEventListener("click", () => {
+        setDebris(btn.getAttribute("data-value"));
     });
 });
 
-// Cards select -> prefill and jump to quote
+// Clear date / name / phone errors on user input
+_qS("#date")?.addEventListener("change", () => {
+    const dateEl = _qS("#date");
+    const val = String(dateEl?.value || "").trim();
+    if (!val || val >= getTodayLocalISO()) {
+        setFieldError("dateError", dateEl, null);
+    }
+    updateSummary();
+});
+
+_qS("#name")?.addEventListener("input", () => {
+    const nameEl = _qS("#name");
+    if (String(nameEl?.value || "").trim()) {
+        setFieldError("nameError", nameEl, null);
+    }
+});
+
+_qS("#phone")?.addEventListener("input", () => {
+    const phoneEl = _qS("#phone");
+    if (isValidPhone(phoneEl?.value)) {
+        setFieldError("phoneError", phoneEl, null);
+    }
+});
+
+// Cards select -> select visible size toggle, save progress, refresh summary, focus ZIP if blank
 _qSA("[data-size-pick]").forEach(btn => {
-    btn.addEventListener('click', () => {
-        const val = btn.getAttribute('data-size-pick');
-        document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        showStep(1);
-        setTimeout(() => {
-            showStep(2);
-            _qS("#size").value = val;
-            showStep(3);
-        }, 450);
+    btn.addEventListener("click", () => {
+        handleSizeCardPick(btn.getAttribute("data-size-pick"));
     });
 });
 
-_qS("#select20")?.addEventListener('click', () => {
+_qS("#select20")?.addEventListener("click", () => {
     const val = _qS("#select20")?.dataset.size || "14";
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showStep(2);
-    const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
-    showStep(3);
+    handleSizeCardPick(val);
 });
 
 // Lead persistence (save to localStorage)
 function saveProgress() {
+    if (!form) return;
     const data = {
         zip: _qS("#zip")?.value || "",
         size: _qS("#size")?.value || "",
@@ -269,22 +443,25 @@ function saveProgress() {
         notes: _qS("#notes")?.value || "",
         savedAt: Date.now()
     };
-    localStorage.setItem('bigBrosLead', JSON.stringify(data));
+    try {
+        localStorage.setItem("bigBrosLead", JSON.stringify(data));
+    } catch (e) { /* private mode */ }
 }
 
 function loadProgress() {
+    if (!form) return;
     try {
-        const saved = localStorage.getItem('bigBrosLead');
+        const saved = localStorage.getItem("bigBrosLead");
         if (!saved) return;
         const data = JSON.parse(saved);
         const EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
         if (Date.now() - (data.savedAt || 0) > EXPIRY_MS) {
-            localStorage.removeItem('bigBrosLead');
+            localStorage.removeItem("bigBrosLead");
             return;
         }
         const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
         set("#zip", data.zip);
-        set("#size", data.size);
+        if (data.size) setSize(data.size);
         if (data.debris) setDebris(data.debris);
         set("#date", data.date);
         set("#placement", data.placement);
@@ -292,6 +469,7 @@ function loadProgress() {
         set("#phone", data.phone);
         set("#notes", data.notes);
         validateZip();
+        updateSummary();
     } catch (e) { console.warn("Persistence failed", e); }
 }
 
@@ -299,39 +477,39 @@ function loadProgress() {
 ["zip", "size", "debris", "date", "placement", "name", "phone", "notes"].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    ['input', 'change'].forEach(evt => {
+    ["input", "change"].forEach(evt => {
         el.addEventListener(evt, () => {
-            if (step === 4) buildSummary();
+            updateSummary();
             saveProgress();
         });
     });
 });
 
 // Copy summary
-_qS("#copyBtn")?.addEventListener('click', async () => {
+_qS("#copyBtn")?.addEventListener("click", async () => {
     const text = buildSummary();
+    const btn = _qS("#copyBtn");
+    if (!btn) return;
+    const old = btn.textContent;
     try {
         await navigator.clipboard.writeText(text);
-        const btn = _qS("#copyBtn");
-        const old = btn.textContent;
-        btn.textContent = lang === 'es' ? "Copiado" : "Copied";
-        setTimeout(() => btn.textContent = old, 900);
+        btn.textContent = t("quote.copied", "Copied");
+        setTimeout(() => { btn.textContent = old; }, 900);
     } catch (e) {
-        const btn = _qS("#copyBtn");
-        const old = btn.textContent;
-        btn.textContent = lang === 'es' ? "Error al copiar" : "Copy failed";
-        btn.classList.add("border-red-600", "text-red-600");
-        setTimeout(() => { btn.textContent = old; btn.classList.remove("border-red-600", "text-red-600"); }, 1500);
+        btn.textContent = t("quote.copyFailed", "Copy failed");
+        btn.classList.add("btn-copy-error");
+        setTimeout(() => {
+            btn.textContent = old;
+            btn.classList.remove("btn-copy-error");
+        }, 1500);
     }
 });
 
-// Submit -> prefer SMS (mobile) else email
-form?.addEventListener('submit', (e) => {
+// Submit -> validate all visible controls in one pass, then prefer SMS (mobile) else email
+form?.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (!requireField('zip') || !requireField('size') || !requireField('debris')) {
-        showStep(1);
-        return;
-    }
+    if (!validateQuoteForm()) return;
+
     const summary = buildSummary();
     const msg = `Big Bros Dumpster Quote Request\n${summary}`;
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -339,26 +517,29 @@ form?.addEventListener('submit', (e) => {
     if (isMobile) {
         window.location.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
     } else {
-        window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent('Dumpster Quote Request')}&body=${encodeURIComponent(msg)}`;
+        window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent("Dumpster Quote Request")}&body=${encodeURIComponent(msg)}`;
     }
 });
+
+function initQuoteForm() {
+    const dateEl = _qS("#date");
+    if (dateEl) dateEl.min = getTodayLocalISO();
+    updateSummary();
+}
 
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
+function handleLangToggle() {
+    lang = (lang === "en") ? "es" : "en"; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
-    if (step === 4) buildSummary();
-});
+    updateSummary();
+    refreshVisibleErrors();
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById("langBtn")?.addEventListener("click", handleLangToggle);
+document.getElementById("langBtnMobile")?.addEventListener("click", handleLangToggle);
 
 // -----------------------------
 // SMS Feature Logic
@@ -650,7 +831,7 @@ function setupScrollReveal() {
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 applyLang();
-showStep(1);
+initQuoteForm();
 setBusinessLinks();
 loadProgress();
 setupSmsFeature();
