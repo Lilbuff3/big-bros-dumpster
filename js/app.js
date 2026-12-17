@@ -15,16 +15,21 @@ const BUSINESS = {
 const _qS = (sel, root = document) => root.querySelector(sel);
 const _qSA = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+function getDefaultSmsText() {
+    return lang === 'es'
+        ? 'Hola Big Bros — necesito una cotización para un contenedor. Código postal: '
+        : 'Hi Big Bros — I need a dumpster quote. ZIP: ';
+}
+
 function setBusinessLinks() {
-    const phoneText = BUSINESS.phoneDisplay;
     const tel = `tel:${BUSINESS.phoneTel}`;
-    const sms = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent('Hi Big Bros — I need a dumpster quote. ZIP: ')}`;
+    const sms = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(getDefaultSmsText())}`;
 
     ["topPhone", "callCta", "callSide", "callSticky", "modalCall"].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.href = tel; }
     });
-    ["textCta", "textSide", "textSticky", "modalText"].forEach(id => {
+    ["textCta", "textSide", "textSticky", "modalText", "mobileQuoteCta"].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.href = sms; }
     });
@@ -85,7 +90,14 @@ const form = _qS("#quoteForm");
 const steps = _qSA(".step");
 let step = 1;
 
-const stepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
+const stepNames = {
+    en: { 1: "Location", 2: "Size", 3: "Details", 4: "Send" },
+    es: { 1: "Ubicación", 2: "Tamaño", 3: "Detalles", 4: "Enviar" }
+};
+
+function getStepName(n) {
+    return i18n[lang]?.[`quote.step${n}`] || stepNames[lang]?.[n] || stepNames.en[n] || "";
+}
 
 // Service ZIP hints (not exhaustive)
 const coreZips = new Set([
@@ -98,8 +110,10 @@ const coreZips = new Set([
 function showStep(n) {
     step = n;
     steps.forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== step));
-    if (stepNum) stepNum.textContent = String(step);
-    if (stepLabel) stepLabel.textContent = stepNames[step] || "";
+    const nextNum = String(step);
+    if (stepNum && stepNum.textContent !== nextNum) stepNum.textContent = nextNum;
+    const nextLabel = getStepName(step);
+    if (stepLabel && stepLabel.textContent !== nextLabel) stepLabel.textContent = nextLabel;
     if (progress) progress.style.width = `${(step / 4) * 100}%`;
     if (nextBtn) {
         nextBtn.classList.toggle('hidden', step >= 3);
@@ -150,6 +164,21 @@ function requireField(id) {
     return true;
 }
 
+function getLocalizedDebrisLabel(val) {
+    if (!val) return "";
+    const btn = _qS(`.debrisBtn[data-value="${CSS.escape(val)}"]`);
+    if (btn) return btn.textContent.trim();
+    return val;
+}
+
+function getLocalizedPlacementLabel(val) {
+    const sel = _qS("#placement");
+    if (sel && sel.selectedOptions && sel.selectedOptions[0]) {
+        return sel.selectedOptions[0].textContent.trim();
+    }
+    return val;
+}
+
 function buildSummary() {
     const zip = _qS("#zip")?.value?.trim() || "";
     const size = _qS("#size")?.value || "";
@@ -160,15 +189,19 @@ function buildSummary() {
     const phone = _qS("#phone")?.value?.trim() || "";
     const notes = _qS("#notes")?.value?.trim() || "";
 
+    const isEs = lang === 'es';
+    const debrisDisplay = getLocalizedDebrisLabel(debris);
+    const placementDisplay = getLocalizedPlacementLabel(placement);
+
     const lines = [
-        `ZIP: ${zip}`,
-        `Size: ${size ? size + ' yard' : ''}`,
-        `Debris: ${debris}`,
-        `Needed: ${date || 'ASAP'}`,
-        `Placement: ${placement}`,
-        `Name: ${name}`,
-        `Phone: ${phone}`,
-        notes ? `Notes: ${notes}` : ""
+        `${isEs ? 'Código postal' : 'ZIP'}: ${zip}`,
+        `${isEs ? 'Tamaño' : 'Size'}: ${size ? size + (isEs ? ' yardas' : ' yard') : ''}`,
+        `${isEs ? 'Material' : 'Debris'}: ${debrisDisplay}`,
+        `${isEs ? 'Fecha' : 'Needed'}: ${date || (isEs ? 'Lo antes posible' : 'ASAP')}`,
+        `${isEs ? 'Ubicación' : 'Placement'}: ${placementDisplay}`,
+        `${isEs ? 'Nombre' : 'Name'}: ${name}`,
+        `${isEs ? 'Teléfono' : 'Phone'}: ${phone}`,
+        notes ? `${isEs ? 'Notas' : 'Notes'}: ${notes}` : ""
     ].filter(Boolean);
 
     const summaryText = lines.join("\n");
@@ -333,32 +366,38 @@ form?.addEventListener('submit', (e) => {
         return;
     }
     const summary = buildSummary();
-    const msg = `Big Bros Dumpster Quote Request\n${summary}`;
+    const isEs = lang === 'es';
+    const header = isEs ? 'Solicitud de cotización de contenedor Big Bros' : 'Big Bros Dumpster Quote Request';
+    const subject = isEs ? 'Solicitud de cotización de contenedor' : 'Dumpster Quote Request';
+    const msg = `${header}\n${summary}`;
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
     if (isMobile) {
         window.location.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
     } else {
-        window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent('Dumpster Quote Request')}&body=${encodeURIComponent(msg)}`;
+        window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
     }
 });
 
 // -----------------------------
-// Language toggle
+// Language toggle & widget refresh hooks
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+let refreshSmsLinks = () => {};
+let refreshCalendar = () => {};
+
+function toggleLanguage() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
+    setBusinessLinks();
+    refreshSmsLinks();
+    showStep(step);
     validateZip();
     if (step === 4) buildSummary();
-});
+    refreshCalendar();
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById('langBtn')?.addEventListener('click', toggleLanguage);
+document.getElementById('langBtnMobile')?.addEventListener('click', toggleLanguage);
 
 // -----------------------------
 // SMS Feature Logic
@@ -369,29 +408,36 @@ function setupSmsFeature() {
     const smsModal = _qS("#smsModal");
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
-    
-    const smsBody = encodeURIComponent("Hi Big Bros, I need a dumpster quote. ZIP: ");
-    const smsHref = `sms:${BUSINESS.smsNumber}?&body=${smsBody}`;
-    
-    // Set QR code (using api.qrserver.com)
-    if (qrImage && !qrImage.dataset.customSms) {
-        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:Hi Big Bros, I need a dumpster quote. ZIP: `);
-        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-        qrImage.classList.remove('hidden');
+
+    function updateDefaultSmsTargets() {
+        const defaultText = getDefaultSmsText();
+        const smsHref = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(defaultText)}`;
+
+        if (qrImage && !qrImage.dataset.customSms) {
+            const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${defaultText}`);
+            qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+            qrImage.classList.remove('hidden');
+        }
+
+        if (isMobile) {
+            smsLinks.forEach(link => {
+                if (link) link.href = smsHref;
+            });
+        }
     }
 
-    smsLinks.forEach(link => {
-        if (!link) return;
-        
-        if (isMobile) {
-            link.href = smsHref;
-        } else {
+    refreshSmsLinks = updateDefaultSmsTargets;
+    updateDefaultSmsTargets();
+
+    if (!isMobile) {
+        smsLinks.forEach(link => {
+            if (!link) return;
             link.addEventListener('click', (e) => {
                 e.preventDefault();
                 smsModal?.classList.remove('hidden');
             });
-        }
-    });
+        });
+    }
 
     closeBtn?.addEventListener('click', () => smsModal?.classList.add('hidden'));
     smsModal?.addEventListener('click', (e) => {
@@ -503,7 +549,10 @@ function setupCalendar() {
             selectedDateLabel.classList.remove('text-stone');
             selectedDateLabel.classList.add('text-ink');
         } else {
-            selectedDateLabel.textContent = lang === 'es' ? "Seleccione una fecha" : "Select a date";
+            const promptText = lang === 'es' ? "Seleccione una fecha" : "Select a date";
+            if (selectedDateLabel.textContent !== promptText) {
+                selectedDateLabel.textContent = promptText;
+            }
             selectedDateLabel.classList.remove('text-ink');
             selectedDateLabel.classList.add('text-stone');
         }
@@ -515,15 +564,19 @@ function setupCalendar() {
             return;
         }
 
-        const dateStr = selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        const timeStr = selectedTimeSlot ? selectedTimeSlot : "(choose time)";
-        const sizeStr = selectedSize ? `${selectedSize}yd` : "(choose size)";
-        
-        let msg = `Hi Big Bros — I want to check availability for a dumpster drop-off:\n`;
-        msg += `Date: ${dateStr}\n`;
-        msg += `Time slot: ${timeStr}\n`;
-        msg += `Size: ${sizeStr}\n`;
-        msg += `Debris: ${selectedDebris}`;
+        const isEs = lang === 'es';
+        const dateStr = selectedDate.toLocaleDateString(isEs ? 'es-ES' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const timeStr = selectedTimeSlot ? selectedTimeSlot : (isEs ? "(elija horario)" : "(choose time)");
+        const sizeStr = selectedSize ? (isEs ? `${selectedSize} yardas` : `${selectedSize}yd`) : (isEs ? "(elija tamaño)" : "(choose size)");
+        const debrisText = bookingDebrisSelect?.selectedOptions?.[0]?.textContent?.trim() || selectedDebris;
+
+        let msg = isEs
+            ? `Hola Big Bros — quiero consultar disponibilidad para entrega de contenedor:\n`
+            : `Hi Big Bros — I want to check availability for a dumpster drop-off:\n`;
+        msg += `${isEs ? 'Fecha' : 'Date'}: ${dateStr}\n`;
+        msg += `${isEs ? 'Horario' : 'Time slot'}: ${timeStr}\n`;
+        msg += `${isEs ? 'Tamaño' : 'Size'}: ${sizeStr}\n`;
+        msg += `${isEs ? 'Material' : 'Debris'}: ${debrisText}`;
 
         const smsHref = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -617,6 +670,13 @@ function setupCalendar() {
             smsModal?.classList.remove('hidden');
         }
     });
+
+    // Register language refresh hook
+    refreshCalendar = () => {
+        renderCalendar();
+        updateSelectedDateLabel();
+        updateSmsLink();
+    };
 
     // Initial render
     renderCalendar();
