@@ -628,3 +628,155 @@ nav a:hover::after {
     border-radius: 999px;
     padding: 2px 8px;
 }
+
+/* ─── Size card architectural dimension diagram ─── */
+.size-diagram {
+    background: var(--ground);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 14px 12px 10px;
+}
+
+.size-diagram svg {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    margin: 0 auto;
+}
+
+.size-diagram__caption {
+    margin-top: 6px;
+    text-align: center;
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--stone);
+}
+
+/* ─── 3-column capacity spec band ─── */
+.spec-band {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--ground);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 12px 6px;
+    text-align: center;
+    align-items: center;
+}
+
+.spec-band__item {
+    padding: 0 6px;
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.spec-band__item + .spec-band__item {
+    border-left: 1px solid var(--hairline);
+}
+
+@media (min-width: 640px) {
+    .spec-band {
+        padding: 14px 10px;
+    }
+
+    .spec-band__item {
+        padding: 0 10px;
+        font-size: 13px;
+    }
+}
+
+/* ─── 14-yard vs 20-yard comparison table ─── */
+.compare-card {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 20px 16px;
+    box-shadow: 0 1px 2px rgba(35, 31, 26, 0.04),
+                0 8px 24px -12px rgba(35, 31, 26, 0.10);
+}
+
+@media (min-width: 640px) {
+    .compare-card {
+        padding: 28px 32px;
+    }
+}
+
+.compare-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    table-layout: fixed;
+}
+
+.compare-table th,
+.compare-table td {
+    padding: 11px 6px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 12.5px;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+}
+
+.compare-table th:first-child,
+.compare-table td:first-child {
+    padding-left: 0;
+    width: 34%;
+    color: var(--stone);
+    font-weight: 500;
+}
+
+.compare-table th:nth-child(2),
+.compare-table td:nth-child(2) {
+    width: 33%;
+}
+
+.compare-table th:last-child,
+.compare-table td:last-child {
+    padding-right: 0;
+    width: 33%;
+}
+
+.compare-table thead th {
+    font-weight: 600;
+    color: var(--ink);
+    padding-top: 8px;
+    padding-bottom: 12px;
+}
+
+.compare-table thead th:first-child {
+    color: var(--stone);
+}
+
+.compare-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.compare-table .compare-val {
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+@media (min-width: 640px) {
+    .compare-table th,
+    .compare-table td {
+        padding: 14px 12px;
+        font-size: 14px;
+    }
+}
+
