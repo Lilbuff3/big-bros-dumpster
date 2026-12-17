@@ -604,7 +604,7 @@
             <button id="prevMonth"
               class="btn-ghost text-sm py-2 px-3 bg-card">&larr;
               Prev</button>
-            <div id="calendarMonth" class="text-2xl font-display font-semibold"></div>
+            <div id="calendarMonth" class="text-2xl font-display font-semibold" aria-live="polite" aria-atomic="true"></div>
             <button id="nextMonth"
               class="btn-ghost text-sm py-2 px-3 bg-card">Next
               &rarr;</button>
@@ -628,29 +628,29 @@
             <div class="kicker"
               data-i18n="booking.selectedDate">Selected date</div>
             <div id="selectedDate" class="mt-2 text-2xl font-display font-semibold"
-              data-i18n="booking.selectDatePrompt">Select a date</div>
+              data-i18n="booking.selectDatePrompt" aria-live="polite" aria-atomic="true">Select a date</div>
           </div>
 
           <div class="rounded-2xl border border-hairline bg-ground p-6">
             <div class="kicker--muted mb-4" data-i18n="booking.timePrompt">Choose a delivery window (1 hour)</div>
             <div id="timeSlots" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="08:00">8:00 AM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="09:00">9:00 AM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="10:00">10:00 AM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="11:00">11:00 AM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="12:00">12:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="13:00">1:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="14:00">2:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="15:00">3:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="16:00">4:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="17:00">5:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="18:00">6:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="19:00">7:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="20:00">8:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="21:00">9:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="22:00">10:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="23:00">11:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="00:00">12:00 AM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="08:00" aria-pressed="false">8:00 AM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="09:00" aria-pressed="false">9:00 AM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="10:00" aria-pressed="false">10:00 AM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="11:00" aria-pressed="false">11:00 AM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="12:00" aria-pressed="false">12:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="13:00" aria-pressed="false">1:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="14:00" aria-pressed="false">2:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="15:00" aria-pressed="false">3:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="16:00" aria-pressed="false">4:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="17:00" aria-pressed="false">5:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="18:00" aria-pressed="false">6:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="19:00" aria-pressed="false">7:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="20:00" aria-pressed="false">8:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="21:00" aria-pressed="false">9:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="22:00" aria-pressed="false">10:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="23:00" aria-pressed="false">11:00 PM</button>
+              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="00:00" aria-pressed="false">12:00 AM</button>
             </div>
           </div>
           <p class="kicker--muted mt-3" data-i18n="booking.timeNote">Evening and night windows available — we deliver around the clock</p>
@@ -661,13 +661,13 @@
           <div class="grid grid-cols-2 gap-3">
             <button type="button"
               class="bookingSizeBtn p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
-              data-size="14">
+              data-size="14" aria-pressed="false">
               <div class="font-display font-semibold text-xl">14 Yard</div>
               <div class="text-sm text-stone">$399</div>
             </button>
             <button type="button"
               class="bookingSizeBtn p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
-              data-size="20">
+              data-size="20" aria-pressed="false">
               <div class="font-display font-semibold text-xl">20 Yard</div>
               <div class="text-sm text-stone">$499</div>
             </button>
@@ -676,7 +676,7 @@
 
         <!-- Debris Selection -->
         <div class="lg:col-span-6 rounded-2xl border border-hairline bg-ground p-6">
-          <div class="kicker--muted mb-3" data-i18n="booking.debrisPrompt">Debris type</div>
+          <label for="bookingDebris" class="block kicker--muted mb-3" data-i18n="booking.debrisPrompt">Debris type</label>
           <select id="bookingDebris" title="Select debris type"
             class="w-full bg-card border border-hairline p-3 font-bold text-lg outline-none focus:border-[var(--orange)] text-ink/80">
             <option value="Household Junk">Household Junk</option>
@@ -686,6 +686,8 @@
           </select>
         </div>
 
+        <div id="bookingError" role="alert" aria-live="assertive"
+          class="hidden lg:col-span-12 rounded-xl border p-4 text-sm font-medium booking-err"></div>
         <a id="bookNowBtn" href="#" target="_blank" rel="noopener noreferrer"
           class="lg:col-span-12 block w-full bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
           data-i18n="booking.bookNow">Check availability</a>
