@@ -213,15 +213,16 @@
           <a class="hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
           <a class="hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
           <a class="hover:text-ink" href="/cleanouts">Cleanouts</a>
-          <div class="relative group">
-            <button class="hover:text-ink flex items-center gap-1">
+          <div class="relative" data-disclosure>
+            <button type="button" class="hover:text-ink flex items-center gap-1"
+              aria-expanded="false" aria-controls="cityDropdownMenu" data-disclosure-trigger>
               <span>Fresno / Clovis</span>
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-3 h-3" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path d="M19 9l-7 7-7-7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg>
             </button>
-            <div
-              class="absolute left-0 mt-2 w-48 rounded-xl bg-card border border-hairline hidden group-hover:block group-focus-within:block shadow-warm-lg overflow-hidden">
+            <div id="cityDropdownMenu" data-disclosure-panel
+              class="absolute left-0 mt-2 w-48 rounded-xl bg-card border border-hairline hidden shadow-warm-lg overflow-hidden">
               <a href="/fresno" class="block px-4 py-3 text-ink hover:bg-ground border-b border-hairline">Fresno</a>
               <a href="/clovis" class="block px-4 py-3 text-ink hover:bg-ground">Clovis</a>
             </div>
