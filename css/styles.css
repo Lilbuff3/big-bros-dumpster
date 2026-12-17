@@ -628,3 +628,35 @@ nav a:hover::after {
     border-radius: 999px;
     padding: 2px 8px;
 }
+
+/* ─── Click-to-load service area map facade ─── */
+.map-facade {
+    background-color: var(--ground);
+    background-image:
+        radial-gradient(circle at 82% 24%, var(--green-wash) 0%, transparent 46%),
+        radial-gradient(circle at 18% 82%, var(--orange-wash) 0%, transparent 42%),
+        linear-gradient(to right, var(--hairline) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.map-facade__pin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    color: var(--orange-deep);
+    flex: none;
+}
+
+.map-facade__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--card);
+}

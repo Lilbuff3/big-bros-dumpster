@@ -645,6 +645,46 @@ function setupScrollReveal() {
 }
 
 // -----------------------------
+// Click-to-load map facade
+// -----------------------------
+function setupMapFacades() {
+    const facades = _qSA('[data-map-facade]');
+    if (!facades.length) return;
+
+    facades.forEach(container => {
+        const trigger = _qS('[data-map-load]', container);
+        const placeholder = _qS('[data-map-placeholder]', container);
+        const status = _qS('[data-map-status]', container);
+        const src = container.dataset.mapSrc;
+
+        if (!trigger || !placeholder || !src) return;
+
+        trigger.addEventListener('click', () => {
+            if (container.dataset.mapLoaded === 'true') return;
+            container.dataset.mapLoaded = 'true';
+
+            const localizedTitle = (typeof i18n !== 'undefined' && i18n[lang]?.['area.mapTitle'])
+                || container.dataset.mapTitle
+                || 'Interactive service area map for Fresno and Clovis';
+            const loadedMsg = (typeof i18n !== 'undefined' && i18n[lang]?.['area.mapLoaded'])
+                || 'Interactive service area map loaded.';
+
+            const iframe = document.createElement('iframe');
+            iframe.src = src;
+            iframe.title = localizedTitle;
+            iframe.className = 'w-full h-full block border-0';
+            iframe.referrerPolicy = 'no-referrer-when-downgrade';
+            iframe.allowFullscreen = true;
+            iframe.tabIndex = 0;
+
+            placeholder.replaceWith(iframe);
+            if (status) status.textContent = loadedMsg;
+            iframe.focus();
+        });
+    });
+}
+
+// -----------------------------
 // Final Init
 // -----------------------------
 const yearEl = document.getElementById('year');
@@ -656,4 +696,5 @@ loadProgress();
 setupSmsFeature();
 setupCalendar();
 setupScrollReveal();
+setupMapFacades();
 
