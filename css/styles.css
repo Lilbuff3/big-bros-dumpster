@@ -398,6 +398,38 @@ button:active, a[class*="bg-"]:active {
     color: var(--stone);
 }
 
+.quote-step-error {
+    border: 1px solid var(--orange-deep);
+    background: var(--orange-wash);
+    color: var(--orange-deep);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.quote-step-error:empty,
+.zip-status:empty {
+    display: block;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    min-height: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.is-invalid {
+    border-color: var(--orange-deep) !important;
+    box-shadow: 0 0 0 3px var(--orange-wash);
+}
+
+.btn-error {
+    border-color: var(--orange-deep) !important;
+    color: var(--orange-deep) !important;
+}
+
 /* ─── Staggered entry ─── */
 @keyframes fadeSlideUp {
     from {

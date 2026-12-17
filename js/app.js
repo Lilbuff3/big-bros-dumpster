@@ -78,14 +78,14 @@ _qS("#scrollQuote")?.addEventListener("click", () => {
 const stepLabel = _qS("#stepLabel");
 const stepNum = _qS("#stepNum");
 const progress = _qS("#progress");
+const stepError = _qS("#quoteStepError");
 const nextBtn = _qS("#nextBtn");
 const toStep4 = _qS("#toStep4");
 const form = _qS("#quoteForm");
 
 const steps = _qSA(".step");
 let step = 1;
-
-const stepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
+let activeStepErrorKey = null;
 
 // Service ZIP hints (not exhaustive)
 const coreZips = new Set([
@@ -95,44 +95,101 @@ const coreZips = new Set([
     "93611", "93612", "93619"
 ]);
 
+function setZipDescribedBy(includeError) {
+    const zipEl = _qS("#zip");
+    if (!zipEl) return;
+    const ids = [];
+    if (includeError && stepError) ids.push("quoteStepError");
+    if (_qS("#zipHelp")) ids.push("zipHelp");
+    if (ids.length) {
+        zipEl.setAttribute("aria-describedby", ids.join(" "));
+    } else {
+        zipEl.removeAttribute("aria-describedby");
+    }
+}
+
+function clearStepError() {
+    activeStepErrorKey = null;
+    if (stepError) stepError.textContent = "";
+
+    const zipEl = _qS("#zip");
+    if (zipEl) {
+        zipEl.classList.remove("is-invalid");
+        zipEl.removeAttribute("aria-invalid");
+        setZipDescribedBy(false);
+    }
+
+    _qSA(".sizeBtn, .debrisBtn").forEach(btn => {
+        btn.classList.remove("is-invalid");
+        if (btn.getAttribute("aria-describedby") === "quoteStepError") {
+            btn.removeAttribute("aria-describedby");
+        }
+    });
+}
+
+function showStepError(i18nKey) {
+    activeStepErrorKey = i18nKey;
+    if (!stepError) return;
+    const msg = typeof t === "function" ? t(i18nKey, "") : "";
+    stepError.replaceChildren(document.createTextNode(msg));
+}
+
+function refreshStepError() {
+    if (!activeStepErrorKey || !stepError) return;
+    const msg = typeof t === "function" ? t(activeStepErrorKey, "") : "";
+    stepError.textContent = msg;
+}
+
 function showStep(n) {
     step = n;
+    clearStepError();
     steps.forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== step));
     if (stepNum) stepNum.textContent = String(step);
-    if (stepLabel) stepLabel.textContent = stepNames[step] || "";
     if (progress) progress.style.width = `${(step / 4) * 100}%`;
+    if (typeof updateQuoteProgressA11y === "function") {
+        updateQuoteProgressA11y(step);
+    }
     if (nextBtn) {
         nextBtn.classList.toggle('hidden', step >= 3);
     }
 }
 
 function validateZip() {
-    const zip = String(_qS("#zip")?.value || "").trim();
+    const zipEl = _qS("#zip");
+    const zip = String(zipEl?.value || "").trim();
     const status = _qS("#zipStatus");
     if (!status) return true;
 
     if (zip.length === 0) {
-        status.classList.add('hidden');
+        status.className = "zip-status";
         status.textContent = "";
         return false;
     }
 
     if (!/^\d{5}$/.test(zip)) {
-        status.classList.remove('hidden');
-        status.className = "mt-3 rounded-lg border p-3 text-sm zip-err";
-        status.textContent = lang === 'es' ? "Ingresa un ZIP de 5 dígitos." : "Enter a 5-digit ZIP.";
+        status.className = "zip-status mt-3 rounded-lg border p-3 text-sm zip-err";
+        status.textContent = t("quote.zipErr", "Enter a 5-digit ZIP.");
         return false;
     }
 
     const isCore = coreZips.has(zip);
-    status.classList.remove('hidden');
     status.className = isCore
-        ? "mt-3 rounded-lg border p-3 text-sm zip-ok"
-        : "mt-3 rounded-lg border p-3 text-sm zip-out";
+        ? "zip-status mt-3 rounded-lg border p-3 text-sm zip-ok"
+        : "zip-status mt-3 rounded-lg border p-3 text-sm zip-out";
 
     status.textContent = isCore
-        ? (lang === 'es' ? "Dentro de zona principal (Fresno/Clovis)." : "Within core service area (Fresno/Clovis).")
-        : (lang === 'es' ? "Fuera de zona principal — confirmamos disponibilidad por texto/llamada." : "Outside core area — we’ll confirm availability by text/call.");
+        ? t("quote.zipCore", "Within core service area (Fresno/Clovis).")
+        : t("quote.zipOutside", "Outside core area — we’ll confirm availability by text/call.");
+
+    if (zipEl) {
+        zipEl.classList.remove("is-invalid");
+        zipEl.removeAttribute("aria-invalid");
+        setZipDescribedBy(false);
+    }
+    if (activeStepErrorKey === "quote.errZipEmpty" || activeStepErrorKey === "quote.errZipInvalid") {
+        activeStepErrorKey = null;
+        if (stepError) stepError.textContent = "";
+    }
 
     return true;
 }
@@ -141,12 +198,64 @@ function requireField(id) {
     const el = document.getElementById(id);
     if (!el) return false;
     const val = (el.value || "").trim();
+
+    if (id === "zip") {
+        if (!val || !/^\d{5}$/.test(val)) {
+            const errKey = !val ? "quote.errZipEmpty" : "quote.errZipInvalid";
+            showStepError(errKey);
+            el.classList.add("is-invalid");
+            el.setAttribute("aria-invalid", "true");
+            setZipDescribedBy(true);
+            el.focus?.();
+            return false;
+        }
+        el.classList.remove("is-invalid");
+        el.removeAttribute("aria-invalid");
+        setZipDescribedBy(false);
+        clearStepError();
+        return true;
+    }
+
+    if (id === "size") {
+        if (!val) {
+            showStepError("quote.errSize");
+            const sizeBtns = _qSA(".sizeBtn");
+            sizeBtns.forEach(b => b.classList.add("is-invalid"));
+            const firstBtn = sizeBtns.find(b => b.offsetParent !== null) || sizeBtns[0];
+            if (firstBtn) {
+                firstBtn.setAttribute("aria-describedby", "quoteStepError");
+                firstBtn.focus?.();
+            }
+            return false;
+        }
+        clearStepError();
+        return true;
+    }
+
+    if (id === "debris") {
+        if (!val) {
+            showStepError("quote.errDebris");
+            const debrisBtns = _qSA(".debrisBtn");
+            debrisBtns.forEach(b => b.classList.add("is-invalid"));
+            const firstBtn = debrisBtns.find(b => b.offsetParent !== null) || debrisBtns[0];
+            if (firstBtn) {
+                firstBtn.setAttribute("aria-describedby", "quoteStepError");
+                firstBtn.focus?.();
+            }
+            return false;
+        }
+        clearStepError();
+        return true;
+    }
+
     if (!val) {
-        el.classList.add("border-[var(--orange)]");
-        setTimeout(() => el.classList.remove("border-[var(--orange)]"), 700);
+        el.classList.add("is-invalid");
+        el.setAttribute("aria-invalid", "true");
         el.focus?.();
         return false;
     }
+    el.classList.remove("is-invalid");
+    el.removeAttribute("aria-invalid");
     return true;
 }
 
@@ -177,24 +286,38 @@ function buildSummary() {
     return summaryText;
 }
 
-function setSizeAndAdvance(val) {
+function setSize(val) {
     const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
+    if (sizeEl) sizeEl.value = val || "";
+    _qSA(".sizeBtn").forEach(b => {
+        const isMatch = Boolean(val) && b.getAttribute("data-value") === String(val);
+        b.classList.toggle("is-selected", isMatch);
+        b.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+    if (val) clearStepError();
+}
+
+function setSizeAndAdvance(val) {
+    setSize(val);
     showStep(3);
 }
 
 function setDebris(val) {
-    _qS("#debris").value = val;
+    const debrisEl = _qS("#debris");
+    if (debrisEl) debrisEl.value = val || "";
     // Stay on step 3; user can set date/placement then next
-    _qSA(".debrisBtn").forEach(b => b.classList.remove("is-selected"));
-    const btn = _qS(`.debrisBtn[data-value="${CSS.escape(val)}"]`);
-    btn?.classList.add("is-selected");
+    _qSA(".debrisBtn").forEach(b => {
+        const isMatch = Boolean(val) && b.getAttribute("data-value") === String(val);
+        b.classList.toggle("is-selected", isMatch);
+        b.setAttribute("aria-pressed", isMatch ? "true" : "false");
+    });
+    if (val) clearStepError();
 }
 
 // Step nav
 nextBtn?.addEventListener('click', () => {
     if (step === 1) {
-        if (!validateZip() || !requireField('zip')) return;
+        if (!requireField('zip')) return;
         showStep(2);
     } else if (step === 2) {
         if (!requireField('size')) return;
@@ -219,9 +342,8 @@ _qS("#zip")?.addEventListener('input', validateZip);
 _qSA(".sizeBtn").forEach(btn => {
     btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-value');
-        _qS("#size").value = val;
-        _qSA(".sizeBtn").forEach(b => b.classList.remove("is-selected"));
-        btn.classList.add("is-selected");
+        setSize(val);
+        saveProgress();
         showStep(3);
     });
 });
@@ -230,6 +352,7 @@ _qSA(".sizeBtn").forEach(btn => {
 _qSA(".debrisBtn").forEach(btn => {
     btn.addEventListener('click', () => {
         setDebris(btn.getAttribute('data-value'));
+        saveProgress();
     });
 });
 
@@ -241,7 +364,8 @@ _qSA("[data-size-pick]").forEach(btn => {
         showStep(1);
         setTimeout(() => {
             showStep(2);
-            _qS("#size").value = val;
+            setSize(val);
+            saveProgress();
             showStep(3);
         }, 450);
     });
@@ -251,8 +375,8 @@ _qS("#select20")?.addEventListener('click', () => {
     const val = _qS("#select20")?.dataset.size || "14";
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     showStep(2);
-    const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
+    setSize(val);
+    saveProgress();
     showStep(3);
 });
 
@@ -284,7 +408,7 @@ function loadProgress() {
         }
         const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
         set("#zip", data.zip);
-        set("#size", data.size);
+        if (data.size) setSize(data.size);
         if (data.debris) setDebris(data.debris);
         set("#date", data.date);
         set("#placement", data.placement);
@@ -314,22 +438,34 @@ _qS("#copyBtn")?.addEventListener('click', async () => {
         await navigator.clipboard.writeText(text);
         const btn = _qS("#copyBtn");
         const old = btn.textContent;
-        btn.textContent = lang === 'es' ? "Copiado" : "Copied";
+        btn.textContent = t("quote.copied", "Copied");
         setTimeout(() => btn.textContent = old, 900);
     } catch (e) {
         const btn = _qS("#copyBtn");
         const old = btn.textContent;
-        btn.textContent = lang === 'es' ? "Error al copiar" : "Copy failed";
-        btn.classList.add("border-red-600", "text-red-600");
-        setTimeout(() => { btn.textContent = old; btn.classList.remove("border-red-600", "text-red-600"); }, 1500);
+        btn.textContent = t("quote.copyFailed", "Copy failed");
+        btn.classList.add("btn-error");
+        setTimeout(() => { btn.textContent = old; btn.classList.remove("btn-error"); }, 1500);
     }
 });
 
 // Submit -> prefer SMS (mobile) else email
 form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!requireField('zip') || !requireField('size') || !requireField('debris')) {
+    const zipVal = (_qS("#zip")?.value || "").trim();
+    if (!zipVal || !/^\d{5}$/.test(zipVal)) {
         showStep(1);
+        requireField('zip');
+        return;
+    }
+    if (!(_qS("#size")?.value || "").trim()) {
+        showStep(2);
+        requireField('size');
+        return;
+    }
+    if (!(_qS("#debris")?.value || "").trim()) {
+        showStep(3);
+        requireField('debris');
         return;
     }
     const summary = buildSummary();
@@ -350,6 +486,7 @@ document.getElementById('langBtn')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
+    refreshStepError();
     if (step === 4) buildSummary();
 });
 
@@ -357,6 +494,7 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en';
     applyLang();
     validateZip();
+    refreshStepError();
     if (step === 4) buildSummary();
 });
 
