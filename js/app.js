@@ -365,7 +365,7 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
 // -----------------------------
 function setupSmsFeature() {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
+    const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide, [data-sms-photo]");
     const smsModal = _qS("#smsModal");
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
@@ -645,6 +645,46 @@ function setupScrollReveal() {
 }
 
 // -----------------------------
+// Disposal rules & fee drawer
+// -----------------------------
+function setupDisposalDrawer() {
+    const drawer = _qS("#disposalDrawer");
+    if (!drawer) return;
+
+    const triggers = _qSA("[data-open-disposal]");
+    const closeBtns = _qSA("[data-close-disposal]", drawer);
+    const primaryClose = _qS("#closeDisposalDrawer", drawer);
+    let lastTrigger = null;
+
+    function openDrawer(trigger) {
+        lastTrigger = trigger || null;
+        drawer.classList.remove("hidden");
+        triggers.forEach(btn => btn.setAttribute("aria-expanded", "true"));
+        primaryClose?.focus();
+    }
+
+    function closeDrawer() {
+        if (drawer.classList.contains("hidden")) return;
+        drawer.classList.add("hidden");
+        triggers.forEach(btn => btn.setAttribute("aria-expanded", "false"));
+        lastTrigger?.focus();
+        lastTrigger = null;
+    }
+
+    triggers.forEach(btn => {
+        btn.addEventListener("click", () => openDrawer(btn));
+    });
+
+    closeBtns.forEach(el => {
+        el.addEventListener("click", closeDrawer);
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDrawer();
+    });
+}
+
+// -----------------------------
 // Final Init
 // -----------------------------
 const yearEl = document.getElementById('year');
@@ -654,6 +694,7 @@ showStep(1);
 setBusinessLinks();
 loadProgress();
 setupSmsFeature();
+setupDisposalDrawer();
 setupCalendar();
 setupScrollReveal();
 
