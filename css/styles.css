@@ -335,10 +335,40 @@ button:active, a[class*="bg-"]:active {
     border-color: var(--orange) !important;
     background: var(--orange-wash) !important;
     color: var(--orange-deep) !important;
+    font-weight: 600;
+}
+
+.cal-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--hairline);
+    background: var(--card);
+    color: var(--stone);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.cal-nav-btn:hover:not(:disabled) {
+    border-color: var(--orange);
+    color: var(--ink);
+}
+
+.cal-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .cal-cell {
-    padding: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.25rem;
     text-align: center;
     font-size: 0.875rem;
     border-radius: 0.5rem;
@@ -346,10 +376,10 @@ button:active, a[class*="bg-"]:active {
     background: var(--card);
     color: var(--ink);
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-.cal-cell:hover {
+.cal-cell:hover:not(:disabled) {
     border-color: var(--orange);
 }
 
@@ -358,10 +388,13 @@ button:active, a[class*="bg-"]:active {
     opacity: 0.4;
     cursor: not-allowed;
     background: transparent;
+    border-color: transparent;
 }
 
-.cal-cell--past:hover {
-    border-color: var(--hairline);
+.cal-cell--past:hover,
+.cal-cell--past:active {
+    border-color: transparent;
+    transform: none;
 }
 
 .cal-cell--selected {
@@ -371,13 +404,67 @@ button:active, a[class*="bg-"]:active {
 }
 
 .cal-cell--selected:hover {
-    border-color: var(--orange);
+    border-color: var(--orange-deep);
+    background: var(--orange-deep);
 }
 
 .cal-cell--empty {
     border: none;
     background: transparent;
     cursor: default;
+}
+
+.time-slot {
+    padding: 0.5rem 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--hairline);
+    background: var(--card);
+    color: var(--ink);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.time-slot:hover:not(:disabled) {
+    border-color: var(--orange);
+}
+
+.time-slot--disabled,
+.time-slot:disabled {
+    background: var(--ground);
+    border-color: var(--hairline);
+    color: var(--stone);
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.time-slot--disabled:hover,
+.time-slot--disabled:active,
+.time-slot:disabled:hover,
+.time-slot:disabled:active {
+    border-color: var(--hairline);
+    transform: none;
+}
+
+.form-error {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--orange-deep);
+}
+
+.field-group--invalid {
+    outline: 2px solid var(--orange);
+    outline-offset: 4px;
+    border-radius: 0.75rem;
+}
+
+.input--invalid {
+    border-color: var(--orange) !important;
+    box-shadow: 0 0 0 3px var(--orange-wash);
 }
 
 .zip-ok {
@@ -393,9 +480,9 @@ button:active, a[class*="bg-"]:active {
 }
 
 .zip-err {
-    border-color: var(--hairline) !important;
-    background: var(--ground);
-    color: var(--stone);
+    border-color: var(--orange) !important;
+    background: var(--orange-wash);
+    color: var(--orange-deep);
 }
 
 /* ─── Staggered entry ─── */
@@ -445,6 +532,8 @@ button:active, a[class*="bg-"]:active {
     }
 }
 
+.btn-primary.hidden,
+.btn-ghost.hidden,
 #smsModal.hidden {
     display: none;
 }

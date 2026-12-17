@@ -511,7 +511,7 @@
                       class="kicker--muted" data-prev
                       data-i18n="quote.back">← Back</button>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div id="sizeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
                     <button type="button"
                       class="sizeBtn rounded-xl p-5 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
                       data-value="14">
@@ -525,6 +525,7 @@
                       <div class="kicker--muted" data-i18n="quote.size20">Renovations · big volume</div>
                     </button>
                   </div>
+                  <p id="sizeError" class="form-error hidden" role="alert"></p>
                   <input type="hidden" id="size" name="size" value="" />
                 </div>
 
@@ -534,37 +535,94 @@
                     <label class="block text-xl sm:text-2xl font-display font-semibold"
                       data-i18n="quote.debrisLabel">Debris type</label>
                     <button type="button"
-                      class="kicker--muted" data-prev
+                      class="text-sm text-stone hover:text-ink" data-prev
                       data-i18n="quote.back">← Back</button>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div id="debrisGrid" class="grid grid-cols-2 gap-2.5 sm:gap-3 mt-3">
                     <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
+                      class="debrisBtn card p-3.5 sm:p-4 text-left font-medium text-sm hover:border-orange transition"
                       data-value="Household junk" data-i18n="debris.household">Household junk</button>
                     <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
+                      class="debrisBtn card p-3.5 sm:p-4 text-left font-medium text-sm hover:border-orange transition"
                       data-value="Construction debris" data-i18n="debris.construction">Construction debris</button>
                     <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
+                      class="debrisBtn card p-3.5 sm:p-4 text-left font-medium text-sm hover:border-orange transition"
                       data-value="Yard waste" data-i18n="debris.yard">Yard waste</button>
                     <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
+                      class="debrisBtn card p-3.5 sm:p-4 text-left font-medium text-sm hover:border-orange transition"
                       data-value="Concrete / dirt (heavy)" data-i18n="debris.heavy">Concrete / dirt (heavy)</button>
                   </div>
+                  <p id="debrisError" class="form-error hidden" role="alert"></p>
                   <input type="hidden" id="debris" name="debris" value="" />
 
-                  <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <!-- Inline Delivery Calendar -->
+                  <div class="mt-5 pt-5 border-t border-hairline space-y-3">
+                    <div class="flex items-baseline justify-between gap-2 flex-wrap">
+                      <h3 class="font-display text-lg sm:text-xl font-semibold text-ink" data-i18n="booking.title">Pick a delivery day</h3>
+                      <span id="selectedDate" class="text-sm font-medium text-stone" data-i18n="booking.selectDatePrompt">Select a date</span>
+                    </div>
+                    <div id="calendarCard" class="rounded-xl border border-hairline bg-ground/60 p-3.5 sm:p-4 space-y-3">
+                      <div class="flex items-center justify-between">
+                        <button type="button" id="prevMonth" class="cal-nav-btn" aria-label="Previous month">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                          </svg>
+                        </button>
+                        <div id="calendarMonth" class="text-sm sm:text-base font-semibold text-ink"></div>
+                        <button type="button" id="nextMonth" class="cal-nav-btn" aria-label="Next month">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-stone">
+                        <span class="py-1" data-i18n="cal.sun">Sun</span>
+                        <span class="py-1" data-i18n="cal.mon">Mon</span>
+                        <span class="py-1" data-i18n="cal.tue">Tue</span>
+                        <span class="py-1" data-i18n="cal.wed">Wed</span>
+                        <span class="py-1" data-i18n="cal.thu">Thu</span>
+                        <span class="py-1" data-i18n="cal.fri">Fri</span>
+                        <span class="py-1" data-i18n="cal.sat">Sat</span>
+                      </div>
+                      <div id="calendarDays" class="grid grid-cols-7 gap-1 mono"></div>
+                    </div>
+                    <p id="dateError" class="form-error hidden" role="alert"></p>
+                    <input type="hidden" id="date" name="date" value="" />
+                  </div>
+
+                  <!-- 1-Hour Delivery Window -->
+                  <div class="mt-5 space-y-3">
+                    <div class="text-sm font-semibold text-ink" data-i18n="booking.timePrompt">Choose a delivery window (1 hour)</div>
+                    <div id="timeSlots" class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                      <button type="button" class="timeSlot time-slot" data-time="08:00" data-hour="8">8:00 AM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="09:00" data-hour="9">9:00 AM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="10:00" data-hour="10">10:00 AM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="11:00" data-hour="11">11:00 AM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="12:00" data-hour="12">12:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="13:00" data-hour="13">1:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="14:00" data-hour="14">2:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="15:00" data-hour="15">3:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="16:00" data-hour="16">4:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="17:00" data-hour="17">5:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="18:00" data-hour="18">6:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="19:00" data-hour="19">7:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="20:00" data-hour="20">8:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="21:00" data-hour="21">9:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="22:00" data-hour="22">10:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="23:00" data-hour="23">11:00 PM</button>
+                      <button type="button" class="timeSlot time-slot" data-time="00:00" data-hour="24">12:00 AM</button>
+                    </div>
+                    <p id="noSlotsTodayMsg" class="text-xs text-stone hidden"></p>
+                    <p class="text-xs text-stone" data-i18n="booking.timeNote">Evening and night windows available — we deliver around the clock</p>
+                    <p id="timeError" class="form-error hidden" role="alert"></p>
+                    <input type="hidden" id="deliveryTime" name="deliveryTime" value="" />
+                  </div>
+
+                  <!-- Drop-off Spot -->
+                  <div class="mt-5">
                     <label class="block">
-                      <span class="kicker--muted"
-                        data-i18n="quote.when">When do you need it?</span>
-                      <input id="date" name="date" type="date"
-                        class="input mt-2" />
-                    </label>
-                    <label class="block">
-                      <span class="kicker--muted"
-                        data-i18n="quote.where">Drop-off spot</span>
-                      <select id="placement" name="placement"
-                        class="input mt-2">
+                      <span class="text-sm font-semibold text-ink" data-i18n="quote.where">Drop-off spot</span>
+                      <select id="placement" name="placement" class="input mt-2">
                         <option value="Driveway" data-i18n="place.driveway">Driveway</option>
                         <option value="Street (may require permit)" data-i18n="place.street">Street (may require permit)</option>
                         <option value="Jobsite" data-i18n="place.jobsite">Jobsite</option>
@@ -572,12 +630,10 @@
                     </label>
                   </div>
 
-                  <p class="kicker--muted" data-i18n="quote.permitNote">Street placement can need a city permit — we'll tell you what usually works in Fresno and Clovis.</p>
+                  <p class="text-sm text-stone mt-3" data-i18n="quote.permitNote">Street placement can need a city permit — we'll tell you what usually works in Fresno and Clovis.</p>
 
-                  <div class="pt-2">
-                    <button type="button" id="toStep4"
-                      class="w-full bg-[var(--orange)] text-white py-4 font-display font-semibold text-lg hover:bg-[var(--orange-deep)] transition">Next
-                      →</button>
+                  <div class="pt-3">
+                    <button type="button" id="toStep4" class="btn-primary w-full text-lg" data-i18n="quote.next">Next →</button>
                   </div>
                 </div>
 
