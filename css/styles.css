@@ -260,6 +260,10 @@ button:active, a[class*="bg-"]:active {
     color: #fff;
 }
 
+.btn-primary.hidden {
+    display: none;
+}
+
 .btn-ghost {
     display: inline-block;
     background: transparent;
@@ -396,6 +400,64 @@ button:active, a[class*="bg-"]:active {
     border-color: var(--hairline) !important;
     background: var(--ground);
     color: var(--stone);
+}
+
+/* ─── Inline quote validation states ─── */
+.input.field-error {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px var(--orange-wash);
+}
+
+.field-error:not(.input) {
+    border: 1px solid var(--orange);
+    border-radius: 16px;
+    padding: 0.625rem;
+    background: var(--card);
+}
+
+.field-error-msg {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--orange);
+    border-left-width: 4px;
+    background: var(--orange-wash);
+    color: var(--orange-deep);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.field-error-msg.hidden {
+    display: none;
+}
+
+.field-error-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--orange-deep);
+}
+
+.quote-context-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: var(--ground);
+    border: 1px solid var(--hairline);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.quote-context-chip.hidden {
+    display: none;
 }
 
 /* ─── Staggered entry ─── */

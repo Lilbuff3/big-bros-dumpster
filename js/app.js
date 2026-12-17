@@ -60,16 +60,24 @@ _qS("#openQuoteMobile")?.addEventListener("click", openModal);
 _qS("#quoteSticky")?.addEventListener("click", openModal);
 _qSA('[data-close]', quoteModal || document).forEach(el => el.addEventListener('click', closeModal));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+function navigateToQuoteForm() {
+    const pricingEl = document.getElementById('pricing');
+    if (pricingEl) {
+        pricingEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => document.getElementById('zip')?.focus(), 450);
+    } else {
+        window.location.href = '/#pricing';
+    }
+}
+
 _qS("#modalGo")?.addEventListener("click", () => {
     closeModal();
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => document.getElementById('zip')?.focus(), 450);
+    navigateToQuoteForm();
 });
 
 // Scroll quote
 _qS("#scrollQuote")?.addEventListener("click", () => {
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => document.getElementById('zip')?.focus(), 450);
+    navigateToQuoteForm();
 });
 
 // -----------------------------
@@ -137,16 +145,202 @@ function validateZip() {
     return true;
 }
 
+function isValidZip() {
+    const zip = String(_qS("#zip")?.value || "").trim();
+    return /^\d{5}$/.test(zip);
+}
+
+function getI18nText(key, fallback) {
+    return (typeof i18n !== "undefined" && i18n[lang]?.[key]) || fallback;
+}
+
+const SIZE_PRICES = { "14": "$399", "20": "$499" };
+
+function updateQuoteContextChips() {
+    const zip = String(_qS("#zip")?.value || "").trim();
+    const size = String(_qS("#size")?.value || "").trim();
+    const yardWord = getI18nText("quote.yard", "yard");
+    const selectedWord = getI18nText("quote.selectedSize", "Selected");
+    const price = SIZE_PRICES[size] ? ` (${SIZE_PRICES[size]})` : "";
+
+    // Step 1 chip: show preselected size while user enters ZIP
+    const step1 = _qS('.step[data-step="1"]');
+    if (step1) {
+        let chip1 = step1.querySelector("#step1SizeChip");
+        if (!chip1) {
+            chip1 = document.createElement("div");
+            chip1.id = "step1SizeChip";
+            chip1.className = "quote-context-chip hidden";
+            const label1 = step1.querySelector('label[for="zip"]');
+            if (label1) label1.insertAdjacentElement("afterend", chip1);
+        }
+        if (size) {
+            chip1.textContent = `${selectedWord}: ${size} ${yardWord}${price}`;
+            chip1.classList.remove("hidden");
+        } else {
+            chip1.textContent = "";
+            chip1.classList.add("hidden");
+        }
+    }
+
+    // Step 3 chip: show preserved ZIP and size context
+    const step3 = _qS('.step[data-step="3"]');
+    if (step3) {
+        let chip3 = step3.querySelector("#step3ContextChip");
+        if (!chip3) {
+            chip3 = document.createElement("div");
+            chip3.id = "step3ContextChip";
+            chip3.className = "quote-context-chip hidden";
+            const headerRow = step3.firstElementChild;
+            if (headerRow) headerRow.insertAdjacentElement("afterend", chip3);
+        }
+        const parts = [];
+        if (zip) parts.push(`ZIP ${zip}`);
+        if (size) parts.push(`${size} ${yardWord}${price}`);
+        if (parts.length) {
+            chip3.textContent = parts.join(" · ");
+            chip3.classList.remove("hidden");
+        } else {
+            chip3.textContent = "";
+            chip3.classList.add("hidden");
+        }
+    }
+}
+
+const FIELD_ERROR_CONFIG = {
+    zip: {
+        i18nKey: "quote.errZip",
+        fallback: "Enter a 5-digit delivery ZIP code so we can confirm availability.",
+        getTarget: () => _qS("#zip"),
+        getFocusTarget: () => _qS("#zip"),
+        getInsertAfter: () => _qS("#zipStatus") || _qS("#zipHelp") || _qS("#zip")
+    },
+    size: {
+        i18nKey: "quote.errSize",
+        fallback: "Choose a dumpster size to continue.",
+        getTarget: () => _qS(".sizeBtn")?.parentElement || null,
+        getFocusTarget: () => _qS(".sizeBtn"),
+        getInsertAfter: () => _qS(".sizeBtn")?.parentElement || null
+    },
+    debris: {
+        i18nKey: "quote.errDebris",
+        fallback: "Select your debris type so we can confirm the flat rate.",
+        getTarget: () => _qS(".debrisBtn")?.parentElement || null,
+        getFocusTarget: () => _qS(".debrisBtn"),
+        getInsertAfter: () => _qS(".debrisBtn")?.parentElement || null
+    }
+};
+
+function getOrCreateErrorEl(field) {
+    const cfg = FIELD_ERROR_CONFIG[field];
+    if (!cfg) return null;
+    const id = `err-${field}`;
+    let errEl = document.getElementById(id);
+    if (errEl) return errEl;
+
+    const anchor = cfg.getInsertAfter();
+    if (!anchor) return null;
+
+    errEl = document.createElement("div");
+    errEl.id = id;
+    errEl.className = "field-error-msg hidden";
+    errEl.setAttribute("role", "alert");
+    errEl.setAttribute("aria-live", "polite");
+    errEl.dataset.errorField = field;
+
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("class", "field-error-icon");
+    icon.setAttribute("viewBox", "0 0 20 20");
+    icon.setAttribute("fill", "none");
+    icon.setAttribute("stroke", "currentColor");
+    icon.setAttribute("stroke-width", "1.75");
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = '<circle cx="10" cy="10" r="8"></circle><path d="M10 6.2v4.3" stroke-linecap="round"></path><circle cx="10" cy="13.6" r="0.8" fill="currentColor" stroke="none"></circle>';
+
+    const textSpan = document.createElement("span");
+    textSpan.className = "field-error-text";
+
+    errEl.appendChild(icon);
+    errEl.appendChild(textSpan);
+    anchor.insertAdjacentElement("afterend", errEl);
+    return errEl;
+}
+
+function showFieldError(field, { focus = true } = {}) {
+    const cfg = FIELD_ERROR_CONFIG[field];
+    if (!cfg) return false;
+    const target = cfg.getTarget();
+    const errEl = getOrCreateErrorEl(field);
+
+    if (field === "zip") {
+        const status = _qS("#zipStatus");
+        if (status) status.classList.add("hidden");
+    }
+
+    if (target) {
+        target.classList.add("field-error");
+        if (field === "zip") target.setAttribute("aria-invalid", "true");
+    }
+    if (errEl) {
+        const textSpan = errEl.querySelector(".field-error-text");
+        if (textSpan) textSpan.textContent = getI18nText(cfg.i18nKey, cfg.fallback);
+        errEl.classList.remove("hidden");
+        if (field === "zip" && target) {
+            target.setAttribute("aria-describedby", errEl.id);
+        }
+    }
+    if (focus) {
+        cfg.getFocusTarget()?.focus?.();
+    }
+    return false;
+}
+
+function clearFieldError(field) {
+    const cfg = FIELD_ERROR_CONFIG[field];
+    if (!cfg) return;
+    const target = cfg.getTarget();
+    if (target) {
+        target.classList.remove("field-error");
+        if (field === "zip") {
+            target.removeAttribute("aria-invalid");
+            target.removeAttribute("aria-describedby");
+        }
+    }
+    const errEl = document.getElementById(`err-${field}`);
+    if (errEl) {
+        errEl.classList.add("hidden");
+        const textSpan = errEl.querySelector(".field-error-text");
+        if (textSpan) textSpan.textContent = "";
+    }
+}
+
+function refreshActiveErrors() {
+    Object.keys(FIELD_ERROR_CONFIG).forEach((field) => {
+        const errEl = document.getElementById(`err-${field}`);
+        if (errEl && !errEl.classList.contains("hidden")) {
+            const cfg = FIELD_ERROR_CONFIG[field];
+            const textSpan = errEl.querySelector(".field-error-text");
+            if (textSpan) textSpan.textContent = getI18nText(cfg.i18nKey, cfg.fallback);
+        }
+    });
+    updateQuoteContextChips();
+}
+
 function requireField(id) {
     const el = document.getElementById(id);
     if (!el) return false;
     const val = (el.value || "").trim();
+    if (id === "zip") {
+        if (!/^\d{5}$/.test(val)) return showFieldError("zip");
+        clearFieldError("zip");
+        return true;
+    }
     if (!val) {
-        el.classList.add("border-[var(--orange)]");
-        setTimeout(() => el.classList.remove("border-[var(--orange)]"), 700);
+        if (FIELD_ERROR_CONFIG[id]) return showFieldError(id);
         el.focus?.();
         return false;
     }
+    if (FIELD_ERROR_CONFIG[id]) clearFieldError(id);
     return true;
 }
 
@@ -177,28 +371,46 @@ function buildSummary() {
     return summaryText;
 }
 
-function setSizeAndAdvance(val) {
+function selectSize(val, { save = true } = {}) {
     const sizeEl = _qS("#size");
     if (sizeEl) sizeEl.value = val;
-    showStep(3);
+    _qSA(".sizeBtn").forEach(b => {
+        const match = b.getAttribute("data-value") === String(val);
+        b.classList.toggle("is-selected", match);
+        b.setAttribute("aria-pressed", match ? "true" : "false");
+    });
+    clearFieldError("size");
+    updateQuoteContextChips();
+    if (step === 4) buildSummary();
+    if (save) saveProgress();
 }
 
-function setDebris(val) {
-    _qS("#debris").value = val;
+function setDebris(val, { save = true } = {}) {
+    const debrisEl = _qS("#debris");
+    if (debrisEl) debrisEl.value = val;
     // Stay on step 3; user can set date/placement then next
-    _qSA(".debrisBtn").forEach(b => b.classList.remove("is-selected"));
-    const btn = _qS(`.debrisBtn[data-value="${CSS.escape(val)}"]`);
-    btn?.classList.add("is-selected");
+    _qSA(".debrisBtn").forEach(b => {
+        const match = b.getAttribute("data-value") === val;
+        b.classList.toggle("is-selected", match);
+        b.setAttribute("aria-pressed", match ? "true" : "false");
+    });
+    clearFieldError("debris");
+    if (step === 4) buildSummary();
+    if (save) saveProgress();
 }
 
 // Step nav
 nextBtn?.addEventListener('click', () => {
     if (step === 1) {
-        if (!validateZip() || !requireField('zip')) return;
-        showStep(2);
+        if (!requireField('zip')) return;
+        validateZip();
+        const hasSize = Boolean(_qS("#size")?.value?.trim());
+        showStep(hasSize ? 3 : 2);
+        updateQuoteContextChips();
     } else if (step === 2) {
         if (!requireField('size')) return;
         showStep(3);
+        updateQuoteContextChips();
     }
 });
 
@@ -210,18 +422,21 @@ toStep4?.addEventListener('click', () => {
 
 _qSA("[data-prev]").forEach(btn => btn.addEventListener('click', () => {
     showStep(Math.max(1, step - 1));
+    updateQuoteContextChips();
 }));
 
 // ZIP live check
-_qS("#zip")?.addEventListener('input', validateZip);
+_qS("#zip")?.addEventListener('input', () => {
+    clearFieldError("zip");
+    validateZip();
+    updateQuoteContextChips();
+});
 
 // Size buttons
 _qSA(".sizeBtn").forEach(btn => {
     btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-value');
-        _qS("#size").value = val;
-        _qSA(".sizeBtn").forEach(b => b.classList.remove("is-selected"));
-        btn.classList.add("is-selected");
+        selectSize(val);
         showStep(3);
     });
 });
@@ -233,27 +448,33 @@ _qSA(".debrisBtn").forEach(btn => {
     });
 });
 
-// Cards select -> prefill and jump to quote
+function handleSizePreselect(val) {
+    selectSize(val);
+    const pricingEl = document.getElementById('pricing');
+    if (pricingEl) {
+        pricingEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (isValidZip()) {
+        validateZip();
+        showStep(3);
+    } else {
+        showStep(1);
+        setTimeout(() => document.getElementById('zip')?.focus(), 450);
+    }
+    updateQuoteContextChips();
+}
+
+// Cards select -> prefill and route to quote (collect ZIP first if missing/invalid)
 _qSA("[data-size-pick]").forEach(btn => {
     btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-size-pick');
-        document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        showStep(1);
-        setTimeout(() => {
-            showStep(2);
-            _qS("#size").value = val;
-            showStep(3);
-        }, 450);
+        handleSizePreselect(val);
     });
 });
 
 _qS("#select20")?.addEventListener('click', () => {
     const val = _qS("#select20")?.dataset.size || "14";
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showStep(2);
-    const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
-    showStep(3);
+    handleSizePreselect(val);
 });
 
 // Lead persistence (save to localStorage)
@@ -284,14 +505,15 @@ function loadProgress() {
         }
         const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
         set("#zip", data.zip);
-        set("#size", data.size);
-        if (data.debris) setDebris(data.debris);
+        if (data.size) selectSize(data.size, { save: false });
+        if (data.debris) setDebris(data.debris, { save: false });
         set("#date", data.date);
         set("#placement", data.placement);
         set("#name", data.name);
         set("#phone", data.phone);
         set("#notes", data.notes);
         validateZip();
+        updateQuoteContextChips();
     } catch (e) { console.warn("Persistence failed", e); }
 }
 
@@ -328,8 +550,20 @@ _qS("#copyBtn")?.addEventListener('click', async () => {
 // Submit -> prefer SMS (mobile) else email
 form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!requireField('zip') || !requireField('size') || !requireField('debris')) {
+    if (!isValidZip()) {
         showStep(1);
+        showFieldError('zip');
+        return;
+    }
+    if (!_qS("#size")?.value?.trim()) {
+        showStep(2);
+        showFieldError('size');
+        return;
+    }
+    if (!_qS("#debris")?.value?.trim()) {
+        showStep(3);
+        updateQuoteContextChips();
+        showFieldError('debris');
         return;
     }
     const summary = buildSummary();
@@ -346,19 +580,19 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+function toggleLanguage() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
-    validateZip();
+    const zipErrEl = document.getElementById('err-zip');
+    if (!zipErrEl || zipErrEl.classList.contains('hidden')) {
+        validateZip();
+    }
+    refreshActiveErrors();
     if (step === 4) buildSummary();
-});
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById('langBtn')?.addEventListener('click', toggleLanguage);
+document.getElementById('langBtnMobile')?.addEventListener('click', toggleLanguage);
 
 // -----------------------------
 // SMS Feature Logic
