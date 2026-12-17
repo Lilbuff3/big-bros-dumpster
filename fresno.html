@@ -12,11 +12,15 @@
     content="Dumpster rental in Fresno — $399 flat (14 yd) / $499 flat (20 yd), 7-day rental, delivered today. Mattresses and appliances included. Family-owned, Fresno County licensed. Text (559) 495-8034." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400..800&display=swap"
-    rel="stylesheet">
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Fraunces:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Fraunces:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+  </noscript>
 
-  <link rel="preload" as="image" type="image/webp" href="images/hero-dumpster.webp">
+  <link rel="preload" as="image" type="image/webp" href="images/hero-dumpster.webp" fetchpriority="high" media="(min-width: 1024px)">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
 
@@ -27,7 +31,6 @@
   <meta property="og:url" content="https://bigbrosdumpster.com/fresno" />
   <meta property="og:image" content="https://bigbrosdumpster.com/assets/logo.webp" />
 
-  <link rel="preload" as="image" href="images/hero-dumpster.webp" />
   <link rel="stylesheet" href="css/tailwind.css">
   <link rel="stylesheet" href="css/styles.css">
 
@@ -347,7 +350,7 @@
       <div class="hidden lg:block lg:col-span-5 relative">
         <div class="rounded-2xl aspect-[4/5] bg-card border border-hairline overflow-hidden relative">
           <img src="images/hero-dumpster.webp" alt="Big Bros dumpster rental at residential home in Fresno"
-            class="w-full h-full object-cover" loading="eager" width="1024" height="1024" />
+            class="w-full h-full object-cover" loading="eager" fetchpriority="high" width="1024" height="1024" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
 
           <div class="absolute bottom-5 left-5 right-5 glass p-4">

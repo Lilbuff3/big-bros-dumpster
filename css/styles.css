@@ -320,7 +320,7 @@ button:active, a[class*="bg-"]:active {
 
 /* ─── Pull quote (single large review) ─── */
 .pull-quote {
-    font-family: "Bricolage Grotesque", Outfit, sans-serif;
+    font-family: "Fraunces", Outfit, system-ui, serif;
     font-size: clamp(20px, 2.8vw, 26px);
     font-weight: 500;
     line-height: 1.45;
