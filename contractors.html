@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#FBF9F6" />
+  <meta name="theme-color" content="#F7F5EE" />
   <meta name="google-site-verification" content="OFYE5Mu_xRRkYmwbsq9svyHp0maegloCPchgMHRm8e0" />
   <title>Contractor Dumpster Rentals Fresno &amp; Clovis | Big Bros</title>
   <link rel="canonical" href="https://bigbrosdumpster.com/contractors" />
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400..800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..900&family=Fraunces:opsz,wght@9..144,300..700&family=JetBrains+Mono:wght@400..800&display=swap"
     rel="stylesheet">
 
   <link rel="preload" as="image" type="image/webp" href="images/hero-dumpster.webp">
@@ -242,10 +242,7 @@
     <!-- HERO -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
       <div class="lg:col-span-7 space-y-7">
-        <div class="flex items-center gap-4">
-          <span class="h-[2px] w-10 bg-[var(--orange)]"></span>
-          <span class="kicker">Contractor &amp; commercial rentals</span>
-        </div>
+        <div class="eyebrow">Contractor &amp; commercial rentals</div>
 
         <h1 class="text-5xl sm:text-6xl lg:text-7xl font-display font-semibold leading-[1.05] tracking-tight">
           <span>Dumpsters that show up</span><br />
@@ -293,23 +290,49 @@
 
       <!-- Hero Image: Hidden on mobile to save space -->
       <div class="hidden lg:block lg:col-span-5 relative">
-        <div class="rounded-2xl aspect-[4/5] bg-card border border-hairline overflow-hidden relative">
+        <div class="rounded-2xl aspect-[4/5] bg-card border border-hairline overflow-hidden relative frame-photo shadow-warm">
           <img src="images/hero-dumpster.webp" alt="Big Bros dumpster rental at a contractor jobsite in Fresno"
             class="w-full h-full object-cover" loading="eager" width="1024" height="1024" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
 
-          <div class="absolute bottom-5 left-5 right-5 glass p-4">
-            <div class="flex items-start justify-between gap-4">
+          <div class="absolute bottom-4 left-4 right-4 z-10 card p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-3">
               <div>
                 <div class="kicker" data-i18n="hero.cardTag">Most popular</div>
-                <div class="font-display font-semibold text-xl" data-i18n="hero.cardTitle">14-yard dumpster</div>
-                <div class="text-stone text-sm" data-i18n="hero.cardUse">Cleanouts · small remodels</div>
+                <div class="flex items-baseline gap-2 flex-wrap mt-0.5">
+                  <div class="font-display font-semibold text-lg sm:text-xl text-ink" data-i18n="hero.cardTitle">14-yard dumpster</div>
+                  <span class="price text-sm text-ink">$399 <span data-i18n="pricing.flat">flat</span></span>
+                </div>
+                <div class="text-stone text-xs sm:text-sm mt-0.5" data-i18n="hero.cardUse">Cleanouts · small remodels</div>
               </div>
               <button
-                class="btn-ghost text-sm py-2 px-4 bg-card"
+                class="btn-ghost text-xs sm:text-sm py-2 px-3.5 bg-card shrink-0"
                 id="select20" data-size="14" data-i18n="hero.select">Choose this size</button>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REASSURANCE ROW -->
+    <section aria-label="Why Big Bros" class="reveal-on-scroll border-y border-hairline py-9">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 md:divide-x md:divide-hairline">
+        <div class="md:px-8 md:first:pl-0 space-y-2">
+          <div class="kicker" data-i18n="reassure.k1">Delivery</div>
+          <h3 class="font-display text-lg font-bold" data-i18n="reassure.t1">Same-day, actually</h3>
+          <p class="text-stone text-sm" data-i18n="reassure.b1">We answer around the clock and make same-day drops
+            happen. If today isn't possible, we say so — and give you a real time.</p>
+        </div>
+        <div class="md:px-8 space-y-2">
+          <div class="kicker" data-i18n="reassure.k2">Pricing</div>
+          <h3 class="font-display text-lg font-bold" data-i18n="reassure.t2">One price covers it</h3>
+          <p class="text-stone text-sm" data-i18n="reassure.b2">The quote is the invoice. Mattresses, appliances, and
+            furniture ride free — no surprise line items when the bin leaves.</p>
+        </div>
+        <div class="md:px-8 space-y-2">
+          <div class="kicker" data-i18n="reassure.k3">Licensed &amp; local</div>
+          <h3 class="font-display text-lg font-bold" data-i18n="reassure.t3">Licensed county hauler</h3>
+          <p class="text-stone text-sm" data-i18n="reassure.b3">A Fresno County franchise agreement — legally
+            authorized to haul here, fully insured, and accountable to the county.</p>
         </div>
       </div>
     </section>
@@ -318,7 +341,7 @@
     <section id="about" class="grid grid-cols-1 lg:grid-cols-2 gap-px rounded-2xl bg-hairline border border-hairline overflow-hidden">
       <div class="bg-card p-8 sm:p-12 lg:p-14 space-y-6">
         <div>
-          <p class="kicker">Built for pros · Fresno &amp; Clovis</p>
+          <div class="eyebrow">Built for pros · Fresno &amp; Clovis</div>
           <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight mt-2">Why contractors choose us
           </h2>
         </div>
@@ -397,7 +420,7 @@
     <!-- REFERRAL PROGRAM -->
     <section class="border border-hairline bg-card p-8 sm:p-12 space-y-6">
       <div>
-        <p class="kicker">$50 off for every referral that books</p>
+        <div class="eyebrow">$50 off for every referral that books</div>
         <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight mt-2">Refer &amp; save</h2>
       </div>
 
