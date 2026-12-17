@@ -6,6 +6,8 @@
     --hairline: var(--color-hairline, #DEE3D6);
     --orange: var(--color-orange, #B9713F);
     --orange-deep: var(--color-orange-deep, #96582E);
+    --orange-btn: var(--color-orange-btn, #96582E);
+    --orange-btn-hover: var(--color-orange-btn-hover, #7A4622);
     --orange-wash: var(--color-orange-wash, #F3E6D8);
     --green: var(--color-green, #3F6E52);
     --green-wash: var(--color-green-wash, #E6EDE3);
@@ -245,7 +247,7 @@ button:active, a[class*="bg-"]:active {
 /* ─── Buttons ─── */
 .btn-primary {
     display: inline-block;
-    background: var(--orange);
+    background: var(--orange-btn);
     color: #fff;
     border: 1px solid transparent;
     border-radius: 12px;
@@ -256,7 +258,7 @@ button:active, a[class*="bg-"]:active {
 }
 
 .btn-primary:hover {
-    background: var(--orange-deep);
+    background: var(--orange-btn-hover);
     color: #fff;
 }
 
@@ -365,13 +367,14 @@ button:active, a[class*="bg-"]:active {
 }
 
 .cal-cell--selected {
-    background: var(--orange);
-    border-color: var(--orange);
+    background: var(--orange-btn);
+    border-color: var(--orange-btn);
     color: #fff;
 }
 
 .cal-cell--selected:hover {
-    border-color: var(--orange);
+    background: var(--orange-btn-hover);
+    border-color: var(--orange-btn-hover);
 }
 
 .cal-cell--empty {
@@ -499,10 +502,16 @@ details.faq > div {
 }
 
 details.faq[open] .faq-toggle {
-    background: var(--orange);
+    background: var(--orange-btn);
     color: #fff;
-    border-color: var(--orange);
+    border-color: var(--orange-btn);
     transform: rotate(45deg);
+}
+
+details.faq[open] summary:hover .faq-toggle,
+details.faq[open] .faq-toggle:hover {
+    background: var(--orange-btn-hover);
+    border-color: var(--orange-btn-hover);
 }
 
 /* ─── Headline tracking ─── */
