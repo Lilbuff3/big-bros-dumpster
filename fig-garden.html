@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#FBF9F6" />
+  <meta name="theme-color" content="#F7F5EE" />
   <meta name="google-site-verification" content="OFYE5Mu_xRRkYmwbsq9svyHp0maegloCPchgMHRm8e0" />
   <title>Dumpster Rental Fig Garden, Fresno | Same-Day | Big Bros</title>
   <link rel="canonical" href="https://bigbrosdumpster.com/fig-garden" />
@@ -13,10 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400..800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..900&family=Fraunces:opsz,wght@9..144,300..700&family=JetBrains+Mono:wght@400..800&display=swap"
     rel="stylesheet">
 
-  <link rel="preload" as="image" type="image/webp" href="images/hero-dumpster.webp">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
 
@@ -27,7 +26,6 @@
   <meta property="og:url" content="https://bigbrosdumpster.com/fig-garden" />
   <meta property="og:image" content="https://bigbrosdumpster.com/assets/logo.webp" />
 
-  <link rel="preload" as="image" href="images/hero-dumpster.webp" />
   <link rel="stylesheet" href="css/tailwind.css">
   <link rel="stylesheet" href="css/styles.css">
 
@@ -289,15 +287,11 @@
   <main id="main" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-20 sm:space-y-24">
 
     <!-- HERO -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
       <div class="lg:col-span-7 space-y-7">
-        <div class="flex items-center gap-4">
-          <span class="h-[2px] w-10 bg-[var(--orange)]"></span>
-          <span class="kicker"
-            data-i18n="hero.kicker">Fresno &amp; Clovis roll-off dumpsters</span>
-        </div>
+        <div class="eyebrow" data-i18n="hero.kicker">Fresno's refreshingly easy dumpster rental service</div>
 
-        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-display font-semibold leading-[1.05] tracking-tight">
+        <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.05] tracking-tight">
           <span>Same-day dumpsters,</span><br>
           <span class="text-orange-deep">delivered in Fig Garden.</span>
         </h1>
@@ -306,55 +300,83 @@
           Established homes, mature landscapes, renovation projects along Palm and Shaw. Big Bros delivers 14 &amp; 20 yard roll-offs to Fig Garden same-day.
         </p>
 
-        <!-- Hero CTA: Hidden on mobile since sticky footer handles it -->
-        <div class="hidden sm:flex flex-col sm:flex-row gap-4 pt-2">
+        <!-- Hero CTA -->
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2">
           <a id="textCtaHero" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20dumpster%20quote%20in%20Fig%20Garden.%20ZIP%3A%20"
-            class="btn-primary text-lg focus-ring"
+            class="btn-primary text-base sm:text-lg focus-ring"
             data-i18n="hero.textQuote">Text us for a quote</a>
+          <a href="tel:+15594958034" class="btn-ghost text-base sm:text-lg focus-ring" data-i18n="hero.call">Or call
+            anytime</a>
         </div>
 
-        <!-- Badges: Hidden on mobile -->
-        <div class="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
-          <div class="rounded-xl border border-hairline bg-card p-4">
-            <div class="kicker--muted" data-i18n="badges.helpKicker">Real people</div>
-            <div class="font-bold" data-i18n="badges.help">You're talking to the owners</div>
-          </div>
-          <div class="rounded-xl border border-hairline bg-card p-4">
-            <div class="kicker--muted" data-i18n="badges.flatRateKicker">One flat price</div>
-            <div class="font-bold" data-i18n="badges.flatRate">Mattresses &amp; appliances included</div>
-          </div>
-          <div class="rounded-xl border border-hairline bg-card p-4">
-            <div class="kicker--muted" data-i18n="badges.speed">Same-day</div>
-            <div class="font-bold" data-i18n="badges.today">Delivered today when you need it</div>
-          </div>
+        <!-- Time promises -->
+        <div class="flex flex-wrap gap-2">
+          <span class="pill-promise" data-i18n="promise.reply">Reply in ~15 min</span>
+          <span class="pill-promise" data-i18n="promise.sameday">Often same-day</span>
+          <span class="pill-promise" data-i18n="promise.pickup">Pickup within 24 hrs</span>
         </div>
-
-        <!-- Disclaimer: Hidden on mobile -->
-        <p class="kicker--muted hidden sm:block pt-2"
-          data-i18n="hero.disclaimer">Every price is confirmed in writing before we roll out.</p>
       </div>
 
-      <!-- Hero Image: Hidden on mobile to save space -->
-      <div class="hidden lg:block lg:col-span-5 relative">
-        <div class="rounded-2xl aspect-[4/5] bg-card border border-hairline overflow-hidden relative">
-          <img src="images/hero-dumpster.webp" alt="Big Bros dumpster rental at residential home in Fig Garden, Fresno"
-            class="w-full h-full object-cover" loading="eager" width="1024" height="1024" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+      <!-- Published pricing card -->
+      <aside class="lg:col-span-5 card p-6 sm:p-8 mt-4 lg:mt-0">
+        <h2 class="font-display text-xl font-bold" data-i18n="pricing.cardTitle">Pricing, published.</h2>
+        <p class="text-sm text-stone mt-1 mb-5" data-i18n="pricing.cardTagline">One flat price. No per-item surcharges
+          — ever.</p>
 
-          <div class="absolute bottom-5 left-5 right-5 glass p-4">
-            <div class="flex items-start justify-between gap-4">
-              <div>
-                <div class="kicker" data-i18n="hero.cardTag">Most popular</div>
-                <div class="font-display font-semibold text-xl" data-i18n="hero.cardTitle">14-yard dumpster</div>
-                <div class="text-stone text-sm" data-i18n="hero.cardUse">Cleanouts · small remodels</div>
-              </div>
-              <button
-                class="btn-ghost text-sm py-2 px-3 bg-card"
-                id="select20" data-size="14" data-i18n="hero.select">Choose this size</button>
-            </div>
+        <div class="flex justify-between items-baseline py-3.5 border-t border-hairline">
+          <div>
+            <span class="font-semibold">14-yard</span>
+            <span class="block text-sm text-stone" data-i18n="quote.size14">Cleanouts · small remodels</span>
           </div>
+          <div class="price text-2xl">$399 <small class="text-xs text-stone font-normal"
+              data-i18n="pricing.flat">flat</small></div>
+        </div>
+        <div class="flex justify-between items-baseline py-3.5 border-t border-hairline">
+          <div>
+            <span class="font-semibold">20-yard</span>
+            <span class="block text-sm text-stone" data-i18n="quote.size20">Renovations · big volume</span>
+          </div>
+          <div class="price text-2xl">$499 <small class="text-xs text-stone font-normal"
+              data-i18n="pricing.flat">flat</small></div>
         </div>
 
+        <ul class="border-t border-hairline pt-4 space-y-1.5 text-sm text-stone">
+          <li class="flex items-start gap-2"><span class="text-green font-bold">✓</span><span
+              data-i18n="pricing.rental">7-day rental, delivery &amp; pickup</span></li>
+          <li class="flex items-start gap-2"><span class="text-green font-bold">✓</span><span
+              data-i18n="pricing.includes">Mattresses, appliances, furniture included</span></li>
+          <li class="flex items-start gap-2"><span class="text-green font-bold">✓</span><span
+              data-i18n="pricing.boards">Boards under the wheels — driveway protected</span></li>
+          <li class="flex items-start gap-2"><span class="text-green font-bold">✓</span><span
+              data-i18n="pricing.disposal">Disposal and Fresno County fees covered</span></li>
+        </ul>
+
+        <p class="text-xs text-stone mt-4" data-i18n="pricing.protect">Includes up to 1 ton. Dirt, concrete, and
+          roofing are quoted up front.</p>
+      </aside>
+    </section>
+
+    <!-- REASSURANCE ROW -->
+    <section aria-label="Why Big Bros" class="reveal-on-scroll border-y border-hairline py-9">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 md:divide-x md:divide-hairline">
+        <div class="md:px-8 md:first:pl-0 space-y-2">
+          <div class="kicker" data-i18n="reassure.k1">Delivery</div>
+          <h3 class="font-display text-lg font-bold" data-i18n="reassure.t1">Same-day, actually</h3>
+          <p class="text-stone text-sm" data-i18n="reassure.b1">We answer around the clock and make same-day drops
+            happen. If today isn't possible, we say so — and give you a real time.</p>
+        </div>
+        <div class="md:px-8 space-y-2">
+          <div class="kicker" data-i18n="reassure.k2">Pricing</div>
+          <h3 class="font-display text-lg font-bold" data-i18n="reassure.t2">One price covers it</h3>
+          <p class="text-stone text-sm" data-i18n="reassure.b2">The quote is the invoice. Mattresses, appliances, and
+            furniture ride free — no surprise line items when the bin leaves.</p>
+        </div>
+        <div class="md:px-8 space-y-2">
+          <div class="kicker" data-i18n="reassure.k3">Licensed &amp; local</div>
+          <h3 class="font-display text-lg font-bold" data-i18n="reassure.t3">Licensed county hauler</h3>
+          <p class="text-stone text-sm" data-i18n="reassure.b3">A Fresno County franchise agreement — legally
+            authorized to haul here, fully insured, and accountable to the county.</p>
+        </div>
       </div>
     </section>
 
@@ -362,7 +384,7 @@
     <section id="about" class="grid grid-cols-1 lg:grid-cols-2 gap-px rounded-2xl bg-hairline border border-hairline overflow-hidden">
       <div class="bg-card p-8 sm:p-12 lg:p-14 space-y-6">
         <div>
-          <p class="kicker">Personal service in Fig Garden &bull; Straight answers</p>
+          <p class="eyebrow">Personal service in Fig Garden &bull; Straight answers</p>
           <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight mt-2">Talk to the brothers</h2>
         </div>
 
