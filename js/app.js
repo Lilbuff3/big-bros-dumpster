@@ -14,11 +14,15 @@ const BUSINESS = {
 // -----------------------------
 const _qS = (sel, root = document) => root.querySelector(sel);
 const _qSA = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const isMobileDevice = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const buildSmsHref = (body) => `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(body)}`;
+const buildQrUrl = (body) =>
+    `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${body}`)}`;
 
 function setBusinessLinks() {
     const phoneText = BUSINESS.phoneDisplay;
     const tel = `tel:${BUSINESS.phoneTel}`;
-    const sms = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent('Hi Big Bros — I need a dumpster quote. ZIP: ')}`;
+    const sms = buildSmsHref('Hi Big Bros — I need a dumpster quote. ZIP: ');
 
     ["topPhone", "callCta", "callSide", "callSticky", "modalCall"].forEach(id => {
         const el = document.getElementById(id);
@@ -334,10 +338,10 @@ form?.addEventListener('submit', (e) => {
     }
     const summary = buildSummary();
     const msg = `Big Bros Dumpster Quote Request\n${summary}`;
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isMobile = isMobileDevice();
 
     if (isMobile) {
-        window.location.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
+        window.location.href = buildSmsHref(msg);
     } else {
         window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent('Dumpster Quote Request')}&body=${encodeURIComponent(msg)}`;
     }
@@ -346,37 +350,33 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+function toggleLanguage() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
     if (step === 4) buildSummary();
-});
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
+['langBtn', 'langBtnMobile'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', toggleLanguage);
 });
 
 // -----------------------------
 // SMS Feature Logic
 // -----------------------------
 function setupSmsFeature() {
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isMobile = isMobileDevice();
     const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
     const smsModal = _qS("#smsModal");
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
     
-    const smsBody = encodeURIComponent("Hi Big Bros, I need a dumpster quote. ZIP: ");
-    const smsHref = `sms:${BUSINESS.smsNumber}?&body=${smsBody}`;
+    const defaultSmsBody = "Hi Big Bros, I need a dumpster quote. ZIP: ";
+    const smsHref = buildSmsHref(defaultSmsBody);
     
     // Set QR code (using api.qrserver.com)
     if (qrImage && !qrImage.dataset.customSms) {
-        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:Hi Big Bros, I need a dumpster quote. ZIP: `);
-        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+        qrImage.src = buildQrUrl(defaultSmsBody);
         qrImage.classList.remove('hidden');
     }
 
@@ -525,8 +525,8 @@ function setupCalendar() {
         msg += `Size: ${sizeStr}\n`;
         msg += `Debris: ${selectedDebris}`;
 
-        const smsHref = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const smsHref = buildSmsHref(msg);
+        const isMobile = isMobileDevice();
         
         if (isMobile) {
             bookNowBtn.href = smsHref;
@@ -536,8 +536,7 @@ function setupCalendar() {
             // Set dynamic QR code generation
             if (qrImage) {
                 qrImage.dataset.customSms = "true";
-                const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${msg}`);
-                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+                qrImage.src = buildQrUrl(msg);
                 qrImage.classList.remove('hidden');
             }
         }
@@ -589,7 +588,7 @@ function setupCalendar() {
 
     // Book Now Click (Validation on Desktop fallback)
     bookNowBtn.addEventListener("click", (e) => {
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const isMobile = isMobileDevice();
         
         if (!selectedDate) {
             e.preventDefault();
