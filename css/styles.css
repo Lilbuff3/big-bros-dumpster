@@ -628,3 +628,220 @@ nav a:hover::after {
     border-radius: 999px;
     padding: 2px 8px;
 }
+
+/* ─── Honeypot field (hidden from humans, visible to naive bots) ─── */
+.hp-field {
+    position: absolute !important;
+    left: -9999px !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* ─── Inline field validation & loading states ─── */
+.input--error {
+    border-color: var(--orange-deep) !important;
+    box-shadow: 0 0 0 3px var(--orange-wash);
+}
+
+.field-error {
+    display: block;
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--orange-deep);
+}
+
+.is-error-text {
+    border-color: var(--orange-deep) !important;
+    color: var(--orange-deep) !important;
+}
+
+.btn-primary.is-loading,
+.btn-primary:disabled {
+    opacity: 0.72;
+    cursor: wait;
+    pointer-events: none;
+}
+
+.step-label--confirmed {
+    color: var(--orange-deep);
+    font-weight: 600;
+}
+
+/* ─── Inline quote confirmation receipt ─── */
+.quote-confirm {
+    margin-top: 1.5rem;
+    background: var(--ground);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.quote-confirm__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.quote-ref-row {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--ink);
+}
+
+.quote-ref-row__icon {
+    color: var(--stone);
+    flex: none;
+}
+
+.quote-summary-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+    margin: 0;
+}
+
+@media (min-width: 640px) {
+    .quote-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.quote-summary-grid dt {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--stone);
+    margin-bottom: 0.2rem;
+}
+
+.quote-summary-grid dd {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--ink);
+}
+
+.quote-summary-grid__full {
+    grid-column: 1 / -1;
+}
+
+.quote-confirm-actions {
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+@media (min-width: 640px) {
+    .quote-confirm-actions {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.quote-confirm-actions__btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.quote-confirm-actions .btn-ghost {
+    background: var(--card);
+    padding: 0.6rem 1.1rem;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.quote-confirm-call {
+    font-size: 0.875rem;
+    color: var(--stone);
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.quote-confirm-call a {
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.quote-confirm-call a:hover {
+    color: var(--orange-deep);
+    text-decoration: underline;
+}
+
+/* ─── Inline quote error recovery banner ─── */
+.quote-error-banner {
+    margin-top: 1rem;
+    background: var(--orange-wash);
+    border: 1px solid var(--orange);
+    border-radius: 14px;
+    padding: 1rem 1.125rem;
+    color: var(--ink);
+}
+
+.quote-error-banner__title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--orange-deep);
+    margin: 0;
+}
+
+.quote-error-banner__body {
+    font-size: 0.875rem;
+    color: var(--ink);
+    margin: 0.35rem 0 0;
+}
+
+.quote-error-banner__actions {
+    margin-top: 0.875rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.quote-error-banner__actions .btn-primary,
+.quote-error-banner__actions .btn-ghost {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
+    border-radius: 10px;
+}
+
+.quote-error-banner__actions .btn-ghost {
+    background: var(--card);
+}
+
+.quote-mobile-sms {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--stone);
+}
+
+.quote-mobile-sms a {
+    color: var(--orange-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
