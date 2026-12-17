@@ -142,8 +142,8 @@ function requireField(id) {
     if (!el) return false;
     const val = (el.value || "").trim();
     if (!val) {
-        el.classList.add("border-[var(--orange)]");
-        setTimeout(() => el.classList.remove("border-[var(--orange)]"), 700);
+        el.classList.add("border-orange");
+        setTimeout(() => el.classList.remove("border-orange"), 700);
         el.focus?.();
         return false;
     }
