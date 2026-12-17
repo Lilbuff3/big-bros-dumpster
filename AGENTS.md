@@ -17,18 +17,19 @@ Light theme only. Warm paper ground, quiet type, orange rationed to accents.
 
 | Token | Value | Use |
 |---|---|---|
-| `--ground` | `#FBF9F6` | page background |
+| `--ground` | `#F7F5EE` | page background |
 | `--card` | `#FFFFFF` | cards, surfaces |
-| `--ink` | `#231F1A` | text |
-| `--stone` | `#6E655A` | secondary text |
-| `--hairline` | `#E8E2D9` | borders, dividers |
-| `--orange` | `#E85700` | brand accent — ONE primary CTA per viewport, kickers, small accents. Never a background wash for whole sections. |
-| `--orange-deep` | `#C94B00` | hover states, orange text on light ground |
-| `--orange-wash` | `#FBEADF` | selection states, soft washes |
-| `--green` / `--green-wash` | `#3E7C4F` / `#E9F2EB` | semantic only: the "Delivering today" availability chip |
+| `--ink` | `#1F2A22` | text |
+| `--stone` | `#66716A` | secondary text |
+| `--hairline` | `#DEE3D6` | borders, dividers |
+| `--orange` | `#B9713F` | terracotta brand accent — ONE primary CTA per viewport, eyebrows, small accents. Never a background wash for whole sections. |
+| `--orange-deep` | `#96582E` | hover states, terracotta text on light ground |
+| `--orange-wash` | `#F3E6D8` | selection states, soft washes, time-promise pills |
+| `--green` / `--green-wash` | `#3F6E52` / `#E6EDE3` | semantic only: the "Delivering today" availability chip |
+| `--forest` / `--forest-deep` | `#1B3A2C` / `#12261D` | dark forest accent band (`.band-forest`) and subtle shadow tints |
 
-- **Type:** Bricolage Grotesque for display headings (`.font-display`, sentence case, tight tracking); Outfit for body; JetBrains Mono ONLY for prices/phone numbers (`.price`, tabular). **No italic-uppercase headlines, ever** — that was the old brand.
-- **Shared classes** in `css/styles.css`: `.card`, `.kicker`/`.kicker--muted`, `.chip`/`.chip--green`, `.btn-primary`/`.btn-ghost`, `.price`, `.pill-promise`, `.input`, `.pull-quote`, plus JS state classes `.is-selected`, `.cal-cell*`, `.zip-ok/.zip-out/.zip-err` (app.js toggles these — restyle in CSS, not in JS strings).
+- **Type:** Fraunces for display headings and pull quotes (`.font-display`, `.pull-quote`, sentence case, tight tracking); Outfit for body; JetBrains Mono ONLY for prices/phone numbers (`.price`, tabular). **No italic-uppercase headlines, ever** — that was the old brand.
+- **Shared classes** in `css/styles.css`: `.card`, `.eyebrow`/`.eyebrow--light`, `.kicker`/`.kicker--muted`, `.band-forest`, `.stats-strip`, `.photo-strip`, `.process-step`, `.chip`/`.chip--green`, `.btn-primary`/`.btn-ghost`, `.price`, `.pill-promise`, `.input`, `.pull-quote`, plus JS state classes `.is-selected`, `.cal-cell*`, `.zip-ok/.zip-out/.zip-err` (app.js toggles these — restyle in CSS, not in JS strings).
 
 ## Brand voice
 
