@@ -1088,7 +1088,7 @@
   </div>
 
   <!-- Desktop SMS Fallback Modal -->
-  <div id="smsModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm">
+  <div id="smsModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="smsModalTitle">
     <div class="card p-8 max-w-sm w-full relative overflow-hidden shadow-warm-lg">
       <div class="absolute top-0 right-0 p-4">
         <button id="closeSmsModal" class="text-stone hover:text-ink" aria-label="Close SMS Modal">
@@ -1104,7 +1104,7 @@
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
         </div>
-        <h3 class="font-display text-2xl font-semibold leading-tight">Text us from your phone</h3>
+        <h3 id="smsModalTitle" class="font-display text-2xl font-semibold leading-tight">Text us from your phone</h3>
         <p class="text-stone text-sm">Scan this code to start a text message for a quick quote.</p>
 
         <div class="bg-white p-4 inline-block rounded-lg border border-hairline">
