@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="Service area map for Big Bros Dumpster Rentals covering Fresno and Clovis, California">
+  <defs>
+    <radialGradient id="serviceGlow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#3F6E52" stop-opacity="0.13"/>
+      <stop offset="72%" stop-color="#3F6E52" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#3F6E52" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="riverStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D4E2D9" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#C8DBD0" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#D4E2D9" stop-opacity="0.7"/>
+    </linearGradient>
+    <filter id="pinShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1F2A22" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- Warm paper ground -->
+  <rect width="760" height="360" fill="#F7F5EE"/>
+
+  <!-- Subtle Fresno County agricultural / neighborhood block grid -->
+  <g stroke="#E6EAE0" stroke-width="1" fill="none">
+    <!-- Horizontal avenues -->
+    <line x1="0" y1="54" x2="760" y2="54"/>
+    <line x1="0" y1="92" x2="760" y2="92"/>
+    <line x1="0" y1="132" x2="760" y2="132"/>
+    <line x1="0" y1="170" x2="760" y2="170"/>
+    <line x1="0" y1="208" x2="760" y2="208"/>
+    <line x1="0" y1="246" x2="760" y2="246"/>
+    <line x1="0" y1="284" x2="760" y2="284"/>
+    <line x1="0" y1="322" x2="760" y2="322"/>
+    <!-- Vertical streets -->
+    <line x1="60" y1="0" x2="60" y2="360"/>
+    <line x1="120" y1="0" x2="120" y2="360"/>
+    <line x1="180" y1="0" x2="180" y2="360"/>
+    <line x1="240" y1="0" x2="240" y2="360"/>
+    <line x1="300" y1="0" x2="300" y2="360"/>
+    <line x1="360" y1="0" x2="360" y2="360"/>
+    <line x1="420" y1="0" x2="420" y2="360"/>
+    <line x1="480" y1="0" x2="480" y2="360"/>
+    <line x1="540" y1="0" x2="540" y2="360"/>
+    <line x1="600" y1="0" x2="600" y2="360"/>
+    <line x1="660" y1="0" x2="660" y2="360"/>
+    <line x1="720" y1="0" x2="720" y2="360"/>
+  </g>
+
+  <!-- Soft green parks & open space accents -->
+  <g fill="#E6EDE3" opacity="0.85">
+    <!-- Woodward Park greenbelt -->
+    <path d="M332 48 C355 40, 392 42, 405 56 C410 66, 395 76, 372 74 C346 72, 326 60, 332 48 Z"/>
+    <!-- Roeding Park / west central -->
+    <ellipse cx="294" cy="204" rx="16" ry="10"/>
+    <!-- Sunnyside green accent -->
+    <ellipse cx="448" cy="238" rx="18" ry="11"/>
+    <!-- Clovis / Foothill open space -->
+    <ellipse cx="520" cy="88" rx="22" ry="12"/>
+  </g>
+
+  <!-- San Joaquin River along northern boundary -->
+  <path d="M0 78 C65 62, 130 58, 198 64 C252 68, 294 52, 344 42 C398 31, 444 38, 502 24 C562 10, 628 16, 760 8"
+        fill="none" stroke="url(#riverStroke)" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Service area soft coverage zone (Fresno & Clovis metro) -->
+  <ellipse cx="386" cy="156" rx="178" ry="118" fill="url(#serviceGlow)"/>
+  <ellipse cx="386" cy="156" rx="164" ry="110" fill="none" stroke="#1B3A2C" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+  <!-- Major local arterials (Herndon Ave, Shaw Ave, Blackstone/Clovis Ave) -->
+  <g stroke="#D4DACB" stroke-width="2.2" fill="none" stroke-linecap="round">
+    <!-- Herndon Ave -->
+    <path d="M72 96 L640 96"/>
+    <!-- Shaw Ave -->
+    <path d="M84 146 L652 146"/>
+    <!-- Clovis Ave -->
+    <path d="M476 74 L476 266"/>
+  </g>
+
+  <!-- State Highways (CA-99, CA-41, CA-180, CA-168) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Outer soft casing -->
+    <g stroke="#FFFFFF" stroke-width="6.5" opacity="0.85">
+      <!-- CA-99 NW to SE -->
+      <path d="M126 18 L244 126 L316 210 L402 318 L434 360"/>
+      <!-- CA-41 N to S -->
+      <path d="M366 0 L366 146 L354 224 L350 360"/>
+      <!-- CA-180 W to E -->
+      <path d="M0 214 L298 214 L356 214 L528 214 L760 222"/>
+      <!-- CA-168 NE into Clovis -->
+      <path d="M364 214 L436 154 L498 106 L584 48 L670 0"/>
+    </g>
+    <!-- Inner highway line -->
+    <g stroke="#C2CCB8" stroke-width="3.2">
+      <path d="M126 18 L244 126 L316 210 L402 318 L434 360"/>
+      <path d="M366 0 L366 146 L354 224 L350 360"/>
+      <path d="M0 214 L298 214 L356 214 L528 214 L760 222"/>
+      <path d="M364 214 L436 154 L498 106 L584 48 L670 0"/>
+    </g>
+  </g>
+
+  <!-- Subtle highway shields -->
+  <g font-family="Outfit, system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" text-anchor="middle">
+    <!-- 99 -->
+    <rect x="241" y="133" width="22" height="16" rx="4" fill="#FFFFFF" stroke="#C8D1BE" stroke-width="1"/>
+    <text x="252" y="144.5" fill="#66716A">99</text>
+    <!-- 41 -->
+    <rect x="355" y="110" width="22" height="16" rx="4" fill="#FFFFFF" stroke="#C8D1BE" stroke-width="1"/>
+    <text x="366" y="121.5" fill="#66716A">41</text>
+    <!-- 180 -->
+    <rect x="394" y="206" width="26" height="16" rx="4" fill="#FFFFFF" stroke="#C8D1BE" stroke-width="1"/>
+    <text x="407" y="217.5" fill="#66716A">180</text>
+    <!-- 168 -->
+    <rect x="441" y="128" width="26" height="16" rx="4" fill="#FFFFFF" stroke="#C8D1BE" stroke-width="1"/>
+    <text x="454" y="139.5" fill="#66716A">168</text>
+  </g>
+
+  <!-- Subtle river label -->
+  <text x="242" y="54" font-family="Outfit, system-ui, -apple-system, sans-serif" font-size="9.5" font-style="italic" fill="#66716A" opacity="0.85">San Joaquin River</text>
+
+  <!-- Primary City Labels -->
+  <g font-family="Fraunces, Georgia, serif" font-weight="600" letter-spacing="0.02em">
+    <text x="312" y="160" font-size="18" fill="#1B3A2C" opacity="0.24" text-anchor="middle">Fresno</text>
+    <text x="510" y="124" font-size="15" fill="#1B3A2C" opacity="0.24" text-anchor="middle">Clovis</text>
+  </g>
+
+  <!-- Neighborhood Callouts (all inside central mobile-safe zone x:215..545, y:38..272) -->
+  <g font-family="Outfit, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#1F2A22">
+    <!-- Woodward Park -->
+    <g transform="translate(376, 62)">
+      <circle r="3.8" fill="#1B3A2C" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="-104" y="-10" width="96" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#DEE3D6" stroke-width="1"/>
+      <text x="-56" y="3.8" text-anchor="middle">Woodward Park</text>
+    </g>
+
+    <!-- Fig Garden -->
+    <g transform="translate(306, 118)">
+      <circle r="3.8" fill="#1B3A2C" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="-76" y="-10" width="68" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#DEE3D6" stroke-width="1"/>
+      <text x="-42" y="3.8" text-anchor="middle">Fig Garden</text>
+    </g>
+
+    <!-- Tower District -->
+    <g transform="translate(328, 194)">
+      <circle r="3.8" fill="#1B3A2C" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="-94" y="-10" width="86" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#DEE3D6" stroke-width="1"/>
+      <text x="-51" y="3.8" text-anchor="middle">Tower District</text>
+    </g>
+
+    <!-- Sunnyside -->
+    <g transform="translate(446, 236)">
+      <circle r="3.8" fill="#1B3A2C" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="8" y="-10" width="66" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#DEE3D6" stroke-width="1"/>
+      <text x="41" y="3.8" text-anchor="middle">Sunnyside</text>
+    </g>
+
+    <!-- Old Town Clovis -->
+    <g transform="translate(480, 146)">
+      <circle r="3.8" fill="#1B3A2C" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="-24" y="8" width="96" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#DEE3D6" stroke-width="1"/>
+      <text x="24" y="21.8" text-anchor="middle">Old Town Clovis</text>
+    </g>
+
+    <!-- Harlan Ranch -->
+    <g transform="translate(504, 86)">
+      <circle r="3.8" fill="#1B3A2C" stroke="#FFFFFF" stroke-width="1.5"/>
+      <rect x="-46" y="-26" width="84" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#DEE3D6" stroke-width="1"/>
+      <text x="-4" y="-12.2" text-anchor="middle">Harlan Ranch</text>
+    </g>
+  </g>
+
+  <!-- Big Bros Service Hub Marker (central Fresno / Clovis) -->
+  <g transform="translate(384, 162)" filter="url(#pinShadow)">
+    <circle r="18" fill="#F3E6D8" opacity="0.85"/>
+    <circle r="10.5" fill="#B9713F" stroke="#FFFFFF" stroke-width="2.2"/>
+    <circle r="3.5" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(384, 142)">
+    <rect x="-34" y="-13" width="68" height="20" rx="10" fill="#1B3A2C"/>
+    <text x="0" y="0.8" font-family="Outfit, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#F7F5EE" text-anchor="middle">Big Bros</text>
+  </g>
+</svg>
