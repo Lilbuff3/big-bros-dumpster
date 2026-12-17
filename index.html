@@ -211,6 +211,7 @@
               <a href="/clovis" class="block px-4 py-3 text-ink hover:bg-ground">Clovis</a>
             </div>
           </div>
+          <button type="button" class="hover:text-ink cursor-pointer focus-ring rounded" data-open-pickup="pickup" data-i18n="nav.pickupSwap">Pickup &amp; swap</button>
           <a class="hover:text-ink" href="#faq" data-i18n="nav.faq">FAQ</a>
           <button id="openQuote" class="btn-primary text-sm py-2.5 px-5" data-i18n="nav.quote">Get a quote</button>
         </div>
@@ -231,6 +232,7 @@
           <a class="block py-3 hover:text-ink" href="/fresno">Fresno</a>
           <a class="block py-3 hover:text-ink" href="/clovis">Clovis</a>
           <a class="block py-3 hover:text-ink" href="#area" data-i18n="nav.area">Service area</a>
+          <button type="button" class="block w-full text-left py-3 hover:text-ink cursor-pointer" data-open-pickup="pickup" data-i18n="nav.pickupSwap">Pickup &amp; swap</button>
           <a class="block py-3 hover:text-ink" href="#faq" data-i18n="nav.faq">FAQ</a>
           <button id="langBtnMobile"
             class="text-xs font-semibold rounded-lg border border-hairline text-stone px-3 py-2 text-left w-fit hover:border-orange hover:text-orange-deep transition-colors"
@@ -402,6 +404,9 @@
           <h3 class="font-display text-xl font-semibold mt-3" data-i18n="process.s4">Pickup</h3>
           <p class="text-stone text-sm mt-2" data-i18n="process.s4b">Text us when you're ready. We schedule pickup and
             handle disposal.</p>
+          <button type="button"
+            class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-orange-deep hover:underline cursor-pointer focus-ring rounded"
+            data-open-pickup="pickup" data-i18n="pickup.triggerStep">Request pickup →</button>
         </div>
       </div>
     </section>
@@ -930,8 +935,13 @@
             <span data-i18n="faq.q1">How long can I keep the dumpster?</span>
             <span class="faq-toggle" aria-hidden="true">+</span>
           </summary>
-          <div class="mt-3 text-stone" data-i18n="faq.a1">Most people keep it a few days to a week — it's included in
-            the flat rate. Need longer? Tell us your timeline and we'll make it work.</div>
+          <div class="mt-3 text-stone">
+            <p data-i18n="faq.a1">Most people keep it a few days to a week — it's included in
+              the flat rate. Need longer? Tell us your timeline and we'll make it work.</p>
+            <button type="button"
+              class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-orange-deep hover:underline cursor-pointer focus-ring rounded"
+              data-open-pickup="extend" data-i18n="pickup.triggerExtend">Request an extension →</button>
+          </div>
         </details>
         <details class="faq card p-5">
           <summary class="cursor-pointer flex items-center justify-between gap-4 font-display font-semibold text-lg">
@@ -982,6 +992,7 @@
           <a href="/clovis" class="hover:text-ink">Clovis</a>
           <a href="/contractors" class="hover:text-ink">Contractors</a>
           <a href="/cleanouts" class="hover:text-ink">Cleanouts</a>
+          <button type="button" class="text-left hover:text-ink cursor-pointer" data-open-pickup="pickup" data-i18n="nav.pickupSwap">Pickup &amp; swap</button>
           <a href="#faq" class="hover:text-ink" data-i18n="nav.faq">FAQ</a>
         </div>
       </div>
