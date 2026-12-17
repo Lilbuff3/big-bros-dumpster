@@ -100,7 +100,7 @@
         "name": "How do I know which size I need?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Not sure between a 14 and 20 yard? Text a photo of your pile to (559) 495-8034 and we'll size it. No guesswork, no paying for the wrong one."
+          "text": "Check the dimensions and 20-second size estimator in the Sizes section above (14-yard: 14' x 7.5' x 4', 4-5 pickup loads; 20-yard: 16' x 7.5' x 5', 6-8 pickup loads). Still unsure? Text a photo to (559) 495-8034 and we'll size it for you — no guesswork."
         }
       },
       {
@@ -565,10 +565,77 @@
         </div>
       </div>
 
+      <!-- INTERACTIVE SIZE & WEIGHT ESTIMATOR -->
+      <div id="sizeEstimator" class="card p-6 sm:p-8">
+        <h3 class="font-display text-2xl font-semibold text-ink mb-6" data-i18n="est.title">Find your size in 20 seconds</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          <div class="lg:col-span-6 flex flex-col justify-between gap-5">
+            <div>
+              <span id="estProjectLabel" class="block text-sm font-medium text-ink mb-2.5" data-i18n="est.projectLabel">What are you clearing?</span>
+              <div role="group" aria-labelledby="estProjectLabel" class="flex flex-wrap gap-2">
+                <button type="button" class="est-pill is-selected rounded-full px-4 py-2" data-est-project="garage" aria-pressed="true" data-i18n="est.project.garage">Garage or yard</button>
+                <button type="button" class="est-pill rounded-full px-4 py-2" data-est-project="remodel" aria-pressed="false" data-i18n="est.project.remodel">Kitchen or bath remodel</button>
+                <button type="button" class="est-pill rounded-full px-4 py-2" data-est-project="whole-home" aria-pressed="false" data-i18n="est.project.wholeHome">Whole-home cleanout</button>
+                <button type="button" class="est-pill rounded-full px-4 py-2" data-est-project="roofing" aria-pressed="false" data-i18n="est.project.roofing">Roofing or heavy debris</button>
+              </div>
+            </div>
+
+            <div>
+              <span id="estLoadsLabel" class="block text-sm font-medium text-ink mb-2.5" data-i18n="est.loadsLabel">Estimated pile size</span>
+              <div role="group" aria-labelledby="estLoadsLabel" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" class="est-pill rounded-lg px-3 py-2.5 text-center" data-est-loads="2-3" aria-pressed="false" data-i18n="est.loads.2to3">2–3 loads</button>
+                <button type="button" class="est-pill is-selected rounded-lg px-3 py-2.5 text-center" data-est-loads="4-5" aria-pressed="true" data-i18n="est.loads.4to5">4–5 loads</button>
+                <button type="button" class="est-pill rounded-lg px-3 py-2.5 text-center" data-est-loads="6-8" aria-pressed="false" data-i18n="est.loads.6to8">6–8 loads</button>
+                <button type="button" class="est-pill rounded-lg px-3 py-2.5 text-center" data-est-loads="8+" aria-pressed="false" data-i18n="est.loads.8plus">8+ loads</button>
+              </div>
+            </div>
+
+            <div>
+              <span id="estWeightLabel" class="block text-sm font-medium text-ink mb-2.5" data-i18n="est.weightLabel">Debris weight</span>
+              <div role="group" aria-labelledby="estWeightLabel" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" class="est-pill is-selected rounded-lg px-4 py-2.5 text-left" data-est-weight="standard" aria-pressed="true" data-i18n="est.weight.standard">Household &amp; light remodel (standard)</button>
+                <button type="button" class="est-pill rounded-lg px-4 py-2.5 text-left" data-est-weight="heavy" aria-pressed="false" data-i18n="est.weight.heavy">Dirt, concrete, or roofing (heavy)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 rounded-xl border border-hairline bg-ground p-6 flex flex-col justify-between gap-5" aria-live="polite">
+            <div>
+              <div class="kicker" data-i18n="est.recKicker">Recommended for your job</div>
+              <div class="flex flex-wrap items-baseline justify-between gap-3 mt-2">
+                <h4 id="estRecTitle" class="font-display text-2xl sm:text-3xl font-semibold text-ink">14-yard dumpster</h4>
+                <span id="estRecPrice" class="price text-xl text-ink">$399 flat</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 border-y border-hairline my-4">
+                <div>
+                  <span class="block text-xs text-stone mb-1" data-i18n="est.recDimsLabel">Dimensions</span>
+                  <span id="estRecDims" class="mono text-sm font-medium text-ink">14 ft × 7.5 ft × 4 ft</span>
+                </div>
+                <div>
+                  <span class="block text-xs text-stone mb-1" data-i18n="est.recCapLabel">Capacity</span>
+                  <span id="estRecLoads" class="mono text-sm font-medium text-ink">4–5 pickup loads</span>
+                </div>
+                <div>
+                  <span class="block text-xs text-stone mb-1" data-i18n="est.recVolLabel">Volume</span>
+                  <span id="estRecBags" class="mono text-sm font-medium text-ink">70–85 trash bags</span>
+                </div>
+              </div>
+
+              <p id="estRecDriveway" class="text-sm text-stone">Fits standard 1-car driveways with boards under wheels.</p>
+              <div id="estWeightNotice" class="est-weight-note mt-3">Flat rate includes up to 1 ton, 7-day rental, delivery, pickup, and mattresses/appliances.</div>
+            </div>
+
+            <button type="button" id="estRecCta" class="btn-primary w-full focus-ring" data-i18n="est.cta14">Use 14 yard in quote form</button>
+          </div>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <article class="group card p-6 sm:p-8 flex flex-col gap-6">
           <div class="flex items-start justify-between gap-4">
             <div>
+              <div class="kicker mb-1" data-i18n="sizes.mostPopular">Most popular</div>
               <h3 class="font-display text-2xl sm:text-3xl font-semibold">14 yard</h3>
               <div class="text-sm text-stone mt-1" data-i18n="sizes.14tag">Cleanouts and small remodels</div>
             </div>
@@ -578,8 +645,41 @@
             </div>
           </div>
 
-          <img src="images/big-bros-rolloff.png" alt="Big Bros 14 yard roll-off dumpster" width="400" height="240"
-            class="w-full h-auto rounded-xl" loading="lazy">
+          <div class="size-diagram">
+            <svg role="img" aria-label="14-yard dumpster scaled dimension diagram: 14 feet long, 7.5 feet wide, 4 feet high" data-i18n-aria="sizes.14diagramAria" class="w-full max-w-[320px] h-auto text-ink" fill="none" viewBox="0 0 360 138" xmlns="http://www.w3.org/2000/svg">
+              <polygon fill="var(--ground)" points="78,48 232,48 262,28 108,28" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/>
+              <polygon fill="var(--card)" points="78,48 232,48 232,96 78,96" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/>
+              <polygon fill="var(--orange-wash)" fill-opacity="0.45" points="232,48 262,28 262,76 232,96" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/>
+              <line stroke="var(--hairline)" stroke-width="1.3" x1="116" x2="116" y1="48" y2="96"/>
+              <line stroke="var(--hairline)" stroke-width="1.3" x1="155" x2="155" y1="48" y2="96"/>
+              <line stroke="var(--hairline)" stroke-width="1.3" x1="194" x2="194" y1="48" y2="96"/>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="78" x2="232" y1="112" y2="112"/>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="78" x2="78" y1="107" y2="117"/>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="232" x2="232" y1="107" y2="117"/>
+              <text fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="middle" x="155" y="129">14 ft</text>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="62" x2="62" y1="48" y2="96"/>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="57" x2="67" y1="48" y2="48"/>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="57" x2="67" y1="96" y2="96"/>
+              <text fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="end" x="51" y="76">4 ft</text>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="242" x2="272" y1="103" y2="83"/>
+              <text fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="start" x="279" y="97">7.5 ft</text>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 py-3.5 border-y border-hairline">
+            <div>
+              <span class="block text-xs text-stone" data-i18n="sizes.specDims">Dimensions</span>
+              <span class="mono text-sm font-medium text-ink" data-i18n="sizes.14dims">14' × 7.5' × 4'</span>
+            </div>
+            <div>
+              <span class="block text-xs text-stone" data-i18n="sizes.specLoads">Pickup loads</span>
+              <span class="mono text-sm font-medium text-ink" data-i18n="sizes.14loads">4–5 loads</span>
+            </div>
+            <div>
+              <span class="block text-xs text-stone" data-i18n="sizes.specBags">33-gal bags</span>
+              <span class="mono text-sm font-medium text-ink" data-i18n="sizes.14bags">70–85 bags</span>
+            </div>
+          </div>
 
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-stone">
             <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-orange"></span><span
@@ -593,7 +693,7 @@
           </ul>
 
           <div class="border-t border-hairline pt-4">
-            <div class="kicker--muted mb-2">Included in the flat rate</div>
+            <div class="kicker--muted mb-2" data-i18n="sizes.includedLabel">Included in the flat rate</div>
             <ul class="grid gap-1.5 text-sm text-ink/80">
               <li class="flex items-center gap-2"><span class="text-green font-bold">✓</span> <span
                   data-i18n="pricing.rental">7-day rental, delivery &amp; pickup</span></li>
@@ -617,6 +717,7 @@
         <article class="group card p-6 sm:p-8 flex flex-col gap-6">
           <div class="flex items-start justify-between gap-4">
             <div>
+              <div class="kicker--muted mb-1" data-i18n="sizes.largerCleanouts">Larger cleanouts</div>
               <h3 class="font-display text-2xl sm:text-3xl font-semibold">20 yard</h3>
               <div class="text-sm text-stone mt-1" data-i18n="sizes.20tag">Renovations, big cleanouts, light demo</div>
             </div>
@@ -626,8 +727,41 @@
             </div>
           </div>
 
-          <img src="images/big-bros-rolloff.png" alt="Big Bros 20 yard roll-off dumpster" width="400" height="240"
-            class="w-full h-auto rounded-xl" loading="lazy">
+          <div class="size-diagram">
+            <svg role="img" aria-label="20-yard dumpster scaled dimension diagram: 16 feet long, 7.5 feet wide, 5 feet high" data-i18n-aria="sizes.20diagramAria" class="w-full max-w-[320px] h-auto text-ink" fill="none" viewBox="0 0 360 138" xmlns="http://www.w3.org/2000/svg">
+              <polygon fill="var(--ground)" points="66,36 244,36 274,16 96,16" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/>
+              <polygon fill="var(--card)" points="66,36 244,36 244,98 66,98" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/>
+              <polygon fill="var(--orange-wash)" fill-opacity="0.45" points="244,36 274,16 274,78 244,98" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/>
+              <line stroke="var(--hairline)" stroke-width="1.3" x1="110" x2="110" y1="36" y2="98"/>
+              <line stroke="var(--hairline)" stroke-width="1.3" x1="155" x2="155" y1="36" y2="98"/>
+              <line stroke="var(--hairline)" stroke-width="1.3" x1="200" x2="200" y1="36" y2="98"/>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="66" x2="244" y1="114" y2="114"/>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="66" x2="66" y1="109" y2="119"/>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="244" x2="244" y1="109" y2="119"/>
+              <text fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="middle" x="155" y="131">16 ft</text>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="50" x2="50" y1="36" y2="98"/>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="45" x2="55" y1="36" y2="36"/>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="45" x2="55" y1="98" y2="98"/>
+              <text fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="end" x="40" y="71">5 ft</text>
+              <line stroke="var(--orange-deep)" stroke-width="1.1" x1="254" x2="284" y1="105" y2="85"/>
+              <text fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="start" x="291" y="99">7.5 ft</text>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 py-3.5 border-y border-hairline">
+            <div>
+              <span class="block text-xs text-stone" data-i18n="sizes.specDims">Dimensions</span>
+              <span class="mono text-sm font-medium text-ink" data-i18n="sizes.20dims">16' × 7.5' × 5'</span>
+            </div>
+            <div>
+              <span class="block text-xs text-stone" data-i18n="sizes.specLoads">Pickup loads</span>
+              <span class="mono text-sm font-medium text-ink" data-i18n="sizes.20loads">6–8 loads</span>
+            </div>
+            <div>
+              <span class="block text-xs text-stone" data-i18n="sizes.specBags">33-gal bags</span>
+              <span class="mono text-sm font-medium text-ink" data-i18n="sizes.20bags">110–130 bags</span>
+            </div>
+          </div>
 
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-stone">
             <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-orange"></span><span
@@ -641,7 +775,7 @@
           </ul>
 
           <div class="border-t border-hairline pt-4">
-            <div class="kicker--muted mb-2">Included in the flat rate</div>
+            <div class="kicker--muted mb-2" data-i18n="sizes.includedLabel">Included in the flat rate</div>
             <ul class="grid gap-1.5 text-sm text-ink/80">
               <li class="flex items-center gap-2"><span class="text-green font-bold">✓</span> <span
                   data-i18n="pricing.rental">7-day rental, delivery &amp; pickup</span></li>
@@ -918,12 +1052,11 @@
       <div class="space-y-3">
         <details class="faq card p-5">
           <summary class="cursor-pointer flex items-center justify-between gap-4 font-display font-semibold text-lg">
-            <span>How do I know which size I need?</span>
+            <span data-i18n="faq.qSize">How do I know which size I need?</span>
             <span class="faq-toggle" aria-hidden="true">+</span>
           </summary>
-          <div class="mt-3 text-stone">Not sure between a 14 and 20 yard? Text a photo to <a href="sms:+15594958034"
-              class="text-orange-deep hover:underline font-semibold">(559) 495‑8034</a> and we'll size it. No
-            guesswork, no paying for the wrong one.</div>
+          <div class="mt-3 text-stone"><span data-i18n="faq.aSize1">Check the dimensions and 20-second size estimator in the Sizes section above (14-yard: 14' × 7.5' × 4', 4–5 pickup loads; 20-yard: 16' × 7.5' × 5', 6–8 pickup loads). Still unsure? Text a photo to </span><a href="sms:+15594958034"
+              class="text-orange-deep hover:underline font-semibold price">(559) 495&#8209;8034</a><span data-i18n="faq.aSize2"> and we'll size it for you — no guesswork.</span></div>
         </details>
         <details class="faq card p-5">
           <summary class="cursor-pointer flex items-center justify-between gap-4 font-display font-semibold text-lg">

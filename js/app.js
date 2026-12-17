@@ -241,8 +241,11 @@ _qSA("[data-size-pick]").forEach(btn => {
         showStep(1);
         setTimeout(() => {
             showStep(2);
-            _qS("#size").value = val;
+            const sizeEl = _qS("#size");
+            if (sizeEl) sizeEl.value = val;
+            _qSA(".sizeBtn").forEach(b => b.classList.toggle("is-selected", b.getAttribute("data-value") === val));
             showStep(3);
+            saveProgress();
         }, 450);
     });
 });
@@ -346,10 +349,13 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
+let refreshSizeEstimator = () => {};
+
 document.getElementById('langBtn')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
+    refreshSizeEstimator();
     if (step === 4) buildSummary();
 });
 
@@ -357,6 +363,7 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en';
     applyLang();
     validateZip();
+    refreshSizeEstimator();
     if (step === 4) buildSummary();
 });
 
@@ -645,6 +652,166 @@ function setupScrollReveal() {
 }
 
 // -----------------------------
+// Interactive Size & Weight Estimator
+// -----------------------------
+function setupSizeEstimator() {
+    const root = _qS("#sizeEstimator");
+    if (!root) return;
+
+    const state = {
+        project: "garage",
+        loads: "4-5",
+        weight: "standard"
+    };
+
+    const recTitle = _qS("#estRecTitle", root);
+    const recPrice = _qS("#estRecPrice", root);
+    const recDims = _qS("#estRecDims", root);
+    const recLoads = _qS("#estRecLoads", root);
+    const recBags = _qS("#estRecBags", root);
+    const recDriveway = _qS("#estRecDriveway", root);
+    const weightNotice = _qS("#estWeightNotice", root);
+    const recCta = _qS("#estRecCta", root);
+
+    const projectBtns = _qSA("[data-est-project]", root);
+    const loadBtns = _qSA("[data-est-loads]", root);
+    const weightBtns = _qSA("[data-est-weight]", root);
+
+    const t = (key) => (i18n[lang]?.[key] || i18n.en?.[key] || "");
+
+    function syncGroup(buttons, attr, activeValue) {
+        buttons.forEach(btn => {
+            const isActive = btn.getAttribute(attr) === activeValue;
+            btn.classList.toggle("is-selected", isActive);
+            btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        });
+    }
+
+    function getRecommendedSize() {
+        return (state.loads === "6-8" || state.loads === "8+" || state.project === "whole-home") ? "20" : "14";
+    }
+
+    function getMappedDebris() {
+        if (state.weight === "heavy" || state.project === "roofing") return "Concrete / dirt (heavy)";
+        if (state.project === "remodel") return "Construction debris";
+        return "Household junk";
+    }
+
+    function buildEstimatorSmsHref(size) {
+        const isHeavy = state.weight === "heavy";
+        const projectMap = {
+            "garage": "garage/yard cleanout",
+            "remodel": "kitchen/bath remodel",
+            "whole-home": "whole-home cleanout",
+            "roofing": "roofing/heavy debris"
+        };
+        const weightText = isHeavy ? "heavy debris (dirt/concrete/roofing)" : "standard household/remodel debris";
+        const body = `Hi Big Bros — your size estimator recommended the ${size}-yard dumpster for my ${projectMap[state.project] || "project"} (${state.loads} pickup loads, ${weightText}). ZIP: `;
+        return `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(body)}`;
+    }
+
+    function render() {
+        const size = getRecommendedSize();
+        const isTwenty = size === "20";
+        const isHeavy = state.weight === "heavy";
+        const hasQuoteForm = Boolean(_qS("#quoteForm"));
+
+        if (recTitle) recTitle.textContent = t(isTwenty ? "est.rec20Title" : "est.rec14Title");
+        if (recPrice) {
+            recPrice.textContent = t(
+                isTwenty
+                    ? (isHeavy ? "est.rec20PriceHeavy" : "est.rec20Price")
+                    : (isHeavy ? "est.rec14PriceHeavy" : "est.rec14Price")
+            );
+        }
+        if (recDims) recDims.textContent = t(isTwenty ? "est.rec20Dims" : "est.rec14Dims");
+        if (recLoads) recLoads.textContent = t(isTwenty ? "est.rec20Loads" : "est.rec14Loads");
+        if (recBags) recBags.textContent = t(isTwenty ? "est.rec20Bags" : "est.rec14Bags");
+        if (recDriveway) recDriveway.textContent = t(isTwenty ? "est.rec20Driveway" : "est.rec14Driveway");
+
+        if (weightNotice) {
+            weightNotice.textContent = t(isHeavy ? "est.weightHeavyNote" : "est.weightStandardNote");
+            weightNotice.classList.toggle("est-weight-note--heavy", isHeavy);
+        }
+
+        if (recCta) {
+            recCta.textContent = t(
+                hasQuoteForm
+                    ? (isTwenty ? "est.cta20" : "est.cta14")
+                    : (isTwenty ? "est.ctaSms20" : "est.ctaSms14")
+            );
+            if (!hasQuoteForm && recCta.tagName === "A") {
+                recCta.href = buildEstimatorSmsHref(size);
+            }
+        }
+    }
+
+    projectBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            state.project = btn.getAttribute("data-est-project") || "garage";
+            syncGroup(projectBtns, "data-est-project", state.project);
+            if (state.project === "roofing" && state.weight !== "heavy") {
+                state.weight = "heavy";
+                syncGroup(weightBtns, "data-est-weight", state.weight);
+            }
+            render();
+        });
+    });
+
+    loadBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            state.loads = btn.getAttribute("data-est-loads") || "4-5";
+            syncGroup(loadBtns, "data-est-loads", state.loads);
+            render();
+        });
+    });
+
+    weightBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            state.weight = btn.getAttribute("data-est-weight") || "standard";
+            syncGroup(weightBtns, "data-est-weight", state.weight);
+            render();
+        });
+    });
+
+    if (recCta) {
+        recCta.addEventListener("click", (e) => {
+            const size = getRecommendedSize();
+            const debrisVal = getMappedDebris();
+            const quoteFormEl = _qS("#quoteForm");
+
+            if (quoteFormEl) {
+                e.preventDefault();
+                const sizeEl = _qS("#size");
+                if (sizeEl) sizeEl.value = size;
+                _qSA(".sizeBtn").forEach(b => {
+                    b.classList.toggle("is-selected", b.getAttribute("data-value") === size);
+                });
+                if (_qS("#debris")) {
+                    setDebris(debrisVal);
+                }
+                showStep(3);
+                saveProgress();
+                document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else {
+                const smsHref = buildEstimatorSmsHref(size);
+                if (recCta.tagName === "A") {
+                    recCta.href = smsHref;
+                } else {
+                    window.location.href = smsHref;
+                }
+            }
+        });
+    }
+
+    syncGroup(projectBtns, "data-est-project", state.project);
+    syncGroup(loadBtns, "data-est-loads", state.loads);
+    syncGroup(weightBtns, "data-est-weight", state.weight);
+    render();
+    refreshSizeEstimator = render;
+}
+
+// -----------------------------
 // Final Init
 // -----------------------------
 const yearEl = document.getElementById('year');
@@ -655,5 +822,6 @@ setBusinessLinks();
 loadProgress();
 setupSmsFeature();
 setupCalendar();
+setupSizeEstimator();
 setupScrollReveal();
 
