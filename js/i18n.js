@@ -590,6 +590,10 @@ function applyLang() {
     const val = i18n[lang]?.[key];
     if (val) el.textContent = val;
   });
+  const isEs = String(lang === 'es');
+  document.querySelectorAll('#langBtn, #langBtnMobile').forEach(btn => {
+    btn.setAttribute('aria-pressed', isEs);
+  });
   document.documentElement.lang = lang;
   try { localStorage.setItem('bigBrosLang', lang); } catch (e) { /* private mode */ }
 }
