@@ -272,6 +272,11 @@ button:active, a[class*="bg-"]:active {
     cursor: pointer;
 }
 
+.btn-ghost.inline-flex {
+    display: inline-flex;
+    align-items: center;
+}
+
 .btn-ghost:hover {
     border-color: var(--orange);
     color: var(--orange-deep);
@@ -445,7 +450,8 @@ button:active, a[class*="bg-"]:active {
     }
 }
 
-#smsModal.hidden {
+#smsModal.hidden,
+#disposalDrawer.hidden {
     display: none;
 }
 
