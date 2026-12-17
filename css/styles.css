@@ -445,8 +445,37 @@ button:active, a[class*="bg-"]:active {
     }
 }
 
-#smsModal.hidden {
-    display: none;
+/* ─── Native modal dialogs ─── */
+dialog.modal-dialog {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    margin: auto;
+}
+
+dialog.modal-dialog[open] {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+}
+
+dialog.modal-dialog--top {
+    margin: 2.5rem auto auto;
+}
+
+@media (min-width: 640px) {
+    dialog.modal-dialog--top {
+        margin-top: 4rem;
+    }
+}
+
+dialog.modal-dialog::backdrop {
+    background: rgba(31, 42, 34, 0.4);
+    background: color-mix(in oklab, var(--ink, #1F2A22) 40%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
 }
 
 .band-forest p {

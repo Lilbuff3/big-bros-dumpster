@@ -1027,10 +1027,10 @@
   </div>
 
   <!-- Desktop SMS Fallback Modal -->
-  <div id="smsModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm">
-    <div class="card p-8 max-w-sm w-full relative overflow-hidden shadow-warm-lg">
+  <dialog id="smsModal" class="modal-dialog w-[calc(100%-2rem)] max-w-sm" aria-labelledby="smsModalTitle">
+    <div class="card p-8 w-full relative overflow-hidden shadow-warm-lg">
       <div class="absolute top-0 right-0 p-4">
-        <button id="closeSmsModal" class="text-stone hover:text-ink" aria-label="Close SMS Modal">
+        <button id="closeSmsModal" type="button" class="text-stone hover:text-ink" aria-label="Close SMS Modal">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
@@ -1043,7 +1043,7 @@
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
         </div>
-        <h3 class="font-display text-2xl font-semibold leading-tight">Text us from your phone</h3>
+        <h3 id="smsModalTitle" class="font-display text-2xl font-semibold leading-tight">Text us from your phone</h3>
         <p class="text-stone text-sm">Scan this code to start a text message for a quick quote.</p>
 
         <div class="bg-white p-4 inline-block rounded-lg border border-hairline">
@@ -1057,29 +1057,25 @@
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Quote Modal (quick jump) -->
-  <div id="quoteModal" class="hidden fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="absolute inset-0 bg-ink/40 backdrop-blur-sm" data-close></div>
-    <div class="absolute inset-x-0 top-10 sm:top-16 mx-auto max-w-2xl px-4">
-      <div class="card shadow-warm-lg overflow-hidden">
-        <div class="flex items-center justify-between p-4 border-b border-hairline">
-          <div id="modalTitle" class="kicker--muted" data-i18n="modal.title">Jump to the quote form</div>
-          <button class="btn-ghost text-sm py-2 px-3" data-close>Close</button>
-        </div>
-        <div class="p-5">
-          <p class="text-stone" data-i18n="modal.body">We'll take you to the quick quote form. Prefer a person? Call
-            or text and we'll handle it.</p>
-          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button id="modalGo" class="btn-primary" data-i18n="modal.go">Go to form</button>
-            <a id="modalCall" href="tel:+15594958034" class="btn-ghost text-center" data-i18n="modal.call">Call</a>
-            <a id="modalText" href="#" class="btn-ghost text-center" data-i18n="modal.text">Text</a>
-          </div>
+  <dialog id="quoteModal" class="modal-dialog modal-dialog--top w-[calc(100%-2rem)] max-w-2xl" aria-labelledby="modalTitle">
+    <div class="card shadow-warm-lg overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-hairline">
+        <div id="modalTitle" class="kicker--muted" data-i18n="modal.title">Jump to the quote form</div>
+        <button type="button" class="btn-ghost text-sm py-2 px-3" data-close>Close</button>
+      </div>
+      <div class="p-5">
+        <p class="text-stone" data-i18n="modal.body">We'll take you to the quick quote form. Prefer a person? Call or text and we'll handle it.</p>
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="modalGo" type="button" class="btn-primary" data-i18n="modal.go">Go to form</button>
+          <a id="modalCall" href="tel:+15594958034" class="btn-ghost text-center" data-i18n="modal.call">Call</a>
+          <a id="modalText" href="#" class="btn-ghost text-center" data-i18n="modal.text">Text</a>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script src="js/i18n.js" defer></script>
   <script src="js/app.js" defer></script>

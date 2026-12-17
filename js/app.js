@@ -49,21 +49,81 @@ if (menuBtn && mobileMenu) {
 }
 
 // -----------------------------
+// Shared native modal dialog helper
+// -----------------------------
+const dialogTriggers = new WeakMap();
+const skipRestoreFocus = new WeakSet();
+const initializedDialogs = new WeakSet();
+
+function restoreDialogFocus(dialog) {
+    const trigger = dialogTriggers.get(dialog);
+    dialogTriggers.delete(dialog);
+    const shouldSkip = skipRestoreFocus.has(dialog);
+    skipRestoreFocus.delete(dialog);
+    if (!shouldSkip && trigger && trigger.isConnected && typeof trigger.focus === "function") {
+        trigger.focus();
+    }
+}
+
+function initDialog(dialog) {
+    if (!dialog || initializedDialogs.has(dialog)) return;
+    initializedDialogs.add(dialog);
+
+    dialog.addEventListener("close", () => restoreDialogFocus(dialog));
+    dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) closeDialog(dialog);
+    });
+}
+
+function openDialog(dialog, triggerEl) {
+    if (!dialog || dialog.open) return;
+    initDialog(dialog);
+
+    const active = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : null;
+    dialogTriggers.set(dialog, active || (triggerEl instanceof HTMLElement ? triggerEl : null));
+    skipRestoreFocus.delete(dialog);
+
+    if (typeof dialog.showModal === "function") {
+        dialog.showModal();
+    } else {
+        dialog.setAttribute("open", "");
+        const firstFocusable = dialog.querySelector("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+        firstFocusable?.focus?.();
+    }
+}
+
+function closeDialog(dialog, { restoreFocus = true } = {}) {
+    if (!dialog || !dialog.open) return;
+    if (!restoreFocus) {
+        skipRestoreFocus.add(dialog);
+    }
+
+    if (typeof dialog.close === "function") {
+        dialog.close();
+    } else {
+        dialog.removeAttribute("open");
+        restoreDialogFocus(dialog);
+    }
+}
+
+// -----------------------------
 // Quote modal
 // -----------------------------
 const quoteModal = _qS("#quoteModal");
-function openModal() { quoteModal?.classList.remove("hidden"); }
-function closeModal() { quoteModal?.classList.add("hidden"); }
+initDialog(quoteModal);
 
-_qS("#openQuote")?.addEventListener("click", openModal);
-_qS("#openQuoteMobile")?.addEventListener("click", openModal);
-_qS("#quoteSticky")?.addEventListener("click", openModal);
-_qSA('[data-close]', quoteModal || document).forEach(el => el.addEventListener('click', closeModal));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+_qS("#openQuote")?.addEventListener("click", (e) => openDialog(quoteModal, e.currentTarget));
+_qS("#openQuoteMobile")?.addEventListener("click", (e) => openDialog(quoteModal, e.currentTarget));
+_qS("#quoteSticky")?.addEventListener("click", (e) => openDialog(quoteModal, e.currentTarget));
+_qSA('[data-close]', quoteModal || document).forEach(el => el.addEventListener('click', () => closeDialog(quoteModal)));
 _qS("#modalGo")?.addEventListener("click", () => {
-    closeModal();
+    closeDialog(quoteModal, { restoreFocus: false });
+    const zip = document.getElementById('zip');
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => document.getElementById('zip')?.focus(), 450);
+    zip?.focus({ preventScroll: true });
+    setTimeout(() => zip?.focus(), 450);
 });
 
 // Scroll quote
@@ -380,6 +440,8 @@ function setupSmsFeature() {
         qrImage.classList.remove('hidden');
     }
 
+    initDialog(smsModal);
+
     smsLinks.forEach(link => {
         if (!link) return;
         
@@ -388,15 +450,12 @@ function setupSmsFeature() {
         } else {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
-                smsModal?.classList.remove('hidden');
+                openDialog(smsModal, e.currentTarget);
             });
         }
     });
 
-    closeBtn?.addEventListener('click', () => smsModal?.classList.add('hidden'));
-    smsModal?.addEventListener('click', (e) => {
-        if (e.target === smsModal) smsModal.classList.add('hidden');
-    });
+    closeBtn?.addEventListener('click', () => closeDialog(smsModal));
 }
 
 // -----------------------------
@@ -614,7 +673,7 @@ function setupCalendar() {
 
         if (!isMobile) {
             e.preventDefault();
-            smsModal?.classList.remove('hidden');
+            openDialog(smsModal, e.currentTarget);
         }
     });
 
