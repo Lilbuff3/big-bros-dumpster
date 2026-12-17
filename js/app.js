@@ -38,13 +38,24 @@ function setBusinessLinks() {
 const menuBtn = _qS("#menuBtn");
 const mobileMenu = _qS("#mobileMenu");
 if (menuBtn && mobileMenu) {
+    const closeMobileMenu = () => {
+        mobileMenu.classList.add("hidden");
+        menuBtn.setAttribute("aria-expanded", "false");
+    };
     menuBtn.addEventListener("click", () => {
         const open = mobileMenu.classList.toggle("hidden") === false;
         menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
     });
     // Close on link tap
     _qSA("a,button", mobileMenu).forEach(el => {
-        el.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+        el.addEventListener("click", closeMobileMenu);
+    });
+    // Close on Escape
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !mobileMenu.classList.contains("hidden")) {
+            closeMobileMenu();
+            menuBtn.focus();
+        }
     });
 }
 
