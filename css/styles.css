@@ -338,6 +338,8 @@ button:active, a[class*="bg-"]:active {
 }
 
 .cal-cell {
+    display: block;
+    width: 100%;
     padding: 0.75rem;
     text-align: center;
     font-size: 0.875rem;
@@ -351,6 +353,17 @@ button:active, a[class*="bg-"]:active {
 
 .cal-cell:hover {
     border-color: var(--orange);
+}
+
+.cal-cell:focus-visible,
+.timeSlot:focus-visible,
+.bookingSizeBtn:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+}
+
+[role="columnheader"] abbr {
+    text-decoration: none;
 }
 
 .cal-cell--past {
@@ -378,6 +391,20 @@ button:active, a[class*="bg-"]:active {
     border: none;
     background: transparent;
     cursor: default;
+}
+
+.booking-error {
+    border: 1px solid var(--orange);
+    background: var(--orange-wash);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 0.875rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.booking-error.hidden {
+    display: none;
 }
 
 .zip-ok {
