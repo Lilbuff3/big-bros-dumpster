@@ -346,19 +346,18 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+let refreshCalendarLocale = null;
+
+function handleLangToggle() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
     if (step === 4) buildSummary();
-});
+    if (typeof refreshCalendarLocale === 'function') refreshCalendarLocale();
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById('langBtn')?.addEventListener('click', handleLangToggle);
+document.getElementById('langBtnMobile')?.addEventListener('click', handleLangToggle);
 
 // -----------------------------
 // SMS Feature Logic
@@ -411,31 +410,130 @@ function setupCalendar() {
     const timeSlots = _qSA("#timeSlots .timeSlot");
     const bookingSizeBtns = _qSA(".bookingSizeBtn");
     const bookingDebrisSelect = _qS("#bookingDebris");
+    const bookingError = _qS("#bookingError");
     const bookNowBtn = _qS("#bookNowBtn");
     const smsModal = _qS("#smsModal");
     const qrImage = _qS("#smsQrCode");
 
     if (!calendarDays || !bookNowBtn) return; // Exit if no calendar on page
 
-    let displayedMonth = new Date();
-    let selectedDate = null;
-    let selectedTimeSlot = null;
-    let selectedSize = null;
-    let selectedDebris = bookingDebrisSelect?.value || "Household Junk";
+    function getToday() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }
 
     function getDaysInMonth(year, month) {
         return new Date(year, month + 1, 0).getDate();
     }
 
-    function renderCalendar() {
+    function isSameDay(a, b) {
+        return Boolean(
+            a && b &&
+            a.getFullYear() === b.getFullYear() &&
+            a.getMonth() === b.getMonth() &&
+            a.getDate() === b.getDate()
+        );
+    }
+
+    function isSameMonth(a, b) {
+        return Boolean(
+            a && b &&
+            a.getFullYear() === b.getFullYear() &&
+            a.getMonth() === b.getMonth()
+        );
+    }
+
+    function formatIsoDate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+    }
+
+    function parseIsoDate(str) {
+        const parts = String(str || "").split("-").map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function addMonthsClamped(date, deltaMonths) {
+        const firstOfTarget = new Date(date.getFullYear(), date.getMonth() + deltaMonths, 1);
+        const maxDay = getDaysInMonth(firstOfTarget.getFullYear(), firstOfTarget.getMonth());
+        return new Date(firstOfTarget.getFullYear(), firstOfTarget.getMonth(), Math.min(date.getDate(), maxDay));
+    }
+
+    function t(key, fallback) {
+        return (typeof i18n !== "undefined" && i18n[lang]?.[key]) || fallback;
+    }
+
+    const initToday = getToday();
+    let displayedMonth = new Date(initToday.getFullYear(), initToday.getMonth(), 1);
+    let focusedDate = new Date(initToday);
+    let selectedDate = null;
+    let selectedTimeSlot = null;
+    let selectedSize = null;
+    let selectedDebris = bookingDebrisSelect?.value || "Household Junk";
+    let activeErrorKey = null;
+
+    function showBookingError(key, fallback) {
+        activeErrorKey = key;
+        if (!bookingError) return;
+        bookingError.textContent = t(key, fallback);
+        bookingError.classList.remove("hidden");
+    }
+
+    function clearBookingError() {
+        activeErrorKey = null;
+        if (!bookingError) return;
+        bookingError.textContent = "";
+        bookingError.classList.add("hidden");
+    }
+
+    function resolveActiveDate(year, month, today) {
+        const monthStart = new Date(year, month, 1);
+        if (isSameMonth(focusedDate, monthStart) && focusedDate >= today) {
+            return new Date(focusedDate);
+        }
+        if (selectedDate && isSameMonth(selectedDate, monthStart) && selectedDate >= today) {
+            return new Date(selectedDate);
+        }
+        if (isSameMonth(today, monthStart)) {
+            return new Date(today);
+        }
+        return monthStart;
+    }
+
+    function selectDate(date, { focusActive = false } = {}) {
+        const today = getToday();
+        if (!date || date < today) return;
+        selectedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        focusedDate = new Date(selectedDate);
+        displayedMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+        clearBookingError();
+        renderCalendar({ focusActive });
+        updateSelectedDateLabel();
+        updateSmsLink();
+    }
+
+    function renderCalendar({ focusActive = false } = {}) {
+        const today = getToday();
+        // Clamp displayedMonth so it can never be before the current month
+        const currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+        if (displayedMonth < currentMonthStart) {
+            displayedMonth = currentMonthStart;
+        }
+
         const year = displayedMonth.getFullYear();
         const month = displayedMonth.getMonth();
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        const locale = lang === 'es' ? 'es-ES' : 'en-US';
+
+        // Sync focusedDate into the displayed month
+        focusedDate = resolveActiveDate(year, month, today);
 
         // Update Header Month/Year
         if (calendarMonth) {
-            calendarMonth.textContent = displayedMonth.toLocaleString(lang === 'es' ? 'es-ES' : 'en-US', {
+            calendarMonth.textContent = displayedMonth.toLocaleString(locale, {
                 month: 'long',
                 year: 'numeric'
             });
@@ -445,6 +543,7 @@ function setupCalendar() {
         if (prevMonthBtn) {
             const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
             prevMonthBtn.disabled = isCurrentMonth;
+            prevMonthBtn.setAttribute("aria-disabled", isCurrentMonth ? "true" : "false");
             prevMonthBtn.style.opacity = isCurrentMonth ? "0.4" : "1";
             prevMonthBtn.style.cursor = isCurrentMonth ? "not-allowed" : "pointer";
         }
@@ -455,41 +554,167 @@ function setupCalendar() {
         // First day of the month (0 = Sunday, 1 = Monday, etc.)
         const firstDayIndex = new Date(year, month, 1).getDay();
         const daysInMonth = getDaysInMonth(year, month);
+        const totalSlots = Math.ceil((firstDayIndex + daysInMonth) / 7) * 7;
 
-        // Render Empty cells for padding
-        for (let i = 0; i < firstDayIndex; i++) {
-            const emptyCell = document.createElement("div");
-            calendarDays.appendChild(emptyCell);
-        }
+        let activeButtonToFocus = null;
 
-        // Render Day cells
-        for (let day = 1; day <= daysInMonth; day++) {
-            const cellDate = new Date(year, month, day);
-            const isPast = cellDate < today;
-            const isSelected = selectedDate && cellDate.toDateString() === selectedDate.toDateString();
+        for (let slotIndex = 0; slotIndex < totalSlots; slotIndex += 7) {
+            const row = document.createElement("div");
+            row.setAttribute("role", "row");
+            row.className = "grid grid-cols-7 gap-1";
 
-            const cell = document.createElement("button");
-            cell.type = "button";
-            cell.textContent = String(day);
-            cell.className = "cal-cell font-semibold select-none";
+            for (let col = 0; col < 7; col++) {
+                const dayNum = slotIndex + col - firstDayIndex + 1;
+                const gridcell = document.createElement("div");
+                gridcell.setAttribute("role", "gridcell");
 
-            if (isPast) {
-                cell.className = "cal-cell cal-cell--past select-none";
-                cell.disabled = true;
-            } else if (isSelected) {
-                cell.className = "cal-cell cal-cell--selected font-bold select-none";
-            } else {
-                cell.addEventListener("click", () => {
-                    selectedDate = cellDate;
-                    renderCalendar();
-                    updateSelectedDateLabel();
-                    updateSmsLink();
+                if (dayNum < 1 || dayNum > daysInMonth) {
+                    gridcell.setAttribute("aria-disabled", "true");
+                    gridcell.className = "cal-cell--empty";
+                    row.appendChild(gridcell);
+                    continue;
+                }
+
+                const cellDate = new Date(year, month, dayNum);
+                const isPast = cellDate < today;
+                const isSelected = isSameDay(cellDate, selectedDate);
+                const isFocused = !isPast && isSameDay(cellDate, focusedDate);
+
+                const fullDateLabel = cellDate.toLocaleDateString(locale, {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
                 });
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = String(dayNum);
+                btn.dataset.date = formatIsoDate(cellDate);
+                btn.setAttribute("aria-label", fullDateLabel);
+                btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+                btn.tabIndex = isFocused ? 0 : -1;
+
+                gridcell.setAttribute("aria-selected", isSelected ? "true" : "false");
+
+                if (isPast) {
+                    gridcell.setAttribute("aria-disabled", "true");
+                    btn.className = "cal-cell cal-cell--past select-none";
+                    btn.disabled = true;
+                } else {
+                    btn.className = isSelected
+                        ? "cal-cell cal-cell--selected font-bold select-none"
+                        : "cal-cell font-semibold select-none";
+                    btn.addEventListener("click", () => {
+                        selectDate(cellDate, { focusActive: true });
+                    });
+                    if (isFocused) {
+                        activeButtonToFocus = btn;
+                    }
+                }
+
+                gridcell.appendChild(btn);
+                row.appendChild(gridcell);
             }
 
-            calendarDays.appendChild(cell);
+            calendarDays.appendChild(row);
+        }
+
+        if (focusActive && activeButtonToFocus) {
+            activeButtonToFocus.focus();
         }
     }
+
+    function focusDateInGrid(targetDate) {
+        const today = getToday();
+        if (!targetDate || targetDate < today) return;
+
+        focusedDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+        const targetMonthStart = new Date(focusedDate.getFullYear(), focusedDate.getMonth(), 1);
+
+        if (!isSameMonth(displayedMonth, targetMonthStart)) {
+            displayedMonth = targetMonthStart;
+            renderCalendar({ focusActive: true });
+            return;
+        }
+
+        // Update roving tabindex in-place within the current month
+        const targetIso = formatIsoDate(focusedDate);
+        let targetBtn = null;
+        _qSA("button[data-date]", calendarDays).forEach(btn => {
+            const match = btn.dataset.date === targetIso && !btn.disabled;
+            btn.tabIndex = match ? 0 : -1;
+            if (match) targetBtn = btn;
+        });
+        targetBtn?.focus();
+    }
+
+    // Delegated Keyboard Navigation on Calendar Grid
+    calendarDays.addEventListener("keydown", (e) => {
+        const btn = e.target.closest("button[data-date]");
+        if (!btn) return;
+
+        const current = parseIsoDate(btn.dataset.date);
+        if (!current) return;
+
+        const today = getToday();
+        const currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+        let target = null;
+
+        switch (e.key) {
+            case "ArrowLeft":
+                target = new Date(current.getFullYear(), current.getMonth(), current.getDate() - 1);
+                if (target < today) {
+                    e.preventDefault();
+                    return;
+                }
+                break;
+            case "ArrowRight":
+                target = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1);
+                break;
+            case "ArrowUp":
+                target = new Date(current.getFullYear(), current.getMonth(), current.getDate() - 7);
+                if (target < today) {
+                    e.preventDefault();
+                    return;
+                }
+                break;
+            case "ArrowDown":
+                target = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 7);
+                break;
+            case "Home":
+                target = new Date(current.getFullYear(), current.getMonth(), current.getDate() - current.getDay());
+                if (target < today) target = new Date(today);
+                break;
+            case "End":
+                target = new Date(current.getFullYear(), current.getMonth(), current.getDate() + (6 - current.getDay()));
+                break;
+            case "PageUp": {
+                if (isSameMonth(displayedMonth, currentMonthStart)) {
+                    e.preventDefault();
+                    return;
+                }
+                target = addMonthsClamped(current, -1);
+                if (target < today) target = new Date(today);
+                break;
+            }
+            case "PageDown":
+                target = addMonthsClamped(current, 1);
+                break;
+            case "Enter":
+            case " ":
+                e.preventDefault();
+                selectDate(current, { focusActive: true });
+                return;
+            default:
+                return;
+        }
+
+        if (target) {
+            e.preventDefault();
+            focusDateInGrid(target);
+        }
+    });
 
     function updateSelectedDateLabel() {
         if (!selectedDateLabel) return;
@@ -503,7 +728,7 @@ function setupCalendar() {
             selectedDateLabel.classList.remove('text-stone');
             selectedDateLabel.classList.add('text-ink');
         } else {
-            selectedDateLabel.textContent = lang === 'es' ? "Seleccione una fecha" : "Select a date";
+            selectedDateLabel.textContent = t("booking.selectDatePrompt", lang === 'es' ? "Seleccione una fecha" : "Select a date");
             selectedDateLabel.classList.remove('text-ink');
             selectedDateLabel.classList.add('text-stone');
         }
@@ -546,35 +771,49 @@ function setupCalendar() {
     // Month Navigation Listeners
     if (prevMonthBtn) {
         prevMonthBtn.addEventListener("click", () => {
-            displayedMonth.setMonth(displayedMonth.getMonth() - 1);
+            const today = getToday();
+            const currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+            if (displayedMonth <= currentMonthStart) return;
+            displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() - 1, 1);
             renderCalendar();
         });
     }
 
     if (nextMonthBtn) {
         nextMonthBtn.addEventListener("click", () => {
-            displayedMonth.setMonth(displayedMonth.getMonth() + 1);
+            displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 1);
             renderCalendar();
         });
     }
 
     // Time Slot Click Listeners
     timeSlots.forEach(slot => {
+        slot.setAttribute("aria-pressed", slot.classList.contains("is-selected") ? "true" : "false");
         slot.addEventListener("click", () => {
-            timeSlots.forEach(s => s.classList.remove("is-selected"));
+            timeSlots.forEach(s => {
+                s.classList.remove("is-selected");
+                s.setAttribute("aria-pressed", "false");
+            });
             slot.classList.add("is-selected");
+            slot.setAttribute("aria-pressed", "true");
             selectedTimeSlot = slot.getAttribute("data-time") || slot.textContent;
-            // Format time for user display if needed
+            clearBookingError();
             updateSmsLink();
         });
     });
 
     // Dumpster Size Buttons
     bookingSizeBtns.forEach(btn => {
+        btn.setAttribute("aria-pressed", btn.classList.contains("is-selected") ? "true" : "false");
         btn.addEventListener("click", () => {
-            bookingSizeBtns.forEach(b => b.classList.remove("is-selected"));
+            bookingSizeBtns.forEach(b => {
+                b.classList.remove("is-selected");
+                b.setAttribute("aria-pressed", "false");
+            });
             btn.classList.add("is-selected");
+            btn.setAttribute("aria-pressed", "true");
             selectedSize = btn.getAttribute("data-size");
+            clearBookingError();
             updateSmsLink();
         });
     });
@@ -587,36 +826,49 @@ function setupCalendar() {
         });
     }
 
-    // Book Now Click (Validation on Desktop fallback)
+    // Book Now Click (Inline accessible validation)
     bookNowBtn.addEventListener("click", (e) => {
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         
         if (!selectedDate) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, seleccione una fecha en el calendario." : "Please select a date on the calendar.");
+            showBookingError("booking.errDate", "Please select a date on the calendar.");
             calendarDays.scrollIntoView({ behavior: "smooth", block: "center" });
+            _qS('button[tabindex="0"]', calendarDays)?.focus();
             return;
         }
 
         if (!selectedTimeSlot) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija un horario de entrega." : "Please choose a delivery time slot.");
+            showBookingError("booking.errTime", "Please choose a delivery time slot.");
             _qS("#timeSlots")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            timeSlots[0]?.focus();
             return;
         }
 
         if (!selectedSize) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija el tamaño del contenedor." : "Please choose a dumpster size.");
+            showBookingError("booking.errSize", "Please choose a dumpster size.");
             _qS(".bookingSizeBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            bookingSizeBtns[0]?.focus();
             return;
         }
+
+        clearBookingError();
 
         if (!isMobile) {
             e.preventDefault();
             smsModal?.classList.remove('hidden');
         }
     });
+
+    refreshCalendarLocale = () => {
+        renderCalendar();
+        updateSelectedDateLabel();
+        if (activeErrorKey && bookingError) {
+            bookingError.textContent = t(activeErrorKey, bookingError.textContent);
+        }
+    };
 
     // Initial render
     renderCalendar();

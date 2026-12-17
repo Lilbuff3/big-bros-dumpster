@@ -177,6 +177,26 @@ const i18n = {
     "booking.debrisPrompt": "Debris type",
     "booking.bookNow": "Check availability",
     "booking.secureNote": "No payment now · we reply fast to confirm",
+    "booking.prevMonth": "← Prev",
+    "booking.nextMonth": "Next →",
+    "booking.daySunShort": "Sun",
+    "booking.dayMonShort": "Mon",
+    "booking.dayTueShort": "Tue",
+    "booking.dayWedShort": "Wed",
+    "booking.dayThuShort": "Thu",
+    "booking.dayFriShort": "Fri",
+    "booking.daySatShort": "Sat",
+    "booking.daySun": "Sunday",
+    "booking.dayMon": "Monday",
+    "booking.dayTue": "Tuesday",
+    "booking.dayWed": "Wednesday",
+    "booking.dayThu": "Thursday",
+    "booking.dayFri": "Friday",
+    "booking.daySat": "Saturday",
+    "booking.keyboardHint": "Use arrow keys to navigate dates, Page Up/Down to change months, and Enter or Space to select.",
+    "booking.errDate": "Please select a date on the calendar.",
+    "booking.errTime": "Please choose a delivery time slot.",
+    "booking.errSize": "Please choose a dumpster size.",
     "faq.title": "Questions",
     "faq.kicker": "We've got straight answers",
     "faq.q1": "How long can I keep the dumpster?",
@@ -466,6 +486,26 @@ const i18n = {
     "booking.debrisPrompt": "Tipo de material",
     "booking.bookNow": "Consultar disponibilidad",
     "booking.secureNote": "Sin pago ahora · respondemos rápido para confirmar",
+    "booking.prevMonth": "← Ant.",
+    "booking.nextMonth": "Sig. →",
+    "booking.daySunShort": "Dom",
+    "booking.dayMonShort": "Lun",
+    "booking.dayTueShort": "Mar",
+    "booking.dayWedShort": "Mié",
+    "booking.dayThuShort": "Jue",
+    "booking.dayFriShort": "Vie",
+    "booking.daySatShort": "Sáb",
+    "booking.daySun": "Domingo",
+    "booking.dayMon": "Lunes",
+    "booking.dayTue": "Martes",
+    "booking.dayWed": "Miércoles",
+    "booking.dayThu": "Jueves",
+    "booking.dayFri": "Viernes",
+    "booking.daySat": "Sábado",
+    "booking.keyboardHint": "Use las flechas para navegar fechas, Re Pág/Av Pág para cambiar de mes y Enter o Espacio para seleccionar.",
+    "booking.errDate": "Por favor, seleccione una fecha en el calendario.",
+    "booking.errTime": "Por favor, elija un horario de entrega.",
+    "booking.errSize": "Por favor, elija el tamaño del contenedor.",
     "faq.title": "Preguntas",
     "faq.kicker": "Lo que nos preguntan todos los días",
     "faq.q1": "¿Cuánto tiempo puedo tener el contenedor?",
@@ -589,6 +629,16 @@ function applyLang() {
     const key = el.getAttribute("data-i18n");
     const val = i18n[lang]?.[key];
     if (val) el.textContent = val;
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
+    const key = el.getAttribute("data-i18n-aria-label");
+    const val = i18n[lang]?.[key];
+    if (val) el.setAttribute("aria-label", val);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+    const key = el.getAttribute("data-i18n-title");
+    const val = i18n[lang]?.[key];
+    if (val) el.setAttribute("title", val);
   });
   document.documentElement.lang = lang;
   try { localStorage.setItem('bigBrosLang', lang); } catch (e) { /* private mode */ }
