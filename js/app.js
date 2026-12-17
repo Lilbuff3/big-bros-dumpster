@@ -645,6 +645,493 @@ function setupScrollReveal() {
 }
 
 // -----------------------------
+// Pickup, Swap-Out & Extension Form (/pickup)
+// -----------------------------
+function setupPickupForm() {
+    const pickupForm = _qS("#pickupForm");
+    if (!pickupForm) return;
+
+    const modeBtns = _qSA("[data-pickup-mode]", pickupForm);
+    const modeInput = _qS("#pickupModeInput");
+    const sizeBtns = _qSA("[data-current-size]", pickupForm);
+    const sizeInput = _qS("#pickupCurrentSize");
+    const swapSizeBtns = _qSA("[data-replacement-size]", pickupForm);
+    const swapSizeInput = _qS("#swapReplacementSize");
+    const windowPills = _qSA("[data-window]", pickupForm);
+    const windowInput = _qS("#pickupTimeWindow");
+
+    const swapFields = _qS("#swapFields");
+    const extendFields = _qS("#extendFields");
+    const pickupDateGroup = _qS("#pickupDateGroup");
+    const pickupWindowGroup = _qS("#pickupWindowGroup");
+    const readinessFields = _qS("#readinessFields");
+
+    const addressEl = _qS("#pickupAddress");
+    const zipEl = _qS("#pickupZip");
+    const zipStatusEl = _qS("#pickupZipStatus");
+    const nameEl = _qS("#pickupName");
+    const phoneEl = _qS("#pickupPhone");
+    const dateEl = _qS("#pickupDate");
+    const extendDateEl = _qS("#extendDate");
+    const swapContactEl = _qS("#swapContact");
+    const readinessLevelEl = _qS("#readinessLevel");
+    const readinessClearEl = _qS("#readinessClear");
+    const notesEl = _qS("#pickupNotes");
+    const websiteEl = _qS("#pickupWebsite");
+
+    const submitBtn = _qS("#pickupSubmitBtn");
+    const errorBanner = _qS("#pickupErrorBanner");
+    const confirmationCard = _qS("#pickupConfirmation");
+    const refCodeEl = _qS("#pickupRefCode");
+    const confirmSummaryEl = _qS("#pickupConfirmSummary");
+    const resetBtn = _qS("#pickupResetBtn");
+
+    const fallbackBox = _qS("#pickupFallback");
+    const fallbackSummaryEl = _qS("#pickupFallbackSummary");
+    const fallbackSmsEl = _qS("#pickupFallbackSms");
+    const fallbackCopyEl = _qS("#pickupFallbackCopy");
+    const fallbackEmailEl = _qS("#pickupFallbackEmail");
+    const fallbackRetryEl = _qS("#pickupFallbackRetry");
+
+    const t = (key) => (i18n[lang] && i18n[lang][key]) || (i18n.en && i18n.en[key]) || key;
+
+    let currentMode = "pickup";
+    let lastConfirmedData = null;
+    let isSubmitting = false;
+
+    function formatIsoLocal(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+    }
+
+    // Set sensible default dates (today min, tomorrow default; +4 days default for extension)
+    const today = new Date();
+    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    const plusFour = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 4);
+    if (dateEl) {
+        dateEl.min = formatIsoLocal(today);
+        if (!dateEl.value) dateEl.value = formatIsoLocal(tomorrow);
+    }
+    if (extendDateEl) {
+        extendDateEl.min = formatIsoLocal(tomorrow);
+        if (!extendDateEl.value) extendDateEl.value = formatIsoLocal(plusFour);
+    }
+
+    function updateSubmitLabel() {
+        if (!submitBtn) return;
+        if (isSubmitting) {
+            submitBtn.textContent = t("pickup.submit.sending");
+            return;
+        }
+        const key = `pickup.submit.${currentMode}`;
+        submitBtn.setAttribute("data-i18n", key);
+        submitBtn.textContent = t(key);
+    }
+
+    function clearErrors() {
+        errorBanner?.classList.add("hidden");
+        _qSA(".input-error", pickupForm).forEach((el) => {
+            el.classList.remove("input-error");
+            el.removeAttribute("aria-invalid");
+        });
+        _qSA(".field-error", pickupForm).forEach((el) => {
+            el.textContent = "";
+            el.classList.add("hidden");
+        });
+    }
+
+    function setFieldError(inputEl, errorId, msgKey) {
+        if (inputEl) {
+            inputEl.classList.add("input-error");
+            inputEl.setAttribute("aria-invalid", "true");
+        }
+        const errEl = document.getElementById(errorId);
+        if (errEl) {
+            errEl.textContent = t(msgKey);
+            errEl.setAttribute("data-err-key", msgKey);
+            errEl.classList.remove("hidden");
+        }
+    }
+
+    function refreshVisibleErrors() {
+        _qSA(".field-error:not(.hidden)", pickupForm).forEach((el) => {
+            const key = el.getAttribute("data-err-key");
+            if (key) el.textContent = t(key);
+        });
+    }
+
+    function validatePickupZipLive() {
+        if (!zipEl || !zipStatusEl) return;
+        const zip = zipEl.value.trim();
+        if (!zip) {
+            zipStatusEl.classList.add("hidden");
+            zipStatusEl.textContent = "";
+            return;
+        }
+        if (!/^\d{5}$/.test(zip)) {
+            zipStatusEl.classList.remove("hidden");
+            zipStatusEl.className = "sm:col-span-12 rounded-lg border p-3 text-sm zip-err";
+            zipStatusEl.textContent = lang === "es" ? "Ingresa un ZIP de 5 dígitos." : "Enter a 5-digit ZIP.";
+            return;
+        }
+        const isCore = coreZips.has(zip);
+        zipStatusEl.classList.remove("hidden");
+        zipStatusEl.className = isCore
+            ? "sm:col-span-12 rounded-lg border p-3 text-sm zip-ok"
+            : "sm:col-span-12 rounded-lg border p-3 text-sm zip-out";
+        zipStatusEl.textContent = isCore
+            ? (lang === "es" ? "Dentro de zona principal (Fresno/Clovis)." : "Within core service area (Fresno/Clovis).")
+            : (lang === "es" ? "Fuera de zona principal — confirmamos disponibilidad por texto/llamada." : "Outside core area — we'll confirm availability by text/call.");
+    }
+
+    function setMode(mode) {
+        if (!["pickup", "swap", "extend"].includes(mode)) mode = "pickup";
+        currentMode = mode;
+        if (modeInput) modeInput.value = mode;
+
+        modeBtns.forEach((btn) => {
+            const active = btn.getAttribute("data-pickup-mode") === mode;
+            btn.classList.toggle("is-selected", active);
+            btn.setAttribute("aria-checked", active ? "true" : "false");
+        });
+
+        swapFields?.classList.toggle("hidden", mode !== "swap");
+        extendFields?.classList.toggle("hidden", mode !== "extend");
+        readinessFields?.classList.toggle("hidden", mode === "extend");
+        pickupDateGroup?.classList.toggle("hidden", mode === "extend");
+
+        if (pickupWindowGroup) {
+            pickupWindowGroup.classList.toggle("sm:col-span-12", mode === "extend");
+            pickupWindowGroup.classList.toggle("sm:col-span-8", mode !== "extend");
+        }
+
+        clearErrors();
+        fallbackBox?.classList.add("hidden");
+        updateSubmitLabel();
+    }
+
+    modeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => setMode(btn.getAttribute("data-pickup-mode")));
+    });
+
+    sizeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-current-size") || "14";
+            if (sizeInput) sizeInput.value = val;
+            sizeBtns.forEach((b) => {
+                const active = b === btn;
+                b.classList.toggle("is-selected", active);
+                b.setAttribute("aria-checked", active ? "true" : "false");
+            });
+        });
+    });
+
+    swapSizeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-replacement-size") || "14";
+            if (swapSizeInput) swapSizeInput.value = val;
+            swapSizeBtns.forEach((b) => {
+                const active = b === btn;
+                b.classList.toggle("is-selected", active);
+                b.setAttribute("aria-checked", active ? "true" : "false");
+            });
+        });
+    });
+
+    windowPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+            const val = pill.getAttribute("data-window") || "Morning 7-11am";
+            if (windowInput) windowInput.value = val;
+            windowPills.forEach((p) => {
+                const active = p === pill;
+                p.classList.toggle("is-selected", active);
+                p.setAttribute("aria-checked", active ? "true" : "false");
+            });
+        });
+    });
+
+    zipEl?.addEventListener("input", validatePickupZipLive);
+
+    function collectPayload() {
+        return {
+            mode: currentMode,
+            address: (addressEl?.value || "").trim(),
+            zip: (zipEl?.value || "").trim(),
+            name: (nameEl?.value || "").trim(),
+            phone: (phoneEl?.value || "").trim(),
+            currentSize: sizeInput?.value || "14",
+            replacementSize: currentMode === "swap" ? (swapSizeInput?.value || "14") : "",
+            jobsiteContact: currentMode === "swap" ? (swapContactEl?.value || "").trim() : "",
+            preferredDate: currentMode === "extend" ? "" : (dateEl?.value || "").trim(),
+            newPickupDate: currentMode === "extend" ? (extendDateEl?.value || "").trim() : "",
+            timeWindow: windowInput?.value || "Morning 7-11am",
+            readinessLevel: currentMode === "extend" ? false : Boolean(readinessLevelEl?.checked),
+            readinessClear: currentMode === "extend" ? false : Boolean(readinessClearEl?.checked),
+            notes: (notesEl?.value || "").trim(),
+            website: (websiteEl?.value || "").trim(),
+            lang
+        };
+    }
+
+    function validateClient(payload) {
+        clearErrors();
+        let firstInvalid = null;
+        const mark = (el, errId, key) => {
+            setFieldError(el, errId, key);
+            if (!firstInvalid && el) firstInvalid = el;
+        };
+
+        if (payload.address.length < 4) {
+            mark(addressEl, "err-pickupAddress", "pickup.err.address");
+        }
+        if (!/^\d{5}$/.test(payload.zip)) {
+            mark(zipEl, "err-pickupZip", "pickup.err.zip");
+        }
+        if (payload.name.length < 2) {
+            mark(nameEl, "err-pickupName", "pickup.err.name");
+        }
+        if (payload.phone.replace(/\D/g, "").length < 10) {
+            mark(phoneEl, "err-pickupPhone", "pickup.err.phone");
+        }
+        if (payload.mode === "extend") {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(payload.newPickupDate)) {
+                mark(extendDateEl, "err-extendDate", "pickup.err.newDate");
+            }
+        } else {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(payload.preferredDate)) {
+                mark(dateEl, "err-pickupDate", "pickup.err.date");
+            }
+            if (!payload.timeWindow) {
+                mark(null, "err-pickupTimeWindow", "pickup.err.window");
+            }
+            if (!payload.readinessLevel || !payload.readinessClear) {
+                mark(readinessLevelEl, "err-readiness", "pickup.err.readiness");
+            }
+        }
+
+        if (firstInvalid || _qS(".field-error:not(.hidden)", pickupForm)) {
+            errorBanner?.classList.remove("hidden");
+            firstInvalid?.focus();
+            return false;
+        }
+        return true;
+    }
+
+    function modeDisplayLabel(mode) {
+        return t(`pickup.mode.${mode}.title`);
+    }
+
+    function sizeDisplayLabel(sz) {
+        const clean = String(sz || "").replace("-yard", "");
+        return clean === "20" ? t("pickup.size20") : t("pickup.size14");
+    }
+
+    function windowDisplayLabel(win) {
+        if (win === "Afternoon 11am-3pm") return t("pickup.window.afternoon");
+        if (win === "Evening 3-7pm") return t("pickup.window.evening");
+        return t("pickup.window.morning");
+    }
+
+    function buildSummaryRows(payload) {
+        const rows = [
+            [t("pickup.summary.type"), modeDisplayLabel(payload.mode)],
+            [t("pickup.summary.address"), `${payload.address}, ${payload.zip}`],
+            [t("pickup.summary.customer"), `${payload.name} · ${payload.phone}`],
+            [t("pickup.summary.currentSize"), sizeDisplayLabel(payload.currentSize)]
+        ];
+        if (payload.mode === "swap") {
+            rows.push([t("pickup.summary.replacementSize"), sizeDisplayLabel(payload.replacementSize)]);
+            if (payload.jobsiteContact) {
+                rows.push([t("pickup.summary.jobsiteContact"), payload.jobsiteContact]);
+            }
+        }
+        if (payload.mode === "extend") {
+            rows.push([t("pickup.summary.newDate"), payload.newPickupDate]);
+        } else {
+            rows.push([t("pickup.summary.date"), payload.preferredDate]);
+        }
+        if (payload.timeWindow) {
+            rows.push([t("pickup.summary.window"), windowDisplayLabel(payload.timeWindow)]);
+        }
+        if (payload.notes) {
+            rows.push([t("pickup.summary.notes"), payload.notes]);
+        }
+        return rows;
+    }
+
+    function buildPlainSummary(payload) {
+        const header = `Big Bros ${modeDisplayLabel(payload.mode)}`;
+        const lines = buildSummaryRows(payload).map(([k, v]) => `${k}: ${v}`);
+        return `${header}\n${lines.join("\n")}`;
+    }
+
+    function renderConfirmation(refCode, payload) {
+        lastConfirmedData = { refCode, payload };
+        if (refCodeEl) refCodeEl.textContent = refCode;
+        if (confirmSummaryEl) {
+            confirmSummaryEl.innerHTML = "";
+            buildSummaryRows(payload).forEach(([label, value]) => {
+                const row = document.createElement("div");
+                row.className = "py-2.5 flex flex-col sm:flex-row sm:justify-between gap-1";
+                const dt = document.createElement("dt");
+                dt.className = "text-stone";
+                dt.textContent = label;
+                const dd = document.createElement("dd");
+                dd.className = "font-medium text-ink sm:text-right";
+                dd.textContent = value;
+                row.appendChild(dt);
+                row.appendChild(dd);
+                confirmSummaryEl.appendChild(row);
+            });
+        }
+        pickupForm.classList.add("hidden");
+        confirmationCard?.classList.remove("hidden");
+        confirmationCard?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function showFallback(payload) {
+        const plain = buildPlainSummary(payload);
+        const smsHref = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(plain)}`;
+        const emailHref = `mailto:${BUSINESS.email}?subject=${encodeURIComponent(`Big Bros ${modeDisplayLabel(payload.mode)} - ${payload.zip}`)}&body=${encodeURIComponent(plain)}`;
+
+        if (fallbackSummaryEl) fallbackSummaryEl.textContent = plain;
+        if (fallbackSmsEl) fallbackSmsEl.href = smsHref;
+        if (fallbackEmailEl) fallbackEmailEl.href = emailHref;
+        fallbackBox?.classList.remove("hidden");
+        fallbackBox?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        // On mobile devices, also trigger the pre-filled SMS handoff automatically
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isMobile) {
+            window.location.href = smsHref;
+        }
+    }
+
+    fallbackCopyEl?.addEventListener("click", async () => {
+        const text = fallbackSummaryEl?.textContent || buildPlainSummary(collectPayload());
+        try {
+            await navigator.clipboard.writeText(text);
+            fallbackCopyEl.textContent = t("pickup.fallback.copied");
+            setTimeout(() => { fallbackCopyEl.textContent = t("pickup.fallback.copy"); }, 1400);
+        } catch (e) {
+            fallbackCopyEl.textContent = lang === "es" ? "Error al copiar" : "Copy failed";
+            setTimeout(() => { fallbackCopyEl.textContent = t("pickup.fallback.copy"); }, 1400);
+        }
+    });
+
+    fallbackRetryEl?.addEventListener("click", () => {
+        fallbackBox?.classList.add("hidden");
+        pickupForm.requestSubmit?.();
+    });
+
+    resetBtn?.addEventListener("click", () => {
+        lastConfirmedData = null;
+        confirmationCard?.classList.add("hidden");
+        pickupForm.classList.remove("hidden");
+        pickupForm.reset();
+        if (dateEl) dateEl.value = formatIsoLocal(tomorrow);
+        if (extendDateEl) extendDateEl.value = formatIsoLocal(plusFour);
+        if (readinessLevelEl) readinessLevelEl.checked = true;
+        if (readinessClearEl) readinessClearEl.checked = true;
+        setMode(currentMode);
+        validatePickupZipLive();
+        addressEl?.focus();
+    });
+
+    pickupForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+
+        const payload = collectPayload();
+        if (!validateClient(payload)) return;
+
+        isSubmitting = true;
+        if (submitBtn) submitBtn.disabled = true;
+        updateSubmitLabel();
+        fallbackBox?.classList.add("hidden");
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+        try {
+            const resp = await fetch("/api/pickup-request", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+                signal: controller.signal
+            });
+
+            clearTimeout(timeoutId);
+
+            if (resp.status === 400) {
+                const errData = await resp.json().catch(() => ({}));
+                if (errData.fields) {
+                    const fieldMap = {
+                        address: [addressEl, "err-pickupAddress", "pickup.err.address"],
+                        zip: [zipEl, "err-pickupZip", "pickup.err.zip"],
+                        name: [nameEl, "err-pickupName", "pickup.err.name"],
+                        phone: [phoneEl, "err-pickupPhone", "pickup.err.phone"],
+                        preferredDate: [dateEl, "err-pickupDate", "pickup.err.date"],
+                        newPickupDate: [extendDateEl, "err-extendDate", "pickup.err.newDate"],
+                        timeWindow: [null, "err-pickupTimeWindow", "pickup.err.window"],
+                        readinessLevel: [readinessLevelEl, "err-readiness", "pickup.err.readiness"],
+                        readinessClear: [readinessClearEl, "err-readiness", "pickup.err.readiness"]
+                    };
+                    Object.keys(errData.fields).forEach((k) => {
+                        if (fieldMap[k]) setFieldError(...fieldMap[k]);
+                    });
+                    errorBanner?.classList.remove("hidden");
+                    return;
+                }
+                showFallback(payload);
+                return;
+            }
+
+            if (!resp.ok) {
+                showFallback(payload);
+                return;
+            }
+
+            const data = await resp.json();
+            if (!data || !data.ok || !data.referenceCode) {
+                showFallback(payload);
+                return;
+            }
+
+            renderConfirmation(data.referenceCode, payload);
+        } catch (err) {
+            clearTimeout(timeoutId);
+            showFallback(payload);
+        } finally {
+            isSubmitting = false;
+            if (submitBtn) submitBtn.disabled = false;
+            updateSubmitLabel();
+        }
+    });
+
+    // Re-render dynamic text when EN / ES is toggled
+    document.addEventListener("bigbros:langchange", () => {
+        updateSubmitLabel();
+        validatePickupZipLive();
+        refreshVisibleErrors();
+        if (lastConfirmedData && !confirmationCard?.classList.contains("hidden")) {
+            renderConfirmation(lastConfirmedData.refCode, lastConfirmedData.payload);
+        }
+        if (fallbackBox && !fallbackBox.classList.contains("hidden")) {
+            const plain = buildPlainSummary(collectPayload());
+            if (fallbackSummaryEl) fallbackSummaryEl.textContent = plain;
+        }
+    });
+
+    // Pre-select mode from ?mode=swap or ?mode=extend query string
+    const params = new URLSearchParams(window.location.search);
+    const initialMode = (params.get("mode") || "pickup").toLowerCase();
+    setMode(initialMode);
+}
+
+// -----------------------------
 // Final Init
 // -----------------------------
 const yearEl = document.getElementById('year');
@@ -655,5 +1142,6 @@ setBusinessLinks();
 loadProgress();
 setupSmsFeature();
 setupCalendar();
+setupPickupForm();
 setupScrollReveal();
 
