@@ -46,5 +46,59 @@
       </p>
     </div>
   </div>
+
+  <!-- Desktop SMS Fallback Modal -->
+  <div id="smsModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="smsModalTitle">
+    <div class="card p-6 sm:p-8 max-w-md w-full max-h-[90dvh] overflow-y-auto relative shadow-warm-lg">
+      <div class="absolute top-0 right-0 p-4">
+        <button type="button" id="closeSmsModal" class="text-stone hover:text-ink p-1 rounded-lg focus-ring" aria-label="Close SMS modal">
+          <span class="sr-only" data-i18n="sms.close">Close SMS modal</span>
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-5 text-center">
+        <div
+          class="inline-flex items-center justify-center w-14 h-14 bg-orange-wash text-orange-deep rounded-full">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <div class="space-y-1.5">
+          <h3 id="smsModalTitle" class="font-display text-2xl font-semibold leading-tight" data-i18n="sms.title">Text us from your phone</h3>
+          <p class="text-stone text-sm" data-i18n="sms.sub">Scan this code with your phone camera, or copy the message and number below.</p>
+        </div>
+
+        <div id="smsQrWrap" class="bg-white p-3 inline-block rounded-lg border border-hairline">
+          <img id="smsQrCode" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+            alt="Scan to text Big Bros" class="w-40 h-40 hidden" width="160" height="160" />
+        </div>
+        <p id="smsQrFallback" class="hidden text-xs text-stone bg-ground border border-hairline rounded-lg p-3" data-i18n="sms.qrFallback">QR code couldn't load — copy the message and text us manually below.</p>
+
+        <div class="rounded-xl border border-hairline bg-ground p-4 text-left space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="kicker--muted" data-i18n="sms.messageLabel">Message to send</div>
+            <button type="button" id="copySmsMessageBtn" class="btn-ghost text-xs py-1.5 px-3 bg-card focus-ring" data-i18n="sms.copyMessage">Copy message</button>
+          </div>
+          <pre id="smsMessagePreview" class="whitespace-pre-wrap text-ink text-xs sm:text-sm mono select-all"></pre>
+        </div>
+
+        <div class="pt-4 border-t border-hairline space-y-2.5">
+          <p class="text-sm text-stone" data-i18n="sms.manualLabel">Or text manually to</p>
+          <div class="flex items-center justify-center gap-3 flex-wrap">
+            <div class="price text-2xl">(559) 495‑8034</div>
+            <button type="button" id="copySmsNumberBtn" class="btn-ghost text-xs py-1.5 px-3 bg-card focus-ring" data-i18n="sms.copyNumber">Copy number</button>
+          </div>
+          <div>
+            <a id="smsEmailFallback" href="mailto:will@bigbrosdumpster.com" class="inline-block text-xs text-stone hover:text-ink underline" data-i18n="sms.emailInstead">Or open in email app</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>
