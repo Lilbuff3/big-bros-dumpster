@@ -260,6 +260,10 @@ button:active, a[class*="bg-"]:active {
     color: #fff;
 }
 
+.btn-primary.hidden {
+    display: none;
+}
+
 .btn-ghost {
     display: inline-block;
     background: transparent;
@@ -335,6 +339,48 @@ button:active, a[class*="bg-"]:active {
     border-color: var(--orange) !important;
     background: var(--orange-wash) !important;
     color: var(--orange-deep) !important;
+}
+
+/* ─── Native radio card groups (Step 2 size & Step 3 debris) ─── */
+.radio-card {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+.radio-card-body {
+    transition: border-color 0.2s ease,
+                background-color 0.2s ease,
+                color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.radio-card:hover .radio-card-body {
+    border-color: var(--orange);
+}
+
+.radio-card input:checked + .radio-card-body {
+    border-color: var(--orange);
+    background: var(--orange-wash);
+    color: var(--orange-deep);
+}
+
+.radio-card input:focus + .radio-card-body {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--orange-wash);
+}
+
+.radio-card input[aria-invalid="true"] + .radio-card-body,
+.input[aria-invalid="true"] {
+    border-color: var(--orange-deep);
+}
+
+.form-error {
+    border-color: var(--orange-deep);
+    background: var(--orange-wash);
+    color: var(--ink);
+    font-weight: 500;
 }
 
 .cal-cell {

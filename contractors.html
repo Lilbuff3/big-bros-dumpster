@@ -688,71 +688,84 @@
                 <div id="stepLabel" class="text-stone">Location</div>
               </div>
               <div class="mt-3 h-1 bg-card">
-                <div id="progress" class="h-full bg-[var(--orange)]" style="width: 25%"></div>
+                <div id="progress" class="h-full bg-[var(--orange)]" style="width: 25%" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Step 1 of 4: Location"></div>
               </div>
 
-              <form id="quoteForm" class="mt-6 space-y-5" autocomplete="on">
+              <form id="quoteForm" class="mt-6 space-y-5" autocomplete="on" novalidate>
+                <div id="wizardError" role="alert" class="hidden rounded-lg border p-3 text-sm form-error"></div>
                 <!-- Step 1 -->
                 <div class="step" data-step="1">
                   <label class="block text-xl sm:text-2xl font-display font-semibold" for="zip"
                     data-i18n="quote.zipLabel">Delivery ZIP code</label>
-                  <input id="zip" name="zip" inputmode="numeric" maxlength="5" placeholder="93704"
+                  <input id="zip" name="zip" inputmode="numeric" maxlength="5" placeholder="93704" required pattern="[0-9]{5}" autocomplete="postal-code" aria-describedby="zipHelp"
                     class="input mt-3 text-2xl sm:text-3xl font-semibold tracking-widest" />
                   <p id="zipHelp" class="kicker--muted"
                     data-i18n="quote.zipHelp">We serve Fresno, Clovis, and nearby. Outside that? We'll confirm.</p>
-                  <div id="zipStatus" class="hidden mt-3 rounded-md border border-hairline bg-ground p-3 text-sm"></div>
+                  <div id="zipStatus" role="status" aria-live="polite" class="hidden mt-3 rounded-md border border-hairline bg-ground p-3 text-sm"></div>
                 </div>
 
                 <!-- Step 2 -->
                 <div class="step hidden" data-step="2">
-                  <div class="flex items-end justify-between">
-                    <label class="block text-xl sm:text-2xl font-display font-semibold"
-                      data-i18n="quote.sizeLabel">Choose a size</label>
+                  <div class="relative">
+                    <fieldset class="border-0 p-0 m-0 min-w-0">
+                      <legend class="block text-xl sm:text-2xl font-display font-semibold pr-20"
+                        data-i18n="quote.sizeLabel">Choose a size</legend>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+                        <label class="radio-card block cursor-pointer">
+                          <input type="radio" name="size" value="14" required class="sr-only" />
+                          <span class="radio-card-body block rounded-xl p-5 border border-hairline bg-card text-left">
+                            <span class="block font-display font-semibold text-2xl">14 Yard <span class="price text-orange-deep">$399</span></span>
+                            <span class="block kicker--muted" data-i18n="quote.size14">Cleanouts · small remodels</span>
+                          </span>
+                        </label>
+                        <label class="radio-card block cursor-pointer">
+                          <input type="radio" name="size" value="20" required class="sr-only" />
+                          <span class="radio-card-body block rounded-xl p-5 border border-hairline bg-card text-left">
+                            <span class="block font-display font-semibold text-2xl">20 Yard <span class="price text-orange-deep">$499</span></span>
+                            <span class="block kicker--muted" data-i18n="quote.size20">Renovations · big volume</span>
+                          </span>
+                        </label>
+                      </div>
+                    </fieldset>
                     <button type="button"
-                      class="kicker--muted" data-prev
+                      class="absolute top-1 right-0 kicker--muted" data-prev
                       data-i18n="quote.back">← Back</button>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <button type="button"
-                      class="sizeBtn rounded-xl p-5 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
-                      data-value="14">
-                      <div class="font-display font-semibold text-2xl">14 Yard <span class="price text-orange-deep">$399</span></div>
-                      <div class="kicker--muted" data-i18n="quote.size14">Cleanouts · small remodels</div>
-                    </button>
-                    <button type="button"
-                      class="sizeBtn rounded-xl p-5 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
-                      data-value="20">
-                      <div class="font-display font-semibold text-2xl">20 Yard <span class="price text-orange-deep">$499</span></div>
-                      <div class="kicker--muted" data-i18n="quote.size20">Renovations · big volume</div>
-                    </button>
-                  </div>
-                  <input type="hidden" id="size" name="size" value="" />
                 </div>
 
                 <!-- Step 3 -->
                 <div class="step hidden" data-step="3">
-                  <div class="flex items-end justify-between">
-                    <label class="block text-xl sm:text-2xl font-display font-semibold"
-                      data-i18n="quote.debrisLabel">Debris type</label>
+                  <div class="relative">
+                    <fieldset class="border-0 p-0 m-0 min-w-0">
+                      <legend class="block text-xl sm:text-2xl font-display font-semibold pr-20"
+                        data-i18n="quote.debrisLabel">Debris type</legend>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                        <label class="radio-card block cursor-pointer">
+                          <input type="radio" name="debris" value="Household junk" required class="sr-only" />
+                          <span class="radio-card-body block rounded-lg p-4 border border-hairline bg-card text-left font-bold text-sm"
+                            data-i18n="debris.household">Household junk</span>
+                        </label>
+                        <label class="radio-card block cursor-pointer">
+                          <input type="radio" name="debris" value="Construction debris" required class="sr-only" />
+                          <span class="radio-card-body block rounded-lg p-4 border border-hairline bg-card text-left font-bold text-sm"
+                            data-i18n="debris.construction">Construction debris</span>
+                        </label>
+                        <label class="radio-card block cursor-pointer">
+                          <input type="radio" name="debris" value="Yard waste" required class="sr-only" />
+                          <span class="radio-card-body block rounded-lg p-4 border border-hairline bg-card text-left font-bold text-sm"
+                            data-i18n="debris.yard">Yard waste</span>
+                        </label>
+                        <label class="radio-card block cursor-pointer">
+                          <input type="radio" name="debris" value="Concrete / dirt (heavy)" required class="sr-only" />
+                          <span class="radio-card-body block rounded-lg p-4 border border-hairline bg-card text-left font-bold text-sm"
+                            data-i18n="debris.heavy">Concrete / dirt (heavy)</span>
+                        </label>
+                      </div>
+                    </fieldset>
                     <button type="button"
-                      class="kicker--muted" data-prev
+                      class="absolute top-1 right-0 kicker--muted" data-prev
                       data-i18n="quote.back">← Back</button>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
-                      data-value="Household junk" data-i18n="debris.household">Household junk</button>
-                    <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
-                      data-value="Construction debris" data-i18n="debris.construction">Construction debris</button>
-                    <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
-                      data-value="Yard waste" data-i18n="debris.yard">Yard waste</button>
-                    <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
-                      data-value="Concrete / dirt (heavy)" data-i18n="debris.heavy">Concrete / dirt (heavy)</button>
-                  </div>
-                  <input type="hidden" id="debris" name="debris" value="" />
 
                   <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <label class="block">
@@ -796,13 +809,13 @@
                     <label class="block">
                       <span class="kicker--muted"
                         data-i18n="quote.name">Name</span>
-                      <input id="name" name="name" placeholder=""
+                      <input id="name" name="name" autocomplete="name" placeholder=""
                         class="input mt-2" />
                     </label>
                     <label class="block">
                       <span class="kicker--muted"
                         data-i18n="quote.phone">Phone (text ok)</span>
-                      <input id="phone" name="phone" inputmode="tel" placeholder="559..."
+                      <input id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="559..."
                         class="input mt-2" />
                     </label>
                   </div>
