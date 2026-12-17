@@ -49,19 +49,177 @@ if (menuBtn && mobileMenu) {
 }
 
 // -----------------------------
-// Quote modal
+// Accessible modal controller
+// -----------------------------
+const MODAL_FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'area[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    'iframe',
+    'object',
+    'embed',
+    '[contenteditable]',
+    '[tabindex]:not([tabindex="-1"])'
+].join(', ');
+
+class AccessibleModal {
+    static activeModal = null;
+
+    constructor(modalEl) {
+        this.el = modalEl;
+        this._isOpen = false;
+        this._triggerEl = null;
+        this._siblingStates = [];
+        this._onKeyDown = this._handleKeyDown.bind(this);
+    }
+
+    isOpen() {
+        return this._isOpen;
+    }
+
+    getFocusableElements() {
+        if (!this.el) return [];
+        return _qSA(MODAL_FOCUSABLE_SELECTOR, this.el).filter((el) => {
+            if (el.disabled || el.getAttribute('aria-hidden') === 'true') return false;
+            const style = window.getComputedStyle(el);
+            if (style.display === 'none' || style.visibility === 'hidden') return false;
+            return el.getClientRects().length > 0;
+        });
+    }
+
+    open(triggerEl) {
+        if (!this.el || this._isOpen) return;
+
+        if (AccessibleModal.activeModal && AccessibleModal.activeModal !== this) {
+            AccessibleModal.activeModal.close({ restoreFocus: false });
+        }
+
+        this._triggerEl = triggerEl instanceof HTMLElement ? triggerEl : document.activeElement;
+        this._isOpen = true;
+        AccessibleModal.activeModal = this;
+
+        this.el.classList.remove('hidden');
+
+        this._siblingStates = [];
+        Array.from(document.body.children).forEach((sibling) => {
+            if (sibling === this.el) return;
+            this._siblingStates.push({
+                el: sibling,
+                prevInert: Boolean(sibling.inert),
+                prevAriaHidden: sibling.getAttribute('aria-hidden')
+            });
+            sibling.inert = true;
+            sibling.setAttribute('aria-hidden', 'true');
+        });
+
+        document.addEventListener('keydown', this._onKeyDown);
+
+        const focusables = this.getFocusableElements();
+        if (focusables.length > 0) {
+            focusables[0].focus();
+        } else {
+            if (!this.el.hasAttribute('tabindex')) {
+                this.el.setAttribute('tabindex', '-1');
+            }
+            this.el.focus();
+        }
+    }
+
+    close({ restoreFocus = true } = {}) {
+        if (!this.el || !this._isOpen) return;
+
+        this._isOpen = false;
+        if (AccessibleModal.activeModal === this) {
+            AccessibleModal.activeModal = null;
+        }
+
+        this.el.classList.add('hidden');
+        document.removeEventListener('keydown', this._onKeyDown);
+
+        this._siblingStates.forEach(({ el, prevInert, prevAriaHidden }) => {
+            el.inert = prevInert;
+            if (!prevInert) {
+                el.removeAttribute('inert');
+            }
+            if (prevAriaHidden === null) {
+                el.removeAttribute('aria-hidden');
+            } else {
+                el.setAttribute('aria-hidden', prevAriaHidden);
+            }
+        });
+        this._siblingStates = [];
+
+        const trigger = this._triggerEl;
+        this._triggerEl = null;
+
+        if (restoreFocus && trigger && typeof trigger.focus === 'function' && trigger.isConnected) {
+            trigger.focus();
+        }
+    }
+
+    _handleKeyDown(e) {
+        if (!this._isOpen) return;
+
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            this.close();
+            return;
+        }
+
+        if (e.key !== 'Tab') return;
+
+        const focusables = this.getFocusableElements();
+        if (focusables.length === 0) {
+            e.preventDefault();
+            this.el.focus();
+            return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+
+        if (focusables.length === 1) {
+            e.preventDefault();
+            first.focus();
+            return;
+        }
+
+        if (!this.el.contains(active)) {
+            e.preventDefault();
+            (e.shiftKey ? last : first).focus();
+            return;
+        }
+
+        if (e.shiftKey && active === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && active === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    }
+}
+
+// -----------------------------
+// Quote & SMS modals
 // -----------------------------
 const quoteModal = _qS("#quoteModal");
-function openModal() { quoteModal?.classList.remove("hidden"); }
-function closeModal() { quoteModal?.classList.add("hidden"); }
+const quoteModalCtrl = quoteModal ? new AccessibleModal(quoteModal) : null;
+const smsModal = _qS("#smsModal");
+const smsModalCtrl = smsModal ? new AccessibleModal(smsModal) : null;
 
-_qS("#openQuote")?.addEventListener("click", openModal);
-_qS("#openQuoteMobile")?.addEventListener("click", openModal);
-_qS("#quoteSticky")?.addEventListener("click", openModal);
-_qSA('[data-close]', quoteModal || document).forEach(el => el.addEventListener('click', closeModal));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+_qS("#openQuote")?.addEventListener("click", (e) => quoteModalCtrl?.open(e.currentTarget));
+_qS("#openQuoteMobile")?.addEventListener("click", (e) => quoteModalCtrl?.open(e.currentTarget));
+_qS("#quoteSticky")?.addEventListener("click", (e) => quoteModalCtrl?.open(e.currentTarget));
+if (quoteModal && quoteModalCtrl) {
+    _qSA('[data-close]', quoteModal).forEach(el => el.addEventListener('click', () => quoteModalCtrl.close()));
+}
 _qS("#modalGo")?.addEventListener("click", () => {
-    closeModal();
+    quoteModalCtrl?.close({ restoreFocus: false });
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => document.getElementById('zip')?.focus(), 450);
 });
@@ -366,7 +524,6 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
 function setupSmsFeature() {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
-    const smsModal = _qS("#smsModal");
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
     
@@ -388,14 +545,14 @@ function setupSmsFeature() {
         } else {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
-                smsModal?.classList.remove('hidden');
+                smsModalCtrl?.open(e.currentTarget);
             });
         }
     });
 
-    closeBtn?.addEventListener('click', () => smsModal?.classList.add('hidden'));
+    closeBtn?.addEventListener('click', () => smsModalCtrl?.close());
     smsModal?.addEventListener('click', (e) => {
-        if (e.target === smsModal) smsModal.classList.add('hidden');
+        if (e.target === smsModal) smsModalCtrl?.close();
     });
 }
 
@@ -412,7 +569,6 @@ function setupCalendar() {
     const bookingSizeBtns = _qSA(".bookingSizeBtn");
     const bookingDebrisSelect = _qS("#bookingDebris");
     const bookNowBtn = _qS("#bookNowBtn");
-    const smsModal = _qS("#smsModal");
     const qrImage = _qS("#smsQrCode");
 
     if (!calendarDays || !bookNowBtn) return; // Exit if no calendar on page
@@ -614,7 +770,7 @@ function setupCalendar() {
 
         if (!isMobile) {
             e.preventDefault();
-            smsModal?.classList.remove('hidden');
+            smsModalCtrl?.open(bookNowBtn);
         }
     });
 
