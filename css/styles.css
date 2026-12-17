@@ -35,6 +35,16 @@ body {
     width: 100%;
 }
 
+section[id] {
+    scroll-margin-top: 6rem;
+}
+
+@media (max-width: 1023px) {
+    body {
+        padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
 .font-display {
     font-family: "Fraunces", Outfit, system-ui, serif;
     font-optical-sizing: auto;
@@ -194,6 +204,12 @@ button:active, a[class*="bg-"]:active {
     box-shadow: 0 -8px 24px -12px rgba(35, 31, 26, 0.12);
 }
 
+.sticky-glass .btn-primary,
+.sticky-glass .btn-ghost {
+    white-space: nowrap;
+    padding: 0.7rem 0.5rem;
+}
+
 /* ─── Kickers (demoted eyebrows) ─── */
 .kicker {
     font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -244,7 +260,9 @@ button:active, a[class*="bg-"]:active {
 
 /* ─── Buttons ─── */
 .btn-primary {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: var(--orange);
     color: #fff;
     border: 1px solid transparent;
@@ -261,7 +279,9 @@ button:active, a[class*="bg-"]:active {
 }
 
 .btn-ghost {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: transparent;
     color: var(--ink);
     border: 1px solid var(--hairline);
