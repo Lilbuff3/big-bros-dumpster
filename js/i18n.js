@@ -213,6 +213,21 @@ const i18n = {
     "modal.go": "Go to form",
     "modal.call": "Call",
     "modal.text": "Text",
+    "sms.title": "Text us from your phone",
+    "sms.sub": "Scan the code from your phone, or copy the message below.",
+    "sms.quoteTitle": "Send your quote by text or email",
+    "sms.quoteSub": "Scan the code from your phone, or copy the details below.",
+    "sms.previewLabel": "Prefilled message",
+    "sms.copyMessage": "Copy message",
+    "sms.openEmail": "Open email app",
+    "sms.scanCaption": "Scan with your phone camera",
+    "sms.manualLabel": "Or text manually to",
+    "sms.copyNumber": "Copy number",
+    "sms.footerNote": "Press Esc to close · We reply in ~15 min",
+    "sms.qrFallback": "QR code unavailable right now. Copy the message and text (559) 495‑8034.",
+    "sms.copied": "Copied!",
+    "sms.copyFailed": "Copy failed",
+    "sms.closeLabel": "Close modal",
     "cleanouts.hero.kicker": "Residential cleanouts",
     "cleanouts.hero.title1": "Clearing out?",
     "cleanouts.hero.title2": "",
@@ -502,6 +517,21 @@ const i18n = {
     "modal.go": "Ir al formulario",
     "modal.call": "Llamar",
     "modal.text": "Texto",
+    "sms.title": "Envíenos un texto desde su teléfono",
+    "sms.sub": "Escanee el código desde su teléfono o copie el mensaje abajo.",
+    "sms.quoteTitle": "Envíe su cotización por texto o correo",
+    "sms.quoteSub": "Escanee el código desde su teléfono o copie los detalles abajo.",
+    "sms.previewLabel": "Mensaje prellenado",
+    "sms.copyMessage": "Copiar mensaje",
+    "sms.openEmail": "Abrir app de correo",
+    "sms.scanCaption": "Escanee con la cámara de su teléfono",
+    "sms.manualLabel": "O envíe un texto manualmente al",
+    "sms.copyNumber": "Copiar número",
+    "sms.footerNote": "Presione Esc para cerrar · Respondemos en ~15 min",
+    "sms.qrFallback": "Código QR no disponible ahora. Copie el mensaje y envíe un texto al (559) 495‑8034.",
+    "sms.copied": "¡Copiado!",
+    "sms.copyFailed": "Error al copiar",
+    "sms.closeLabel": "Cerrar ventana",
     "cleanouts.hero.kicker": "Limpiezas residenciales",
     "cleanouts.hero.title1": "¿Vaciando la casa?",
     "cleanouts.hero.title2": "",
@@ -589,6 +619,11 @@ function applyLang() {
     const key = el.getAttribute("data-i18n");
     const val = i18n[lang]?.[key];
     if (val) el.textContent = val;
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
+    const key = el.getAttribute("data-i18n-aria-label");
+    const val = i18n[lang]?.[key];
+    if (val) el.setAttribute("aria-label", val);
   });
   document.documentElement.lang = lang;
   try { localStorage.setItem('bigBrosLang', lang); } catch (e) { /* private mode */ }

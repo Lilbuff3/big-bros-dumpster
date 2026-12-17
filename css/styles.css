@@ -445,7 +445,8 @@ button:active, a[class*="bg-"]:active {
     }
 }
 
-#smsModal.hidden {
+#smsModal.hidden,
+#smsEmailLink.hidden {
     display: none;
 }
 
