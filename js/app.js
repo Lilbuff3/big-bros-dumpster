@@ -363,6 +363,32 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
 // -----------------------------
 // SMS Feature Logic
 // -----------------------------
+let pendingSmsQrUrl = "";
+let loadedSmsQrUrl = "";
+
+function buildSmsQrUrl(message) {
+    const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${message}`);
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+}
+
+function openSmsModal() {
+    const smsModal = _qS("#smsModal");
+    const qrImage = _qS("#smsQrCode");
+    if (!smsModal) return;
+
+    if (qrImage) {
+        if (pendingSmsQrUrl && pendingSmsQrUrl !== loadedSmsQrUrl) {
+            qrImage.src = pendingSmsQrUrl;
+            loadedSmsQrUrl = pendingSmsQrUrl;
+        }
+        if (loadedSmsQrUrl) {
+            qrImage.classList.remove('hidden');
+        }
+    }
+
+    smsModal.classList.remove('hidden');
+}
+
 function setupSmsFeature() {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
@@ -370,14 +396,13 @@ function setupSmsFeature() {
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
     
-    const smsBody = encodeURIComponent("Hi Big Bros, I need a dumpster quote. ZIP: ");
+    const defaultSmsMessage = "Hi Big Bros, I need a dumpster quote. ZIP: ";
+    const smsBody = encodeURIComponent(defaultSmsMessage);
     const smsHref = `sms:${BUSINESS.smsNumber}?&body=${smsBody}`;
     
-    // Set QR code (using api.qrserver.com)
+    // Prepare default QR code URL (loaded lazily when modal opens)
     if (qrImage && !qrImage.dataset.customSms) {
-        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:Hi Big Bros, I need a dumpster quote. ZIP: `);
-        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-        qrImage.classList.remove('hidden');
+        pendingSmsQrUrl = buildSmsQrUrl(defaultSmsMessage);
     }
 
     smsLinks.forEach(link => {
@@ -388,7 +413,7 @@ function setupSmsFeature() {
         } else {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
-                smsModal?.classList.remove('hidden');
+                openSmsModal();
             });
         }
     });
@@ -412,7 +437,6 @@ function setupCalendar() {
     const bookingSizeBtns = _qSA(".bookingSizeBtn");
     const bookingDebrisSelect = _qS("#bookingDebris");
     const bookNowBtn = _qS("#bookNowBtn");
-    const smsModal = _qS("#smsModal");
     const qrImage = _qS("#smsQrCode");
 
     if (!calendarDays || !bookNowBtn) return; // Exit if no calendar on page
@@ -533,12 +557,10 @@ function setupCalendar() {
             bookNowBtn.removeAttribute('target');
         } else {
             bookNowBtn.href = "#";
-            // Set dynamic QR code generation
+            // Prepare dynamic QR code URL (loaded lazily when modal opens)
             if (qrImage) {
                 qrImage.dataset.customSms = "true";
-                const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${msg}`);
-                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-                qrImage.classList.remove('hidden');
+                pendingSmsQrUrl = buildSmsQrUrl(msg);
             }
         }
     }
@@ -614,7 +636,7 @@ function setupCalendar() {
 
         if (!isMobile) {
             e.preventDefault();
-            smsModal?.classList.remove('hidden');
+            openSmsModal();
         }
     });
 
