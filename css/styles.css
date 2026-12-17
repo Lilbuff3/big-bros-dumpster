@@ -445,8 +445,29 @@ button:active, a[class*="bg-"]:active {
     }
 }
 
-#smsModal.hidden {
+#smsModal.hidden,
+#smsQrWrap.hidden {
     display: none;
+}
+
+.btn-primary.hidden,
+.btn-ghost.hidden {
+    display: none;
+}
+
+.btn-primary:disabled,
+.btn-ghost:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
+.quote-alert {
+    border: 1px solid var(--orange);
+    background: var(--orange-wash);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
 }
 
 .band-forest p {
