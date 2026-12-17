@@ -84,8 +84,166 @@ const form = _qS("#quoteForm");
 
 const steps = _qSA(".step");
 let step = 1;
+let zipEmptyErrorShown = false;
 
-const stepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
+const defaultStepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
+
+function t(key, fallback = "") {
+    if (typeof i18n !== "undefined" && i18n[lang] && i18n[lang][key]) {
+        return i18n[lang][key];
+    }
+    return fallback;
+}
+
+function getStepName(n) {
+    return t(`quote.step${n}`, defaultStepNames[n] || "");
+}
+
+function isValidZip(zip) {
+    return /^\d{5}$/.test(String(zip || "").trim());
+}
+
+function getLocalTodayIso() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+}
+
+function createAlertIcon() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "wizard-alert__icon");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("d", "M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z");
+    svg.appendChild(path);
+    return svg;
+}
+
+function setAlertElement(el, i18nKey, fallbackText) {
+    if (!el) return;
+    el.dataset.errorKey = i18nKey;
+    el.dataset.errorFallback = fallbackText;
+    el.textContent = "";
+    el.appendChild(createAlertIcon());
+    const span = document.createElement("span");
+    span.textContent = t(i18nKey, fallbackText);
+    el.appendChild(span);
+}
+
+function clearAlertElement(el) {
+    if (!el) return;
+    el.classList.add("hidden");
+    el.removeAttribute("data-error-key");
+    el.removeAttribute("data-error-fallback");
+    el.textContent = "";
+}
+
+function ensureStepAlert(stepNumber, id, insertAfterEl = null) {
+    let alertEl = document.getElementById(id);
+    if (alertEl) return alertEl;
+    const stepEl = _qS(`.step[data-step="${stepNumber}"]`);
+    if (!stepEl) return null;
+    alertEl = document.createElement("div");
+    alertEl.id = id;
+    alertEl.className = "wizard-alert hidden";
+    alertEl.setAttribute("role", "alert");
+    if (insertAfterEl && insertAfterEl.parentElement === stepEl) {
+        insertAfterEl.insertAdjacentElement("afterend", alertEl);
+    } else {
+        stepEl.appendChild(alertEl);
+    }
+    return alertEl;
+}
+
+function ensureFieldError(inputEl, id) {
+    let errEl = document.getElementById(id);
+    if (errEl) return errEl;
+    if (!inputEl) return null;
+    errEl = document.createElement("div");
+    errEl.id = id;
+    errEl.className = "wizard-field-error hidden";
+    errEl.setAttribute("role", "alert");
+    inputEl.insertAdjacentElement("afterend", errEl);
+    return errEl;
+}
+
+function ensureSizeChip() {
+    let chip = document.getElementById("wizardSizeChip");
+    if (chip) return chip;
+    const step1 = _qS('.step[data-step="1"]');
+    if (!step1) return null;
+    chip = document.createElement("div");
+    chip.id = "wizardSizeChip";
+    chip.className = "wizard-size-chip hidden";
+    chip.setAttribute("data-purpose", "selected-size-confirmation");
+
+    const labelSpan = document.createElement("span");
+    labelSpan.className = "wizard-size-chip__label";
+
+    const changeBtn = document.createElement("button");
+    changeBtn.type = "button";
+    changeBtn.className = "wizard-size-chip__action";
+    changeBtn.addEventListener("click", () => {
+        clearSelectedSize();
+        _qS("#zip")?.focus();
+    });
+
+    chip.appendChild(labelSpan);
+    chip.appendChild(changeBtn);
+    step1.insertBefore(chip, step1.firstChild);
+    return chip;
+}
+
+function renderSizeChip() {
+    const chip = ensureSizeChip();
+    if (!chip) return;
+    const val = (_qS("#size")?.value || "").trim();
+    if (!val) {
+        chip.classList.add("hidden");
+        return;
+    }
+    const labelSpan = _qS(".wizard-size-chip__label", chip);
+    const changeBtn = _qS(".wizard-size-chip__action", chip);
+    if (labelSpan) {
+        if (val === "14") {
+            labelSpan.textContent = t("quote.sizeChip14", "14 yard selected · $399 flat");
+        } else if (val === "20") {
+            labelSpan.textContent = t("quote.sizeChip20", "20 yard selected · $499 flat");
+        } else {
+            labelSpan.textContent = `${val} yard`;
+        }
+    }
+    if (changeBtn) {
+        changeBtn.textContent = t("quote.sizeChipChange", "Change");
+    }
+    chip.classList.remove("hidden");
+}
+
+function selectSize(val, { save = true } = {}) {
+    const sizeEl = _qS("#size");
+    if (sizeEl) sizeEl.value = val || "";
+    _qSA(".sizeBtn").forEach(b => {
+        b.classList.toggle("is-selected", Boolean(val) && b.getAttribute("data-value") === String(val));
+    });
+    const sizeGroup = _qS(".sizeBtn")?.parentElement;
+    sizeGroup?.classList.remove("choice-group-error");
+    clearAlertElement(document.getElementById("sizeError"));
+    renderSizeChip();
+    if (save) saveProgress();
+}
+
+function clearSelectedSize() {
+    selectSize("", { save: true });
+}
 
 // Service ZIP hints (not exhaustive)
 const coreZips = new Set([
@@ -99,55 +257,223 @@ function showStep(n) {
     step = n;
     steps.forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== step));
     if (stepNum) stepNum.textContent = String(step);
-    if (stepLabel) stepLabel.textContent = stepNames[step] || "";
+    if (stepLabel) stepLabel.textContent = getStepName(step);
     if (progress) progress.style.width = `${(step / 4) * 100}%`;
     if (nextBtn) {
         nextBtn.classList.toggle('hidden', step >= 3);
     }
+    if (step === 1) {
+        renderSizeChip();
+    }
 }
 
-function validateZip() {
-    const zip = String(_qS("#zip")?.value || "").trim();
+function validateZip({ showEmptyError = false } = {}) {
+    const zipEl = _qS("#zip");
+    const zip = String(zipEl?.value || "").trim();
     const status = _qS("#zipStatus");
-    if (!status) return true;
+    if (!status) return isValidZip(zip);
 
     if (zip.length === 0) {
-        status.classList.add('hidden');
+        if (showEmptyError) {
+            zipEmptyErrorShown = true;
+            status.className = "wizard-alert zip-err";
+            status.setAttribute("role", "alert");
+            setAlertElement(status, "quote.errZip", "Enter a 5-digit ZIP code to check delivery availability.");
+            zipEl?.classList.add("input-error");
+            zipEl?.setAttribute("aria-invalid", "true");
+            return false;
+        }
+        zipEmptyErrorShown = false;
+        status.className = "hidden";
+        status.removeAttribute("role");
+        status.removeAttribute("data-error-key");
+        status.removeAttribute("data-error-fallback");
         status.textContent = "";
+        zipEl?.classList.remove("input-error");
+        zipEl?.removeAttribute("aria-invalid");
         return false;
     }
 
-    if (!/^\d{5}$/.test(zip)) {
-        status.classList.remove('hidden');
-        status.className = "mt-3 rounded-lg border p-3 text-sm zip-err";
-        status.textContent = lang === 'es' ? "Ingresa un ZIP de 5 dígitos." : "Enter a 5-digit ZIP.";
+    if (!isValidZip(zip)) {
+        zipEmptyErrorShown = false;
+        status.className = "wizard-alert zip-err";
+        status.setAttribute("role", "alert");
+        setAlertElement(status, "quote.errZip", "Enter a 5-digit ZIP code to check delivery availability.");
+        zipEl?.classList.add("input-error");
+        zipEl?.setAttribute("aria-invalid", "true");
         return false;
     }
 
+    zipEmptyErrorShown = false;
+    zipEl?.classList.remove("input-error");
+    zipEl?.removeAttribute("aria-invalid");
     const isCore = coreZips.has(zip);
-    status.classList.remove('hidden');
-    status.className = isCore
-        ? "mt-3 rounded-lg border p-3 text-sm zip-ok"
-        : "mt-3 rounded-lg border p-3 text-sm zip-out";
-
+    status.className = isCore ? "wizard-status zip-ok" : "wizard-status zip-out";
+    status.setAttribute("role", "status");
+    status.removeAttribute("data-error-key");
+    status.removeAttribute("data-error-fallback");
     status.textContent = isCore
-        ? (lang === 'es' ? "Dentro de zona principal (Fresno/Clovis)." : "Within core service area (Fresno/Clovis).")
-        : (lang === 'es' ? "Fuera de zona principal — confirmamos disponibilidad por texto/llamada." : "Outside core area — we’ll confirm availability by text/call.");
+        ? t("quote.zipOk", "Within core service area (Fresno/Clovis).")
+        : t("quote.zipOut", "Outside core area — we'll confirm availability by text or call.");
 
     return true;
 }
 
-function requireField(id) {
-    const el = document.getElementById(id);
-    if (!el) return false;
-    const val = (el.value || "").trim();
+function validateSize({ focus = true } = {}) {
+    const val = (_qS("#size")?.value || "").trim();
+    const firstBtn = _qS(".sizeBtn");
+    const group = firstBtn?.parentElement;
+    const alertEl = ensureStepAlert(2, "sizeError", group);
+
     if (!val) {
-        el.classList.add("border-[var(--orange)]");
-        setTimeout(() => el.classList.remove("border-[var(--orange)]"), 700);
-        el.focus?.();
+        group?.classList.add("choice-group-error");
+        if (alertEl) {
+            alertEl.classList.remove("hidden");
+            setAlertElement(alertEl, "quote.errSize", "Choose a dumpster size to continue.");
+        }
+        if (focus) firstBtn?.focus();
         return false;
     }
+
+    group?.classList.remove("choice-group-error");
+    clearAlertElement(alertEl);
     return true;
+}
+
+function validateDebris({ focus = true } = {}) {
+    const val = (_qS("#debris")?.value || "").trim();
+    const firstBtn = _qS(".debrisBtn");
+    const group = firstBtn?.parentElement;
+    const alertEl = ensureStepAlert(3, "debrisError", group);
+
+    if (!val) {
+        group?.classList.add("choice-group-error");
+        if (alertEl) {
+            alertEl.classList.remove("hidden");
+            setAlertElement(alertEl, "quote.errDebris", "Select a debris type so we can give you an accurate quote.");
+        }
+        if (focus) firstBtn?.focus();
+        return false;
+    }
+
+    group?.classList.remove("choice-group-error");
+    clearAlertElement(alertEl);
+    return true;
+}
+
+function initDateMin() {
+    const dateEl = _qS("#date");
+    if (dateEl) {
+        dateEl.min = getLocalTodayIso();
+    }
+}
+
+function validateDate({ focus = true } = {}) {
+    const dateEl = _qS("#date");
+    if (!dateEl) return true;
+    const today = getLocalTodayIso();
+    dateEl.min = today;
+    const val = (dateEl.value || "").trim();
+    const errEl = ensureFieldError(dateEl, "dateError");
+
+    if (val && val < today) {
+        dateEl.classList.add("input-error");
+        dateEl.setAttribute("aria-invalid", "true");
+        if (errEl) {
+            errEl.classList.remove("hidden");
+            setAlertElement(errEl, "quote.errDatePast", "Choose today or a future delivery date.");
+        }
+        if (focus) dateEl.focus();
+        return false;
+    }
+
+    dateEl.classList.remove("input-error");
+    dateEl.removeAttribute("aria-invalid");
+    clearAlertElement(errEl);
+    return true;
+}
+
+function validateName({ focus = false } = {}) {
+    const nameEl = _qS("#name");
+    if (!nameEl) return true;
+    const val = (nameEl.value || "").trim();
+    const errEl = ensureFieldError(nameEl, "nameError");
+
+    if (!val) {
+        nameEl.classList.add("input-error");
+        nameEl.setAttribute("aria-invalid", "true");
+        if (errEl) {
+            errEl.classList.remove("hidden");
+            setAlertElement(errEl, "quote.errName", "Enter your name so we know who to ask for.");
+        }
+        if (focus) nameEl.focus();
+        return false;
+    }
+
+    nameEl.classList.remove("input-error");
+    nameEl.removeAttribute("aria-invalid");
+    clearAlertElement(errEl);
+    return true;
+}
+
+function validatePhone({ focus = false } = {}) {
+    const phoneEl = _qS("#phone");
+    if (!phoneEl) return true;
+    const raw = (phoneEl.value || "").trim();
+    const digits = raw.replace(/\D/g, "");
+    const errEl = ensureFieldError(phoneEl, "phoneError");
+
+    if (!raw) {
+        phoneEl.classList.add("input-error");
+        phoneEl.setAttribute("aria-invalid", "true");
+        if (errEl) {
+            errEl.classList.remove("hidden");
+            setAlertElement(errEl, "quote.errPhoneEmpty", "Enter a phone number where we can text or call your quote.");
+        }
+        if (focus) phoneEl.focus();
+        return false;
+    }
+
+    if (digits.length < 7) {
+        phoneEl.classList.add("input-error");
+        phoneEl.setAttribute("aria-invalid", "true");
+        if (errEl) {
+            errEl.classList.remove("hidden");
+            setAlertElement(errEl, "quote.errPhoneInvalid", "Enter a valid phone number with at least 7 digits.");
+        }
+        if (focus) phoneEl.focus();
+        return false;
+    }
+
+    phoneEl.classList.remove("input-error");
+    phoneEl.removeAttribute("aria-invalid");
+    clearAlertElement(errEl);
+    return true;
+}
+
+function validateContact() {
+    const nameOk = validateName({ focus: false });
+    const phoneOk = validatePhone({ focus: false });
+    if (!nameOk) {
+        _qS("#name")?.focus();
+    } else if (!phoneOk) {
+        _qS("#phone")?.focus();
+    }
+    return nameOk && phoneOk;
+}
+
+function refreshWizardI18n() {
+    if (stepLabel) stepLabel.textContent = getStepName(step);
+    renderSizeChip();
+    validateZip({ showEmptyError: zipEmptyErrorShown });
+    _qSA(".wizard-alert:not(.hidden), .wizard-field-error:not(.hidden)").forEach(el => {
+        const key = el.dataset.errorKey;
+        const fallback = el.dataset.errorFallback || "";
+        if (key) {
+            setAlertElement(el, key, fallback);
+        }
+    });
+    if (step === 4) buildSummary();
 }
 
 function buildSummary() {
@@ -177,33 +503,55 @@ function buildSummary() {
     return summaryText;
 }
 
-function setSizeAndAdvance(val) {
-    const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
-    showStep(3);
-}
-
-function setDebris(val) {
-    _qS("#debris").value = val;
+function setDebris(val, { save = true } = {}) {
+    const debrisEl = _qS("#debris");
+    if (debrisEl) debrisEl.value = val;
     // Stay on step 3; user can set date/placement then next
     _qSA(".debrisBtn").forEach(b => b.classList.remove("is-selected"));
     const btn = _qS(`.debrisBtn[data-value="${CSS.escape(val)}"]`);
     btn?.classList.add("is-selected");
+    const debrisGroup = _qS(".debrisBtn")?.parentElement;
+    debrisGroup?.classList.remove("choice-group-error");
+    clearAlertElement(document.getElementById("debrisError"));
+    if (save) saveProgress();
+}
+
+function handleSizeCardPick(val) {
+    selectSize(val, { save: true });
+    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const zip = String(_qS("#zip")?.value || "").trim();
+    if (isValidZip(zip)) {
+        validateZip();
+        showStep(3);
+    } else {
+        showStep(1);
+        renderSizeChip();
+        _qS("#zip")?.focus({ preventScroll: true });
+    }
+}
+
+if (form) {
+    form.noValidate = true;
 }
 
 // Step nav
 nextBtn?.addEventListener('click', () => {
     if (step === 1) {
-        if (!validateZip() || !requireField('zip')) return;
-        showStep(2);
+        if (!validateZip({ showEmptyError: true })) {
+            _qS("#zip")?.focus();
+            return;
+        }
+        const selectedSize = (_qS("#size")?.value || "").trim();
+        showStep(selectedSize ? 3 : 2);
     } else if (step === 2) {
-        if (!requireField('size')) return;
+        if (!validateSize({ focus: true })) return;
         showStep(3);
     }
 });
 
 toStep4?.addEventListener('click', () => {
-    if (!requireField('debris')) return;
+    if (!validateDebris({ focus: true })) return;
+    if (!validateDate({ focus: true })) return;
     showStep(4);
     buildSummary();
 });
@@ -212,16 +560,34 @@ _qSA("[data-prev]").forEach(btn => btn.addEventListener('click', () => {
     showStep(Math.max(1, step - 1));
 }));
 
-// ZIP live check
-_qS("#zip")?.addEventListener('input', validateZip);
+// ZIP live check & Enter key
+_qS("#zip")?.addEventListener('input', () => validateZip({ showEmptyError: false }));
+_qS("#zip")?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        nextBtn?.click();
+    }
+});
+
+// Date, Name, Phone live validation clearing
+_qS("#date")?.addEventListener('input', () => validateDate({ focus: false }));
+_qS("#date")?.addEventListener('change', () => validateDate({ focus: false }));
+_qS("#name")?.addEventListener('input', () => {
+    if (_qS("#name")?.classList.contains("input-error")) {
+        validateName({ focus: false });
+    }
+});
+_qS("#phone")?.addEventListener('input', () => {
+    if (_qS("#phone")?.classList.contains("input-error")) {
+        validatePhone({ focus: false });
+    }
+});
 
 // Size buttons
 _qSA(".sizeBtn").forEach(btn => {
     btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-value');
-        _qS("#size").value = val;
-        _qSA(".sizeBtn").forEach(b => b.classList.remove("is-selected"));
-        btn.classList.add("is-selected");
+        selectSize(val, { save: true });
         showStep(3);
     });
 });
@@ -229,31 +595,21 @@ _qSA(".sizeBtn").forEach(btn => {
 // Debris buttons
 _qSA(".debrisBtn").forEach(btn => {
     btn.addEventListener('click', () => {
-        setDebris(btn.getAttribute('data-value'));
+        setDebris(btn.getAttribute('data-value'), { save: true });
     });
 });
 
-// Cards select -> prefill and jump to quote
+// Cards select -> prefill and route with ZIP gating
 _qSA("[data-size-pick]").forEach(btn => {
     btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-size-pick');
-        document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        showStep(1);
-        setTimeout(() => {
-            showStep(2);
-            _qS("#size").value = val;
-            showStep(3);
-        }, 450);
+        handleSizeCardPick(val);
     });
 });
 
 _qS("#select20")?.addEventListener('click', () => {
     const val = _qS("#select20")?.dataset.size || "14";
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showStep(2);
-    const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
-    showStep(3);
+    handleSizeCardPick(val);
 });
 
 // Lead persistence (save to localStorage)
@@ -284,14 +640,14 @@ function loadProgress() {
         }
         const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
         set("#zip", data.zip);
-        set("#size", data.size);
-        if (data.debris) setDebris(data.debris);
+        if (data.size) selectSize(data.size, { save: false });
+        if (data.debris) setDebris(data.debris, { save: false });
         set("#date", data.date);
         set("#placement", data.placement);
         set("#name", data.name);
         set("#phone", data.phone);
         set("#notes", data.notes);
-        validateZip();
+        validateZip({ showEmptyError: false });
     } catch (e) { console.warn("Persistence failed", e); }
 }
 
@@ -320,16 +676,36 @@ _qS("#copyBtn")?.addEventListener('click', async () => {
         const btn = _qS("#copyBtn");
         const old = btn.textContent;
         btn.textContent = lang === 'es' ? "Error al copiar" : "Copy failed";
-        btn.classList.add("border-red-600", "text-red-600");
-        setTimeout(() => { btn.textContent = old; btn.classList.remove("border-red-600", "text-red-600"); }, 1500);
+        btn.classList.add("input-error");
+        setTimeout(() => { btn.textContent = old; btn.classList.remove("input-error"); }, 1500);
     }
 });
 
-// Submit -> prefer SMS (mobile) else email
+// Submit -> validate all steps then prefer SMS (mobile) else email
 form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!requireField('zip') || !requireField('size') || !requireField('debris')) {
+    if (!validateZip({ showEmptyError: true })) {
         showStep(1);
+        _qS("#zip")?.focus();
+        return;
+    }
+    if (!validateSize({ focus: false })) {
+        showStep(2);
+        validateSize({ focus: true });
+        return;
+    }
+    if (!validateDebris({ focus: false })) {
+        showStep(3);
+        validateDebris({ focus: true });
+        return;
+    }
+    if (!validateDate({ focus: false })) {
+        showStep(3);
+        validateDate({ focus: true });
+        return;
+    }
+    if (!validateContact()) {
+        showStep(4);
         return;
     }
     const summary = buildSummary();
@@ -349,15 +725,13 @@ form?.addEventListener('submit', (e) => {
 document.getElementById('langBtn')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
-    validateZip();
-    if (step === 4) buildSummary();
+    refreshWizardI18n();
 });
 
 document.getElementById('langBtnMobile')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en';
     applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
+    refreshWizardI18n();
 });
 
 // -----------------------------
@@ -650,6 +1024,7 @@ function setupScrollReveal() {
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 applyLang();
+initDateMin();
 showStep(1);
 setBusinessLinks();
 loadProgress();

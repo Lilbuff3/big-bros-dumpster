@@ -260,6 +260,11 @@ button:active, a[class*="bg-"]:active {
     color: #fff;
 }
 
+.btn-primary.hidden,
+.btn-ghost.hidden {
+    display: none;
+}
+
 .btn-ghost {
     display: inline-block;
     background: transparent;
@@ -393,9 +398,123 @@ button:active, a[class*="bg-"]:active {
 }
 
 .zip-err {
-    border-color: var(--hairline) !important;
-    background: var(--ground);
-    color: var(--stone);
+    border-color: var(--orange) !important;
+    background: var(--orange-wash);
+    color: var(--orange-deep);
+}
+
+/* ─── Quote wizard inline validation & size chip ─── */
+.wizard-size-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--orange);
+    background: var(--orange-wash);
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.wizard-size-chip.hidden {
+    display: none;
+}
+
+.wizard-size-chip__label {
+    font-weight: 500;
+}
+
+.wizard-size-chip__action {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--orange-deep);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.wizard-size-chip__action:hover {
+    color: var(--ink);
+}
+
+.wizard-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--hairline);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.wizard-status.hidden {
+    display: none;
+}
+
+.wizard-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--orange);
+    background: var(--orange-wash);
+    color: var(--orange-deep);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.wizard-alert.hidden {
+    display: none;
+}
+
+.wizard-alert__icon {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    color: var(--orange);
+}
+
+.wizard-field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--orange);
+    background: var(--orange-wash);
+    color: var(--orange-deep);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+.wizard-field-error.hidden {
+    display: none;
+}
+
+.input.input-error {
+    border-width: 2px;
+    border-color: var(--orange) !important;
+    box-shadow: 0 0 0 3px var(--orange-wash);
+}
+
+.choice-group-error {
+    padding: 0.5rem;
+    border-radius: 14px;
+    border: 1.5px solid var(--orange);
+    background: var(--orange-wash);
 }
 
 /* ─── Staggered entry ─── */
