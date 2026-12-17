@@ -721,7 +721,8 @@
                 <div id="progress" class="h-full bg-[var(--orange)]" style="width: 25%"></div>
               </div>
 
-              <form id="quoteForm" class="mt-6 space-y-5" autocomplete="on">
+              <form id="quoteForm" action="https://formspree.io/f/bigbros-quote" method="POST" class="mt-6 space-y-5" autocomplete="on">
+                <input type="text" name="_gotcha" class="quote-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
                 <!-- Step 1 -->
                 <div class="step" data-step="1">
                   <label class="block text-xl sm:text-2xl font-display font-semibold" for="zip"
@@ -814,49 +815,71 @@
 
                 <!-- Step 4 -->
                 <div class="step hidden" data-step="4">
-                  <div class="flex items-end justify-between">
-                    <label class="block text-xl sm:text-2xl font-display font-semibold"
-                      data-i18n="quote.contact">Contact info</label>
-                    <button type="button"
-                      class="kicker--muted" data-prev
-                      data-i18n="quote.back">← Back</button>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label class="block">
-                      <span class="kicker--muted"
-                        data-i18n="quote.name">Name</span>
-                      <input id="name" name="name" placeholder=""
-                        class="input mt-2" />
-                    </label>
-                    <label class="block">
-                      <span class="kicker--muted"
-                        data-i18n="quote.phone">Phone (text ok)</span>
-                      <input id="phone" name="phone" inputmode="tel" placeholder="559..."
-                        class="input mt-2" />
-                    </label>
-                  </div>
-                  <label class="block">
-                    <span class="kicker--muted"
-                      data-i18n="quote.notes">Notes (gate code, items, timing)</span>
-                    <textarea id="notes" name="notes" rows="3"
-                      class="input mt-2"
-                      placeholder=""></textarea>
-                  </label>
-
-                  <div class="rounded-xl border border-hairline bg-ground p-4">
-                    <div class="kicker--muted" data-i18n="quote.summary">Summary</div>
-                    <pre id="summary" class="mt-2 whitespace-pre-wrap text-ink/80 text-sm"></pre>
-                    <div class="mt-3 flex flex-col sm:flex-row gap-3">
-                      <button type="submit"
-                        class="flex-1 bg-[var(--orange)] text-white py-4 font-display font-semibold text-lg hover:bg-[var(--orange-deep)] transition"
-                        data-i18n="quote.send">Send request</button>
-                      <button type="button" id="copyBtn"
-                        class="flex-1 rounded-lg border border-hairline py-4 font-display font-semibold text-lg hover:border-orange hover:text-orange-deep transition"
-                        data-i18n="quote.copy">Copy details</button>
+                  <div id="step4FormBody">
+                    <div class="flex items-end justify-between">
+                      <label class="block font-display text-xl sm:text-2xl font-semibold" data-i18n="quote.contact">Contact info</label>
+                      <button type="button" class="text-sm text-stone hover:text-ink" data-prev data-i18n="quote.back">← Back</button>
                     </div>
-                    <p class="kicker--muted mt-3"
-                      data-i18n="quote.sendNote">This opens your text or email app with everything pre-filled.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                      <label class="block">
+                        <span class="text-sm text-stone" data-i18n="quote.name">Name *</span>
+                        <input id="name" name="name" type="text" required aria-required="true" placeholder="" class="input mt-2" />
+                      </label>
+                      <label class="block">
+                        <span class="text-sm text-stone" data-i18n="quote.phone">Phone (text ok) *</span>
+                        <input id="phone" name="phone" type="tel" inputmode="tel" required aria-required="true" placeholder="559..." class="input mt-2" />
+                      </label>
+                    </div>
+                    <label class="block mt-4">
+                      <span class="text-sm text-stone" data-i18n="quote.notes">Notes (gate code, items, timing)</span>
+                      <textarea id="notes" name="notes" rows="3" class="input mt-2" placeholder=""></textarea>
+                    </label>
+
+                    <div class="rounded-xl border border-hairline bg-ground p-4 mt-4">
+                      <div class="kicker--muted" data-i18n="quote.summary">Summary</div>
+                      <pre id="summary" class="mt-2 whitespace-pre-wrap text-ink/80 text-sm mono"></pre>
+                    </div>
+
+                    <div class="mt-4">
+                      <button type="submit" id="quoteSubmitBtn" class="btn-primary w-full text-lg" data-i18n="quote.send">Send quote online</button>
+                      <p class="mt-2.5 text-center text-sm text-stone" data-i18n="quote.sendNote">Submits directly in your browser. No email app needed. We reply within ~15 minutes.</p>
+                    </div>
+
+                    <div id="quoteError" class="quote-error hidden mt-4" role="alert">
+                      <div class="font-semibold text-sm text-ink" data-i18n="quote.errorTitle">Couldn't send your quote online</div>
+                      <p class="mt-1 text-sm text-ink/80" data-i18n="quote.errorBody">Your details are still saved below. Try again, or reach us directly by phone, text, or copy.</p>
+                      <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <button type="button" id="quoteRetryBtn" class="btn-compact btn-compact--primary" data-i18n="quote.retry">Retry</button>
+                        <button type="button" class="btn-compact" data-copy-quote data-i18n="quote.copy">Copy details</button>
+                        <button type="button" class="btn-compact" data-sms-qr data-i18n="quote.textQr">Text via QR</button>
+                        <a href="tel:+15594958034" class="btn-compact price" data-call-direct data-i18n="quote.callDirect">Call (559) 495&#8209;8034</a>
+                      </div>
+                    </div>
+
+                    <div class="quote-direct-bar">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <span class="text-sm text-stone" data-i18n="quote.directPrompt">Prefer to reach us directly?</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <button type="button" class="btn-compact" data-sms-qr data-i18n="quote.textQr">Text via QR</button>
+                          <a href="tel:+15594958034" class="btn-compact price" data-call-direct data-i18n="quote.callDirect">Call (559) 495&#8209;8034</a>
+                          <button type="button" id="copyBtn" class="btn-compact" data-copy-quote data-i18n="quote.copy">Copy details</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="quoteConfirm" class="quote-confirm hidden" role="status" aria-live="polite">
+                    <div class="chip chip--green"><span class="dot" aria-hidden="true"></span><span data-i18n="quote.confirmKicker">Quote sent</span></div>
+                    <h3 class="mt-3 font-display text-xl sm:text-2xl font-semibold text-ink" data-i18n="quote.confirmTitle">Quote request received</h3>
+                    <p class="mt-2 text-sm text-ink/80" data-i18n="quote.confirmBody">We've got your details. We'll reply by text or call with your exact price and delivery time — usually within about 15 minutes.</p>
+                    <div class="quote-confirm__summary mt-4">
+                      <div class="kicker--muted" data-i18n="quote.confirmSummaryLabel">Submitted summary</div>
+                      <pre id="quoteConfirmSummary" class="mt-2 whitespace-pre-wrap text-ink/80 text-sm mono"></pre>
+                    </div>
+                    <div class="mt-4">
+                      <button type="button" id="quoteResetBtn" class="btn-ghost" data-i18n="quote.startAnother">Start another quote</button>
+                    </div>
                   </div>
                 </div>
 

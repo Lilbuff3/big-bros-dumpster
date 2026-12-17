@@ -6,8 +6,14 @@ const BUSINESS = {
     phoneTel: "+15594958034",
     smsNumber: "+15594958034",
     email: "will@bigbrosdumpster.com",
+    // Replace with your live Formspree form ID configured to forward to will@bigbrosdumpster.com
+    formEndpoint: "https://formspree.io/f/bigbros-quote",
     googleReviewUrl: "https://g.page/r/CXZ1QsLG5e_dEBM/review"
 };
+
+function t(key, fallback = "") {
+    return (typeof i18n !== "undefined" && i18n[lang]?.[key]) || fallback;
+}
 
 // -----------------------------
 // Helpers
@@ -24,10 +30,14 @@ function setBusinessLinks() {
         const el = document.getElementById(id);
         if (el) { el.href = tel; }
     });
+    _qSA('[data-call-direct]').forEach(el => { el.href = tel; });
     ["textCta", "textSide", "textSticky", "modalText"].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.href = sms; }
     });
+    if (form && BUSINESS.formEndpoint) {
+        form.action = BUSINESS.formEndpoint;
+    }
     // Google review links: id (legacy) or data-review-link (multiple per page)
     _qSA('#googleReviewBtn, [data-review-link]').forEach(el => { el.href = BUSINESS.googleReviewUrl; });
 }
@@ -137,16 +147,32 @@ function validateZip() {
     return true;
 }
 
-function requireField(id) {
+function clearFieldError(el) {
+    if (!el) return;
+    el.classList.remove("input--error");
+    el.removeAttribute("aria-invalid");
+}
+
+function markFieldError(el) {
+    if (!el) return;
+    el.classList.add("input--error");
+    el.setAttribute("aria-invalid", "true");
+}
+
+function requireField(id, options = {}) {
+    const { focus = true, transient = true } = options;
     const el = document.getElementById(id);
     if (!el) return false;
     const val = (el.value || "").trim();
     if (!val) {
-        el.classList.add("border-[var(--orange)]");
-        setTimeout(() => el.classList.remove("border-[var(--orange)]"), 700);
-        el.focus?.();
+        markFieldError(el);
+        if (transient) {
+            setTimeout(() => clearFieldError(el), 900);
+        }
+        if (focus) el.focus?.();
         return false;
     }
+    clearFieldError(el);
     return true;
 }
 
@@ -301,45 +327,201 @@ function loadProgress() {
     if (!el) return;
     ['input', 'change'].forEach(evt => {
         el.addEventListener(evt, () => {
+            clearFieldError(el);
             if (step === 4) buildSummary();
             saveProgress();
         });
     });
 });
 
-// Copy summary
-_qS("#copyBtn")?.addEventListener('click', async () => {
-    const text = buildSummary();
-    try {
-        await navigator.clipboard.writeText(text);
-        const btn = _qS("#copyBtn");
-        const old = btn.textContent;
-        btn.textContent = lang === 'es' ? "Copiado" : "Copied";
-        setTimeout(() => btn.textContent = old, 900);
-    } catch (e) {
-        const btn = _qS("#copyBtn");
-        const old = btn.textContent;
-        btn.textContent = lang === 'es' ? "Error al copiar" : "Copy failed";
-        btn.classList.add("border-red-600", "text-red-600");
-        setTimeout(() => { btn.textContent = old; btn.classList.remove("border-red-600", "text-red-600"); }, 1500);
-    }
+// Copy summary (secondary bar & error fallback)
+_qSA("[data-copy-quote], #copyBtn").forEach(btn => {
+    if (btn.dataset.copyBound) return;
+    btn.dataset.copyBound = "true";
+    btn.addEventListener('click', async () => {
+        const text = buildSummary();
+        try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = t('quote.copied', lang === 'es' ? "Copiado" : "Copied");
+            setTimeout(() => { btn.textContent = t('quote.copy', lang === 'es' ? "Copiar detalles" : "Copy details"); }, 1200);
+        } catch (e) {
+            btn.textContent = t('quote.copyFailed', lang === 'es' ? "Error al copiar" : "Copy failed");
+            btn.classList.add("btn-compact--error");
+            setTimeout(() => {
+                btn.textContent = t('quote.copy', lang === 'es' ? "Copiar detalles" : "Copy details");
+                btn.classList.remove("btn-compact--error");
+            }, 1500);
+        }
+    });
 });
 
-// Submit -> prefer SMS (mobile) else email
-form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!requireField('zip') || !requireField('size') || !requireField('debris')) {
-        showStep(1);
-        return;
-    }
+// Direct Text via QR action (secondary bar & error fallback)
+function openQuoteSmsOrQr() {
     const summary = buildSummary();
     const msg = `Big Bros Dumpster Quote Request\n${summary}`;
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
     if (isMobile) {
         window.location.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
-    } else {
-        window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent('Dumpster Quote Request')}&body=${encodeURIComponent(msg)}`;
+        return;
+    }
+    const smsModal = _qS("#smsModal");
+    const qrImage = _qS("#smsQrCode");
+    if (qrImage) {
+        qrImage.dataset.customSms = "true";
+        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${msg}`);
+        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+        qrImage.classList.remove('hidden');
+    }
+    smsModal?.classList.remove('hidden');
+}
+
+_qSA("[data-sms-qr]").forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openQuoteSmsOrQr();
+    });
+});
+
+// Managed form submission with inline confirmation & error fallback
+const quoteSubmitBtn = _qS("#quoteSubmitBtn");
+const step4FormBody = _qS("#step4FormBody");
+const quoteConfirm = _qS("#quoteConfirm");
+const quoteConfirmSummary = _qS("#quoteConfirmSummary");
+const quoteError = _qS("#quoteError");
+const quoteRetryBtn = _qS("#quoteRetryBtn");
+const quoteResetBtn = _qS("#quoteResetBtn");
+let isSubmittingQuote = false;
+
+if (form) {
+    form.noValidate = true;
+}
+
+function setSubmittingState(submitting) {
+    isSubmittingQuote = submitting;
+    if (!quoteSubmitBtn) return;
+    quoteSubmitBtn.disabled = submitting;
+    quoteSubmitBtn.setAttribute('aria-busy', submitting ? 'true' : 'false');
+    quoteSubmitBtn.textContent = submitting
+        ? t('quote.sending', lang === 'es' ? "Enviando cotización..." : "Sending quote...")
+        : t('quote.send', lang === 'es' ? "Enviar cotización en línea" : "Send quote online");
+}
+
+function showQuoteConfirmation(summaryText) {
+    if (quoteConfirmSummary) quoteConfirmSummary.textContent = summaryText;
+    quoteError?.classList.add('hidden');
+    step4FormBody?.classList.add('hidden');
+    quoteConfirm?.classList.remove('hidden');
+    try { localStorage.removeItem('bigBrosLead'); } catch (e) { /* private mode */ }
+}
+
+function showQuoteError() {
+    quoteError?.classList.remove('hidden');
+}
+
+function resetQuoteFlow() {
+    try { localStorage.removeItem('bigBrosLead'); } catch (e) { /* private mode */ }
+    form?.reset();
+    ["size", "debris"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+    });
+    _qSA(".sizeBtn, .debrisBtn").forEach(b => b.classList.remove("is-selected"));
+    ["zip", "size", "debris", "date", "placement", "name", "phone", "notes"].forEach(id => {
+        clearFieldError(document.getElementById(id));
+    });
+    const status = _qS("#zipStatus");
+    if (status) {
+        status.classList.add('hidden');
+        status.textContent = "";
+    }
+    if (quoteConfirmSummary) quoteConfirmSummary.textContent = "";
+    const summaryEl = _qS("#summary");
+    if (summaryEl) summaryEl.textContent = "";
+    quoteConfirm?.classList.add('hidden');
+    quoteError?.classList.add('hidden');
+    step4FormBody?.classList.remove('hidden');
+    setSubmittingState(false);
+    showStep(1);
+    document.getElementById('zip')?.focus();
+}
+
+quoteResetBtn?.addEventListener('click', resetQuoteFlow);
+quoteRetryBtn?.addEventListener('click', () => {
+    if (form && !isSubmittingQuote) {
+        form.requestSubmit();
+    }
+});
+
+form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isSubmittingQuote) return;
+
+    if (!requireField('zip')) {
+        showStep(1);
+        return;
+    }
+    if (!requireField('size')) {
+        showStep(2);
+        return;
+    }
+    if (!requireField('debris')) {
+        showStep(3);
+        return;
+    }
+
+    const nameOk = requireField('name', { focus: false, transient: false });
+    const phoneOk = requireField('phone', { focus: false, transient: false });
+    if (!nameOk || !phoneOk) {
+        showStep(4);
+        const firstInvalid = !nameOk ? document.getElementById('name') : document.getElementById('phone');
+        firstInvalid?.focus();
+        return;
+    }
+
+    const honeypot = _qS('input[name="_gotcha"]', form)?.value?.trim() || "";
+    const summary = buildSummary();
+    if (honeypot) {
+        showQuoteConfirmation(summary);
+        return;
+    }
+
+    const endpoint = BUSINESS.formEndpoint || form.getAttribute('action');
+    const payload = {
+        _subject: "Big Bros Dumpster Quote Request",
+        zip: _qS("#zip")?.value?.trim() || "",
+        size: _qS("#size")?.value || "",
+        debris: _qS("#debris")?.value || "",
+        date: _qS("#date")?.value || "ASAP",
+        placement: _qS("#placement")?.value || "",
+        name: _qS("#name")?.value?.trim() || "",
+        phone: _qS("#phone")?.value?.trim() || "",
+        notes: _qS("#notes")?.value?.trim() || "",
+        summary,
+        page: window.location.pathname,
+        language: lang
+    };
+
+    quoteError?.classList.add('hidden');
+    setSubmittingState(true);
+
+    try {
+        const res = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+            throw new Error(`Form submission failed with status ${res.status}`);
+        }
+        showQuoteConfirmation(summary);
+    } catch (err) {
+        console.warn("Quote submission failed", err);
+        showQuoteError();
+    } finally {
+        setSubmittingState(false);
     }
 });
 
