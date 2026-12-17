@@ -260,6 +260,17 @@ button:active, a[class*="bg-"]:active {
     color: #fff;
 }
 
+.btn-primary:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    pointer-events: none;
+}
+
+.btn-primary.hidden,
+.btn-ghost.hidden {
+    display: none;
+}
+
 .btn-ghost {
     display: inline-block;
     background: transparent;
@@ -316,6 +327,105 @@ button:active, a[class*="bg-"]:active {
     outline: none;
     border-color: var(--orange);
     box-shadow: 0 0 0 3px var(--orange-wash);
+}
+
+.input--error {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px var(--orange-wash);
+}
+
+/* ─── Managed quote form states & direct-contact bar ─── */
+.quote-hp {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.quote-direct-bar {
+    border-top: 1px solid var(--hairline);
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+}
+
+.btn-compact {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-compact:hover {
+    border-color: var(--orange);
+    color: var(--orange-deep);
+}
+
+.btn-compact--primary {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+}
+
+.btn-compact--primary:hover {
+    background: var(--orange-deep);
+    border-color: var(--orange-deep);
+    color: #fff;
+}
+
+.btn-compact--error {
+    border-color: var(--orange-deep);
+    color: var(--orange-deep);
+    background: var(--orange-wash);
+}
+
+.quote-confirm {
+    border: 1px solid var(--green);
+    background: var(--green-wash);
+    border-radius: 14px;
+    padding: 1.5rem;
+    color: var(--ink);
+}
+
+.quote-confirm.hidden {
+    display: none;
+}
+
+.quote-confirm__summary {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.quote-confirm .btn-ghost {
+    background: var(--card);
+}
+
+.quote-error {
+    border: 1px solid var(--orange);
+    background: var(--orange-wash);
+    border-radius: 12px;
+    padding: 1rem 1.125rem;
+    color: var(--ink);
+}
+
+.quote-error.hidden {
+    display: none;
 }
 
 /* ─── Pull quote (single large review) ─── */
