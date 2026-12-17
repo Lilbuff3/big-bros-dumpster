@@ -71,7 +71,7 @@ Current pages: `index.html`, `fresno.html`, `clovis.html`, `contractors.html`, `
 ## Assets
 
 - Logo: `assets/logo.webp` (283x100, nav + footer)
-- Hero image: `images/hero-dumpster.webp` (1024x1024), family photo: `images/family-photo.webp`, roll-off shot: `images/big-bros-rolloff.png` (size cards)
+- Hero image: `images/hero-dumpster.webp` (1024x1024), family photo: `images/family-photo.webp`, roll-off shot: `images/big-bros-rolloff.webp` (size cards)
 - Google favicon verification meta is on every page — keep it.
 
 ## Phone / contact
