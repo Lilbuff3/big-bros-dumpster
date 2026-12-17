@@ -338,14 +338,19 @@ button:active, a[class*="bg-"]:active {
 }
 
 .cal-cell {
-    padding: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0.25rem;
     text-align: center;
     font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
     border-radius: 0.5rem;
     border: 1px solid var(--hairline);
     background: var(--card);
     color: var(--ink);
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -378,6 +383,42 @@ button:active, a[class*="bg-"]:active {
     border: none;
     background: transparent;
     cursor: default;
+}
+
+.timeSlot {
+    min-height: 44px;
+    border-radius: 0.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.time-slot--past {
+    opacity: 0.45;
+    text-decoration: line-through;
+    cursor: not-allowed;
+    background: var(--ground) !important;
+    color: var(--stone) !important;
+    border-color: var(--hairline) !important;
+}
+
+.time-slot--past:hover {
+    border-color: var(--hairline) !important;
+}
+
+.booking-error {
+    border-color: var(--orange-deep);
+    background: var(--orange-wash);
+    color: var(--ink);
+}
+
+.booking-field-error {
+    border-color: var(--orange) !important;
+    box-shadow: 0 0 0 3px var(--orange-wash);
+}
+
+#prevMonth:disabled,
+#nextMonth:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 .zip-ok {
