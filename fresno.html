@@ -624,8 +624,8 @@
         </div>
       </div>
 
-      <!-- DESKTOP ONLY: Full Calendar UI -->
-      <div class="hidden lg:grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Full Calendar UI -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Calendar Widget -->
         <div class="lg:col-span-7 border border-hairline bg-card p-6">
           <div class="flex items-center justify-between mb-6">
@@ -748,6 +748,7 @@
           </select>
         </div>
 
+        <div id="bookingError" role="alert" aria-live="polite" class="lg:col-span-12 booking-alert hidden"></div>
         <a id="bookNowBtn" href="#" target="_blank" rel="noopener noreferrer"
           class="lg:col-span-12 block w-full bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
           data-i18n="booking.bookNow">Check availability</a>
