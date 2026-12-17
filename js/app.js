@@ -81,11 +81,102 @@ const progress = _qS("#progress");
 const nextBtn = _qS("#nextBtn");
 const toStep4 = _qS("#toStep4");
 const form = _qS("#quoteForm");
+const wizardError = _qS("#wizardError");
 
 const steps = _qSA(".step");
 let step = 1;
 
-const stepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
+const defaultStepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
+
+function t(key, fallback = "") {
+    return (typeof i18n !== "undefined" && i18n[lang]?.[key]) || fallback;
+}
+
+function getStepName(n) {
+    return t(`quote.stepName${n}`, defaultStepNames[n] || "");
+}
+
+function getRadioGroup(name) {
+    return form ? _qSA(`input[type="radio"][name="${name}"]`, form) : [];
+}
+
+function getSelectedRadio(name) {
+    return form ? (_qS(`input[type="radio"][name="${name}"]:checked`, form)?.value || "") : "";
+}
+
+function setSelectedRadio(name, val) {
+    if (!form) return false;
+    const radios = getRadioGroup(name);
+    let matched = false;
+    radios.forEach(radio => {
+        const isMatch = Boolean(val) && radio.value === String(val);
+        radio.checked = isMatch;
+        if (isMatch) matched = true;
+    });
+    return matched;
+}
+
+function setDescribedByError(el, includeError) {
+    if (!el) return;
+    const base = (el.getAttribute("aria-describedby") || "")
+        .split(/\s+/)
+        .filter(id => id && id !== "wizardError");
+    if (includeError) base.unshift("wizardError");
+    if (base.length) {
+        el.setAttribute("aria-describedby", base.join(" "));
+    } else {
+        el.removeAttribute("aria-describedby");
+    }
+}
+
+function clearWizardError() {
+    if (wizardError) {
+        wizardError.classList.add("hidden");
+        wizardError.textContent = "";
+        delete wizardError.dataset.errorKey;
+    }
+    const zipEl = _qS("#zip");
+    if (zipEl) {
+        zipEl.removeAttribute("aria-invalid");
+        setDescribedByError(zipEl, false);
+    }
+    [...getRadioGroup("size"), ...getRadioGroup("debris")].forEach(radio => {
+        radio.removeAttribute("aria-invalid");
+        setDescribedByError(radio, false);
+    });
+}
+
+function showWizardError(key, targets) {
+    clearWizardError();
+    if (wizardError) {
+        wizardError.dataset.errorKey = key;
+        wizardError.textContent = t(key);
+        wizardError.classList.remove("hidden");
+    }
+    targets.forEach(el => {
+        if (!el) return;
+        el.setAttribute("aria-invalid", "true");
+        setDescribedByError(el, true);
+    });
+    targets[0]?.focus?.();
+}
+
+function updateWizardA11y() {
+    const label = getStepName(step);
+    if (stepNum) stepNum.textContent = String(step);
+    if (stepLabel) stepLabel.textContent = label;
+    if (progress) {
+        progress.style.width = `${(step / 4) * 100}%`;
+        progress.setAttribute("aria-valuenow", String(step));
+        const progressText = t("quote.progressText", "Step {step} of 4: {name}")
+            .replace("{step}", String(step))
+            .replace("{name}", label);
+        progress.setAttribute("aria-valuetext", progressText);
+    }
+    if (wizardError && !wizardError.classList.contains("hidden") && wizardError.dataset.errorKey) {
+        wizardError.textContent = t(wizardError.dataset.errorKey);
+    }
+}
 
 // Service ZIP hints (not exhaustive)
 const coreZips = new Set([
@@ -98,16 +189,15 @@ const coreZips = new Set([
 function showStep(n) {
     step = n;
     steps.forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== step));
-    if (stepNum) stepNum.textContent = String(step);
-    if (stepLabel) stepLabel.textContent = stepNames[step] || "";
-    if (progress) progress.style.width = `${(step / 4) * 100}%`;
+    updateWizardA11y();
     if (nextBtn) {
         nextBtn.classList.toggle('hidden', step >= 3);
     }
 }
 
 function validateZip() {
-    const zip = String(_qS("#zip")?.value || "").trim();
+    const zipEl = _qS("#zip");
+    const zip = String(zipEl?.value || "").trim();
     const status = _qS("#zipStatus");
     if (!status) return true;
 
@@ -137,23 +227,49 @@ function validateZip() {
     return true;
 }
 
-function requireField(id) {
-    const el = document.getElementById(id);
-    if (!el) return false;
-    const val = (el.value || "").trim();
-    if (!val) {
-        el.classList.add("border-[var(--orange)]");
-        setTimeout(() => el.classList.remove("border-[var(--orange)]"), 700);
-        el.focus?.();
-        return false;
+function validateStep(stepNumber) {
+    if (stepNumber === 1) {
+        const zipEl = _qS("#zip");
+        if (!zipEl) return false;
+        zipEl.value = zipEl.value.trim();
+        if (!zipEl.checkValidity()) {
+            const key = zipEl.validity.valueMissing ? "quote.errZipRequired" : "quote.errZipInvalid";
+            showWizardError(key, [zipEl]);
+            validateZip();
+            return false;
+        }
+        clearWizardError();
+        validateZip();
+        return true;
     }
+
+    if (stepNumber === 2) {
+        const sizeRadios = getRadioGroup("size");
+        if (!sizeRadios.length || !sizeRadios[0].checkValidity()) {
+            showWizardError("quote.errSizeRequired", sizeRadios);
+            return false;
+        }
+        clearWizardError();
+        return true;
+    }
+
+    if (stepNumber === 3) {
+        const debrisRadios = getRadioGroup("debris");
+        if (!debrisRadios.length || !debrisRadios[0].checkValidity()) {
+            showWizardError("quote.errDebrisRequired", debrisRadios);
+            return false;
+        }
+        clearWizardError();
+        return true;
+    }
+
     return true;
 }
 
 function buildSummary() {
     const zip = _qS("#zip")?.value?.trim() || "";
-    const size = _qS("#size")?.value || "";
-    const debris = _qS("#debris")?.value || "";
+    const size = getSelectedRadio("size");
+    const debris = getSelectedRadio("debris");
     const date = _qS("#date")?.value || "";
     const placement = _qS("#placement")?.value || "";
     const name = _qS("#name")?.value?.trim() || "";
@@ -177,59 +293,41 @@ function buildSummary() {
     return summaryText;
 }
 
-function setSizeAndAdvance(val) {
-    const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
-    showStep(3);
-}
-
-function setDebris(val) {
-    _qS("#debris").value = val;
-    // Stay on step 3; user can set date/placement then next
-    _qSA(".debrisBtn").forEach(b => b.classList.remove("is-selected"));
-    const btn = _qS(`.debrisBtn[data-value="${CSS.escape(val)}"]`);
-    btn?.classList.add("is-selected");
-}
-
 // Step nav
 nextBtn?.addEventListener('click', () => {
     if (step === 1) {
-        if (!validateZip() || !requireField('zip')) return;
+        if (!validateStep(1)) return;
         showStep(2);
     } else if (step === 2) {
-        if (!requireField('size')) return;
+        if (!validateStep(2)) return;
         showStep(3);
     }
 });
 
 toStep4?.addEventListener('click', () => {
-    if (!requireField('debris')) return;
+    if (!validateStep(3)) return;
     showStep(4);
     buildSummary();
 });
 
 _qSA("[data-prev]").forEach(btn => btn.addEventListener('click', () => {
+    clearWizardError();
     showStep(Math.max(1, step - 1));
 }));
 
 // ZIP live check
-_qS("#zip")?.addEventListener('input', validateZip);
-
-// Size buttons
-_qSA(".sizeBtn").forEach(btn => {
-    btn.addEventListener('click', () => {
-        const val = btn.getAttribute('data-value');
-        _qS("#size").value = val;
-        _qSA(".sizeBtn").forEach(b => b.classList.remove("is-selected"));
-        btn.classList.add("is-selected");
-        showStep(3);
-    });
+_qS("#zip")?.addEventListener('input', () => {
+    const zipEl = _qS("#zip");
+    if (zipEl?.checkValidity()) clearWizardError();
+    validateZip();
 });
 
-// Debris buttons
-_qSA(".debrisBtn").forEach(btn => {
-    btn.addEventListener('click', () => {
-        setDebris(btn.getAttribute('data-value'));
+// Native radio change listeners (no auto-advance on step 2 so arrow-key users can inspect options)
+[...getRadioGroup("size"), ...getRadioGroup("debris")].forEach(radio => {
+    radio.addEventListener('change', () => {
+        clearWizardError();
+        if (step === 4) buildSummary();
+        saveProgress();
     });
 });
 
@@ -240,8 +338,9 @@ _qSA("[data-size-pick]").forEach(btn => {
         document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         showStep(1);
         setTimeout(() => {
-            showStep(2);
-            _qS("#size").value = val;
+            setSelectedRadio("size", val);
+            saveProgress();
+            clearWizardError();
             showStep(3);
         }, 450);
     });
@@ -250,9 +349,9 @@ _qSA("[data-size-pick]").forEach(btn => {
 _qS("#select20")?.addEventListener('click', () => {
     const val = _qS("#select20")?.dataset.size || "14";
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showStep(2);
-    const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
+    setSelectedRadio("size", val);
+    saveProgress();
+    clearWizardError();
     showStep(3);
 });
 
@@ -260,8 +359,8 @@ _qS("#select20")?.addEventListener('click', () => {
 function saveProgress() {
     const data = {
         zip: _qS("#zip")?.value || "",
-        size: _qS("#size")?.value || "",
-        debris: _qS("#debris")?.value || "",
+        size: getSelectedRadio("size"),
+        debris: getSelectedRadio("debris"),
         date: _qS("#date")?.value || "",
         placement: _qS("#placement")?.value || "",
         name: _qS("#name")?.value || "",
@@ -284,8 +383,8 @@ function loadProgress() {
         }
         const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
         set("#zip", data.zip);
-        set("#size", data.size);
-        if (data.debris) setDebris(data.debris);
+        if (data.size) setSelectedRadio("size", data.size);
+        if (data.debris) setSelectedRadio("debris", data.debris);
         set("#date", data.date);
         set("#placement", data.placement);
         set("#name", data.name);
@@ -296,7 +395,7 @@ function loadProgress() {
 }
 
 // Keep summary updated and save progress
-["zip", "size", "debris", "date", "placement", "name", "phone", "notes"].forEach(id => {
+["zip", "date", "placement", "name", "phone", "notes"].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     ['input', 'change'].forEach(evt => {
@@ -328,10 +427,36 @@ _qS("#copyBtn")?.addEventListener('click', async () => {
 // Submit -> prefer SMS (mobile) else email
 form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!requireField('zip') || !requireField('size') || !requireField('debris')) {
-        showStep(1);
+    if (step === 1) {
+        if (!validateStep(1)) return;
+        showStep(2);
         return;
     }
+    if (step === 2) {
+        if (!validateStep(2)) return;
+        showStep(3);
+        return;
+    }
+    if (step === 3) {
+        if (!validateStep(3)) return;
+        showStep(4);
+        buildSummary();
+        return;
+    }
+    for (const reqStep of [1, 2, 3]) {
+        const zipEl = _qS("#zip");
+        const isStepValid = reqStep === 1
+            ? Boolean(zipEl && (zipEl.value = zipEl.value.trim(), zipEl.checkValidity()))
+            : reqStep === 2
+                ? Boolean(getRadioGroup("size")[0]?.checkValidity())
+                : Boolean(getRadioGroup("debris")[0]?.checkValidity());
+        if (!isStepValid) {
+            showStep(reqStep);
+            validateStep(reqStep);
+            return;
+        }
+    }
+    clearWizardError();
     const summary = buildSummary();
     const msg = `Big Bros Dumpster Quote Request\n${summary}`;
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -349,6 +474,7 @@ form?.addEventListener('submit', (e) => {
 document.getElementById('langBtn')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
+    updateWizardA11y();
     validateZip();
     if (step === 4) buildSummary();
 });
@@ -356,6 +482,7 @@ document.getElementById('langBtn')?.addEventListener('click', () => {
 document.getElementById('langBtnMobile')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en';
     applyLang();
+    updateWizardA11y();
     validateZip();
     if (step === 4) buildSummary();
 });
