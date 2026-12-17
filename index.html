@@ -108,7 +108,7 @@
         "name": "How long can I keep the dumpster?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Most people keep it a few days to a week — it's included in the flat rate. Need longer? Tell us your timeline and we'll make it work."
+          "text": "Most people keep it a few days to a week — it's included in the flat rate. Need longer? Request a rental extension online or tell us your timeline and we'll make it work."
         }
       },
       {
@@ -198,6 +198,7 @@
           <a class="hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
           <a class="hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
           <a class="hover:text-ink" href="/cleanouts">Cleanouts</a>
+          <a class="hover:text-ink" href="/pickup" data-i18n="nav.pickup">Pickup &amp; swap</a>
           <div class="relative group">
             <button class="hover:text-ink flex items-center gap-1">
               <span>Fresno / Clovis</span>
@@ -228,6 +229,7 @@
           <a class="block py-3 hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
           <a class="block py-3 hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
           <a class="block py-3 hover:text-ink" href="/cleanouts">Cleanouts</a>
+          <a class="block py-3 hover:text-ink" href="/pickup" data-i18n="nav.pickup">Pickup &amp; swap</a>
           <a class="block py-3 hover:text-ink" href="/fresno">Fresno</a>
           <a class="block py-3 hover:text-ink" href="/clovis">Clovis</a>
           <a class="block py-3 hover:text-ink" href="#area" data-i18n="nav.area">Service area</a>
@@ -400,8 +402,8 @@
         <div class="process-step">
           <span class="process-number">04</span>
           <h3 class="font-display text-xl font-semibold mt-3" data-i18n="process.s4">Pickup</h3>
-          <p class="text-stone text-sm mt-2" data-i18n="process.s4b">Text us when you're ready. We schedule pickup and
-            handle disposal.</p>
+          <p class="text-stone text-sm mt-2" data-i18n="process.s4b">Schedule pickup online or text us when you're ready. We haul it away within 24 hours.</p>
+          <a href="/pickup" class="inline-block text-sm font-semibold text-orange-deep hover:underline mt-2" data-i18n="process.s4Link">Schedule pickup online →</a>
         </div>
       </div>
     </section>
@@ -930,8 +932,10 @@
             <span data-i18n="faq.q1">How long can I keep the dumpster?</span>
             <span class="faq-toggle" aria-hidden="true">+</span>
           </summary>
-          <div class="mt-3 text-stone" data-i18n="faq.a1">Most people keep it a few days to a week — it's included in
-            the flat rate. Need longer? Tell us your timeline and we'll make it work.</div>
+          <div class="mt-3 text-stone space-y-2">
+            <p data-i18n="faq.a1">Most people keep it a few days to a week — it's included in the flat rate. Need longer? Request a rental extension online or tell us your timeline and we'll make it work.</p>
+            <a href="/pickup?mode=extend" class="inline-block text-sm font-semibold text-orange-deep hover:underline" data-i18n="faq.a1Link">Extend your rental online →</a>
+          </div>
         </details>
         <details class="faq card p-5">
           <summary class="cursor-pointer flex items-center justify-between gap-4 font-display font-semibold text-lg">
@@ -978,6 +982,7 @@
         <div class="grid gap-2 text-sm text-stone">
           <a href="#sizes" class="hover:text-ink" data-i18n="nav.sizes">Sizes &amp; pricing</a>
           <a href="#pricing" class="hover:text-ink" data-i18n="nav.pricing">Quick quote</a>
+          <a href="/pickup" class="hover:text-ink" data-i18n="nav.pickup">Pickup &amp; swap</a>
           <a href="/fresno" class="hover:text-ink">Fresno</a>
           <a href="/clovis" class="hover:text-ink">Clovis</a>
           <a href="/contractors" class="hover:text-ink">Contractors</a>
