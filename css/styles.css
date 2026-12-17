@@ -380,6 +380,36 @@ button:active, a[class*="bg-"]:active {
     cursor: default;
 }
 
+.time-slot--past {
+    color: var(--stone);
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: transparent;
+}
+
+.time-slot--past:hover {
+    border-color: var(--hairline);
+}
+
+.time-slot--past:active {
+    transform: none;
+}
+
+.booking-alert {
+    width: 100%;
+    background: var(--orange-wash);
+    border-left: 4px solid var(--orange-deep);
+    border-radius: 0 0.5rem 0.5rem 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.booking-alert.hidden {
+    display: none;
+}
+
 .zip-ok {
     border-color: var(--green) !important;
     background: var(--green-wash);

@@ -346,11 +346,14 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
+let onCalendarLangChange = null;
+
 document.getElementById('langBtn')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
     if (step === 4) buildSummary();
+    onCalendarLangChange?.();
 });
 
 document.getElementById('langBtnMobile')?.addEventListener('click', () => {
@@ -358,6 +361,7 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
     applyLang();
     validateZip();
     if (step === 4) buildSummary();
+    onCalendarLangChange?.();
 });
 
 // -----------------------------
@@ -411,17 +415,73 @@ function setupCalendar() {
     const timeSlots = _qSA("#timeSlots .timeSlot");
     const bookingSizeBtns = _qSA(".bookingSizeBtn");
     const bookingDebrisSelect = _qS("#bookingDebris");
+    const bookingError = _qS("#bookingError");
     const bookNowBtn = _qS("#bookNowBtn");
     const smsModal = _qS("#smsModal");
     const qrImage = _qS("#smsQrCode");
 
     if (!calendarDays || !bookNowBtn) return; // Exit if no calendar on page
 
-    let displayedMonth = new Date();
+    const initNow = new Date();
+    let displayedMonth = new Date(initNow.getFullYear(), initNow.getMonth(), 1);
     let selectedDate = null;
     let selectedTimeSlot = null;
     let selectedSize = null;
     let selectedDebris = bookingDebrisSelect?.value || "Household Junk";
+
+    const fallbackBookingErrors = {
+        "booking.errDate": {
+            en: "Please select a date on the calendar.",
+            es: "Por favor, seleccione una fecha en el calendario."
+        },
+        "booking.errTime": {
+            en: "Please choose a delivery time slot.",
+            es: "Por favor, elija un horario de entrega."
+        },
+        "booking.errSize": {
+            en: "Please choose a dumpster size.",
+            es: "Por favor, elija el tamaño del contenedor."
+        }
+    };
+
+    function showBookingError(errKey) {
+        if (!bookingError) return;
+        const localized = (typeof i18n !== "undefined" && i18n[lang]?.[errKey])
+            || fallbackBookingErrors[errKey]?.[lang]
+            || fallbackBookingErrors[errKey]?.en
+            || "";
+        bookingError.setAttribute("data-i18n", errKey);
+        bookingError.textContent = localized;
+        bookingError.classList.remove("hidden");
+    }
+
+    function clearBookingError() {
+        if (!bookingError) return;
+        bookingError.removeAttribute("data-i18n");
+        bookingError.textContent = "";
+        bookingError.classList.add("hidden");
+    }
+
+    function updateTimeSlotAvailability() {
+        const now = new Date();
+        const isToday = Boolean(selectedDate && selectedDate.toDateString() === now.toDateString());
+        const currentHour = now.getHours();
+
+        timeSlots.forEach(slot => {
+            const rawTime = slot.getAttribute("data-time") || "";
+            const parsedHour = parseInt(rawTime.split(":")[0], 10);
+            const slotHour = parsedHour === 0 ? 24 : parsedHour;
+            const isElapsed = isToday && !Number.isNaN(slotHour) && slotHour <= currentHour;
+
+            slot.disabled = isElapsed;
+            slot.classList.toggle("time-slot--past", isElapsed);
+
+            if (isElapsed && (slot.classList.contains("is-selected") || selectedTimeSlot === (rawTime || slot.textContent))) {
+                slot.classList.remove("is-selected");
+                selectedTimeSlot = null;
+            }
+        });
+    }
 
     function getDaysInMonth(year, month) {
         return new Date(year, month + 1, 0).getDate();
@@ -483,6 +543,8 @@ function setupCalendar() {
                     selectedDate = cellDate;
                     renderCalendar();
                     updateSelectedDateLabel();
+                    updateTimeSlotAvailability();
+                    clearBookingError();
                     updateSmsLink();
                 });
             }
@@ -546,14 +608,14 @@ function setupCalendar() {
     // Month Navigation Listeners
     if (prevMonthBtn) {
         prevMonthBtn.addEventListener("click", () => {
-            displayedMonth.setMonth(displayedMonth.getMonth() - 1);
+            displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() - 1, 1);
             renderCalendar();
         });
     }
 
     if (nextMonthBtn) {
         nextMonthBtn.addEventListener("click", () => {
-            displayedMonth.setMonth(displayedMonth.getMonth() + 1);
+            displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 1);
             renderCalendar();
         });
     }
@@ -561,10 +623,11 @@ function setupCalendar() {
     // Time Slot Click Listeners
     timeSlots.forEach(slot => {
         slot.addEventListener("click", () => {
+            if (slot.disabled) return;
             timeSlots.forEach(s => s.classList.remove("is-selected"));
             slot.classList.add("is-selected");
             selectedTimeSlot = slot.getAttribute("data-time") || slot.textContent;
-            // Format time for user display if needed
+            clearBookingError();
             updateSmsLink();
         });
     });
@@ -575,6 +638,7 @@ function setupCalendar() {
             bookingSizeBtns.forEach(b => b.classList.remove("is-selected"));
             btn.classList.add("is-selected");
             selectedSize = btn.getAttribute("data-size");
+            clearBookingError();
             updateSmsLink();
         });
     });
@@ -593,24 +657,26 @@ function setupCalendar() {
         
         if (!selectedDate) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, seleccione una fecha en el calendario." : "Please select a date on the calendar.");
+            showBookingError("booking.errDate");
             calendarDays.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
 
         if (!selectedTimeSlot) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija un horario de entrega." : "Please choose a delivery time slot.");
+            showBookingError("booking.errTime");
             _qS("#timeSlots")?.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
 
         if (!selectedSize) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija el tamaño del contenedor." : "Please choose a dumpster size.");
+            showBookingError("booking.errSize");
             _qS(".bookingSizeBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
+
+        clearBookingError();
 
         if (!isMobile) {
             e.preventDefault();
@@ -618,9 +684,15 @@ function setupCalendar() {
         }
     });
 
+    onCalendarLangChange = () => {
+        renderCalendar();
+        updateSelectedDateLabel();
+    };
+
     // Initial render
     renderCalendar();
     updateSelectedDateLabel();
+    updateTimeSlotAvailability();
     updateSmsLink();
 }
 
