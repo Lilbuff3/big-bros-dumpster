@@ -286,7 +286,19 @@ const i18n = {
     "cleanouts.faq.a5": "Most cleanouts take a few days to a week. Need longer? Just ask when you book — we'll work with your timeline.",
     "cleanouts.footer.desc": "Dumpster rentals and residential cleanouts for Fresno & Clovis. Family-owned, licensed hauler, flat-rate pricing.",
     "cleanouts.ready.title": "Ready to clear it out?",
-    "cleanouts.ready.sub": "Flat-rate quote on the spot. Same-day drop across Fresno & Clovis."
+    "cleanouts.ready.sub": "Flat-rate quote on the spot. Same-day drop across Fresno & Clovis.",
+    "cleanouts.hero.zipPrompt": "Want to check your ZIP first?",
+    "cleanouts.hero.zipLink": "Open quick quote form →",
+    "cleanouts.quote.kicker": "Quick cleanout quote",
+    "cleanouts.quote.title": "Check your ZIP and flat rate",
+    "cleanouts.quote.sameDay": "Same-day available",
+    "cleanouts.quote.areaHint": "Fresno & Clovis",
+    "cleanouts.quote.size14Label": "14 yard",
+    "cleanouts.quote.size20Label": "20 yard",
+    "cleanouts.quote.size20Use": "Whole-home or estate",
+    "cleanouts.quote.cta": "Text cleanout quote",
+    "cleanouts.quote.note": "No payment needed · Reply in ~15 min",
+    "cleanouts.quote.callPrefix": "Prefer to call?"
   },
   es: {
     "top.sameDay": "Entregando hoy en Fresno y Clovis",
@@ -575,7 +587,19 @@ const i18n = {
     "cleanouts.faq.a5": "La mayoría de las limpiezas toman de unos días a una semana. ¿Necesita más tiempo? Pídalo al reservar y nos adaptamos.",
     "cleanouts.footer.desc": "Renta de contenedores y limpiezas residenciales en Fresno y Clovis. Negocio familiar, transportista autorizado, precios fijos.",
     "cleanouts.ready.title": "¿Listo para vaciarlo todo?",
-    "cleanouts.ready.sub": "Cotización de precio fijo al instante. Entrega el mismo día en Fresno y Clovis."
+    "cleanouts.ready.sub": "Cotización de precio fijo al instante. Entrega el mismo día en Fresno y Clovis.",
+    "cleanouts.hero.zipPrompt": "¿Quiere revisar su código postal primero?",
+    "cleanouts.hero.zipLink": "Abrir cotización rápida →",
+    "cleanouts.quote.kicker": "Cotización rápida de limpieza",
+    "cleanouts.quote.title": "Revise su código postal y precio fijo",
+    "cleanouts.quote.sameDay": "Disponible hoy",
+    "cleanouts.quote.areaHint": "Fresno y Clovis",
+    "cleanouts.quote.size14Label": "14 yardas",
+    "cleanouts.quote.size20Label": "20 yardas",
+    "cleanouts.quote.size20Use": "Casa completa o herencia",
+    "cleanouts.quote.cta": "Enviar cotización por texto",
+    "cleanouts.quote.note": "Sin pago ahora · Respuesta en ~15 min",
+    "cleanouts.quote.callPrefix": "¿Prefiere llamar?"
   }
 };
 

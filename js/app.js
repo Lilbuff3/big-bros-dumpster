@@ -15,18 +15,60 @@ const BUSINESS = {
 const _qS = (sel, root = document) => root.querySelector(sel);
 const _qSA = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-function setBusinessLinks() {
-    const phoneText = BUSINESS.phoneDisplay;
-    const tel = `tel:${BUSINESS.phoneTel}`;
-    const sms = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent('Hi Big Bros — I need a dumpster quote. ZIP: ')}`;
+const DEFAULT_SMS_BODY = "Hi Big Bros, I need a dumpster quote. ZIP: ";
 
-    ["topPhone", "callCta", "callSide", "callSticky", "modalCall"].forEach(id => {
+function buildSmsHref(body) {
+    return `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(body || DEFAULT_SMS_BODY)}`;
+}
+
+function extractSmsBodyFromHref(href) {
+    if (!href || !href.startsWith('sms:')) return null;
+    const match = href.match(/[?&]body=([^#]*)/i);
+    if (!match) return null;
+    try {
+        return decodeURIComponent(match[1]);
+    } catch (e) {
+        return match[1];
+    }
+}
+
+function getSmsBodyForLink(link) {
+    if (!link) return DEFAULT_SMS_BODY;
+    const dataBody = link.getAttribute('data-sms-body');
+    if (dataBody) return dataBody;
+    const hrefBody = extractSmsBodyFromHref(link.getAttribute('href') || '');
+    if (hrefBody) return hrefBody;
+    return DEFAULT_SMS_BODY;
+}
+
+function updateSmsQr(body) {
+    const qrImage = _qS("#smsQrCode");
+    if (!qrImage) return;
+    const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${body || DEFAULT_SMS_BODY}`);
+    qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+    qrImage.classList.remove('hidden');
+}
+
+function setBusinessLinks() {
+    const tel = `tel:${BUSINESS.phoneTel}`;
+
+    ["topPhone", "callCta", "callSide", "callSticky"].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.href = tel; }
     });
-    ["textCta", "textSide", "textSticky", "modalText"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) { el.href = sms; }
+    const smsTargets = new Set([
+        ...["textCta", "textCta2", "textSide", "textSticky"].map(id => document.getElementById(id)).filter(Boolean),
+        ..._qSA('[data-sms-body]')
+    ]);
+    smsTargets.forEach(el => {
+        if (el.id === 'bookNowBtn') return;
+        const dataBody = el.getAttribute('data-sms-body');
+        const existingHref = el.getAttribute('href') || '';
+        if (dataBody) {
+            el.href = buildSmsHref(dataBody);
+        } else if (!existingHref.startsWith('sms:') || !/[?&]body=/i.test(existingHref)) {
+            el.href = buildSmsHref(DEFAULT_SMS_BODY);
+        }
     });
     // Google review links: id (legacy) or data-review-link (multiple per page)
     _qSA('#googleReviewBtn, [data-review-link]').forEach(el => { el.href = BUSINESS.googleReviewUrl; });
@@ -49,28 +91,36 @@ if (menuBtn && mobileMenu) {
 }
 
 // -----------------------------
-// Quote modal
+// Direct quote scroll & anchor guard
 // -----------------------------
-const quoteModal = _qS("#quoteModal");
-function openModal() { quoteModal?.classList.remove("hidden"); }
-function closeModal() { quoteModal?.classList.add("hidden"); }
-
-_qS("#openQuote")?.addEventListener("click", openModal);
-_qS("#openQuoteMobile")?.addEventListener("click", openModal);
-_qS("#quoteSticky")?.addEventListener("click", openModal);
-_qSA('[data-close]', quoteModal || document).forEach(el => el.addEventListener('click', closeModal));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
-_qS("#modalGo")?.addEventListener("click", () => {
-    closeModal();
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function scrollToPricing(e) {
+    const pricingEl = document.getElementById('pricing');
+    if (!pricingEl) {
+        if (e) e.preventDefault();
+        window.location.href = '/#pricing';
+        return;
+    }
+    if (e) e.preventDefault();
+    pricingEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => document.getElementById('zip')?.focus(), 450);
+}
+
+["openQuote", "openQuoteMobile", "quoteSticky", "scrollQuote"].forEach(id => {
+    document.getElementById(id)?.addEventListener("click", scrollToPricing);
 });
 
-// Scroll quote
-_qS("#scrollQuote")?.addEventListener("click", () => {
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => document.getElementById('zip')?.focus(), 450);
-});
+function guardSectionAnchors() {
+    _qSA('a[href="#pricing"], a[href="#area"], a[href="#booking"]').forEach(link => {
+        const href = link.getAttribute('href');
+        if (!href || !href.startsWith('#')) return;
+        const targetId = href.slice(1);
+        if (!document.getElementById(targetId)) {
+            link.setAttribute('href', `/#${targetId}`);
+        } else if (targetId === 'pricing' && link.id !== 'scrollQuote') {
+            link.addEventListener('click', scrollToPricing);
+        }
+    });
+}
 
 // -----------------------------
 // Quote wizard
@@ -361,33 +411,96 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
 });
 
 // -----------------------------
+// Cleanouts Inline Quick Quote
+// -----------------------------
+function setupCleanoutQuickQuote() {
+    const card = _qS("#cleanoutQuickQuote");
+    if (!card) return;
+
+    const zipInput = _qS("#zip");
+    const sizeInput = _qS("#cleanoutSize");
+    const sizeBtns = _qSA("[data-cleanout-size]", card);
+    const submitLink = _qS("#cleanoutQuoteSubmit", card);
+
+    const priceBySize = { "14": "$399 flat", "20": "$499 flat" };
+
+    function getSelectedSize() {
+        return sizeInput?.value || "14";
+    }
+
+    function updateCleanoutSms() {
+        if (!submitLink) return;
+        const size = getSelectedSize();
+        const price = priceBySize[size] || "$399 flat";
+        const zip = String(zipInput?.value || "").trim();
+        const body = `Hi Big Bros, I need a ${size}-yard cleanout dumpster (${price}). ZIP: ${zip}`;
+        submitLink.setAttribute('data-sms-body', body);
+        submitLink.href = buildSmsHref(body);
+    }
+
+    sizeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-cleanout-size') || "14";
+            if (sizeInput) sizeInput.value = val;
+            sizeBtns.forEach(b => {
+                const selected = b === btn;
+                b.classList.toggle('is-selected', selected);
+                b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+            updateCleanoutSms();
+        });
+    });
+
+    zipInput?.addEventListener('input', updateCleanoutSms);
+
+    submitLink?.addEventListener('click', (e) => {
+        const zip = String(zipInput?.value || "").trim();
+        if (zip.length > 0 && !/^\d{5}$/.test(zip)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            validateZip();
+            zipInput?.focus();
+            return;
+        }
+        updateCleanoutSms();
+    });
+
+    updateCleanoutSms();
+}
+
+// -----------------------------
 // SMS Feature Logic
 // -----------------------------
 function setupSmsFeature() {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
+    const smsLinks = Array.from(new Set(
+        _qSA('#textCtaHero, #fabSms, #textSticky, #textCta, #textCta2, #textSide, #mobileQuoteCta, [data-sms-body], a[href^="sms:"]')
+    )).filter(link => link && link.id !== 'bookNowBtn');
     const smsModal = _qS("#smsModal");
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
-    
-    const smsBody = encodeURIComponent("Hi Big Bros, I need a dumpster quote. ZIP: ");
-    const smsHref = `sms:${BUSINESS.smsNumber}?&body=${smsBody}`;
-    
-    // Set QR code (using api.qrserver.com)
+
+    // Set initial QR code from page hero CTA or default
     if (qrImage && !qrImage.dataset.customSms) {
-        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:Hi Big Bros, I need a dumpster quote. ZIP: `);
-        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-        qrImage.classList.remove('hidden');
+        const defaultLink = _qS("#textCtaHero") || smsLinks[0];
+        updateSmsQr(getSmsBodyForLink(defaultLink));
     }
 
     smsLinks.forEach(link => {
         if (!link) return;
-        
+
         if (isMobile) {
-            link.href = smsHref;
+            const dataBody = link.getAttribute('data-sms-body');
+            const existingHref = link.getAttribute('href') || '';
+            if (dataBody) {
+                link.href = buildSmsHref(dataBody);
+            } else if (!existingHref.startsWith('sms:') || !/[?&]body=/i.test(existingHref)) {
+                link.href = buildSmsHref(getSmsBodyForLink(link));
+            }
         } else {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
+                updateSmsQr(getSmsBodyForLink(link));
                 smsModal?.classList.remove('hidden');
             });
         }
@@ -396,6 +509,9 @@ function setupSmsFeature() {
     closeBtn?.addEventListener('click', () => smsModal?.classList.add('hidden'));
     smsModal?.addEventListener('click', (e) => {
         if (e.target === smsModal) smsModal.classList.add('hidden');
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') smsModal?.classList.add('hidden');
     });
 }
 
@@ -651,8 +767,10 @@ const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 applyLang();
 showStep(1);
+guardSectionAnchors();
 setBusinessLinks();
 loadProgress();
+setupCleanoutQuickQuote();
 setupSmsFeature();
 setupCalendar();
 setupScrollReveal();

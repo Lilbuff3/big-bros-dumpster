@@ -306,8 +306,8 @@
 
         <!-- Hero CTA: Hidden on mobile since sticky footer handles it -->
         <div class="hidden sm:flex flex-col sm:flex-row gap-4 pt-2">
-          <a id="textCtaHero" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20dumpster%20quote.%20ZIP%3A%20"
-            class="btn-primary text-lg focus-ring" data-i18n="hero.textQuote">Text us for a quote</a>
+          <a id="textCtaHero" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20dumpster%20quote%20in%20Clovis.%20ZIP%3A%20"
+            class="btn-primary text-lg focus-ring" data-i18n="hero.textQuote" data-sms-body="Hi Big Bros, I need a dumpster quote in Clovis. ZIP: ">Text us for a quote</a>
         </div>
 
         <!-- Badges: Hidden on mobile -->
@@ -605,9 +605,9 @@
         <div class="border border-hairline bg-card p-6 text-center space-y-4">
           <p class="text-stone">Tell us what you need and we'll text back with availability and the best deal.</p>
           <a id="mobileQuoteCta"
-            href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20dumpster%20quote.%20ZIP%3A%20"
+            href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20dumpster%20quote%20in%20Clovis.%20ZIP%3A%20"
             class="block w-full bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
-            data-i18n="booking.mobileQuote">Text for a quick quote</a>
+            data-i18n="booking.mobileQuote" data-sms-body="Hi Big Bros, I need a dumpster quote in Clovis. ZIP: ">Text for a quick quote</a>
           <p class="kicker--muted">No payment needed • Instant reply</p>
         </div>
       </div>
@@ -944,9 +944,9 @@
                   <a id="callSide" href="tel:+15594958034"
                     class="bg-card border border-hairline text-white py-3 text-center font-display font-semibold hover:bg-[var(--orange)] transition focus-ring"
                     data-i18n="cta.call">Call us</a>
-                  <a id="textSide" href="sms:+15594958034"
+                  <a id="textSide" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20dumpster%20quote%20in%20Clovis.%20ZIP%3A%20"
                     class="rounded-md border border-hairline py-3 text-center font-display font-semibold hover:border-[var(--orange)] hover:text-orange-deep transition focus-ring"
-                    data-i18n="cta.text">Text us</a>
+                    data-i18n="cta.text" data-sms-body="Hi Big Bros, I need a dumpster quote in Clovis. ZIP: ">Text us</a>
                 </div>
               </div>
             </aside>
@@ -1081,8 +1081,8 @@
     <div class="max-w-7xl mx-auto px-4 py-3 grid grid-cols-3 gap-2">
       <a id="callSticky" href="tel:+15594958034" class="btn-primary text-center text-sm py-3 px-2"
         data-i18n="modal.call">Call</a>
-      <a id="textSticky" href="#" class="btn-ghost text-center text-sm py-3 px-2 bg-card"
-        data-i18n="modal.text">Text</a>
+      <a id="textSticky" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20dumpster%20quote%20in%20Clovis.%20ZIP%3A%20" class="btn-ghost text-center text-sm py-3 px-2 bg-card"
+        data-i18n="modal.text" data-sms-body="Hi Big Bros, I need a dumpster quote in Clovis. ZIP: ">Text</a>
       <button id="quoteSticky" class="btn-ghost text-center text-sm py-3 px-2 bg-card" data-i18n="nav.quote">Get a quote</button>
     </div>
   </div>
@@ -1120,26 +1120,8 @@
     </div>
   </div>
 
-  <!-- Quote Modal (quick jump) -->
-  <div id="quoteModal" class="hidden fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="absolute inset-0 bg-ink/40 backdrop-blur-sm" data-close></div>
-    <div class="absolute inset-x-0 top-10 sm:top-16 mx-auto max-w-2xl px-4">
-      <div class="card shadow-warm-lg overflow-hidden">
-        <div class="flex items-center justify-between p-4 border-b border-hairline">
-          <div id="modalTitle" class="kicker--muted" data-i18n="modal.title">Jump to the quote form</div>
-          <button class="btn-ghost text-sm py-2 px-3" data-close>Close</button>
-        </div>
-        <div class="p-5">
-          <p class="text-stone" data-i18n="modal.body">We'll take you to the quick quote form. Prefer a person? Call or text and we'll handle it.</p>
-          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button id="modalGo" class="btn-primary" data-i18n="modal.go">Go to form</button>
-            <a id="modalCall" href="tel:+15594958034" class="btn-ghost text-center" data-i18n="modal.call">Call</a>
-            <a id="modalText" href="#" class="btn-ghost text-center" data-i18n="modal.text">Text</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+
+</div>
 
   <script src="js/i18n.js" defer></script>
   <script src="js/app.js" defer></script>

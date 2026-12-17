@@ -212,7 +212,7 @@
         <div class="hidden lg:flex items-center gap-8 text-sm font-medium text-stone">
           <a class="hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
           <a class="hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
-          <a class="hover:text-ink" href="/cleanouts">Cleanouts</a>
+          <a aria-current="page" class="text-ink font-semibold border-b-2 border-[var(--orange)] pb-0.5" href="/cleanouts">Cleanouts</a>
           <div class="relative group">
             <button class="hover:text-ink flex items-center gap-1">
               <span>Fresno / Clovis</span>
@@ -245,7 +245,7 @@
           <a class="block py-3 hover:text-ink" href="/cleanouts">Cleanouts</a>
           <a class="block py-3 hover:text-ink" href="/fresno">Fresno</a>
           <a class="block py-3 hover:text-ink" href="/clovis">Clovis</a>
-          <a class="block py-3 hover:text-ink" href="#area" data-i18n="nav.area">Service area</a>
+          <a class="block py-3 hover:text-ink" href="/#area" data-i18n="nav.area">Service area</a>
           <a class="block py-3 hover:text-ink" href="#faq" data-i18n="nav.faq">FAQ</a>
           <button id="langBtnMobile"
             class="text-xs font-semibold rounded-lg border border-hairline text-stone px-3 py-2 text-left w-fit hover:border-orange hover:text-orange-deep transition-colors"
@@ -275,13 +275,20 @@
         <p class="text-lg sm:text-xl text-stone max-w-2xl leading-relaxed" data-i18n="cleanouts.hero.sub">Estate, garage, attic, and whole-home cleanouts in Fresno &amp; Clovis. One flat price covers mattresses, appliances, and furniture — no per-item surcharges.</p>
 
         <div class="hidden sm:flex flex-col sm:flex-row gap-4 pt-2">
-          <a href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20cleanout%20dumpster.%20ZIP%3A%20"
+          <a id="textCtaHero" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20cleanout%20dumpster.%20ZIP%3A%20"
+            data-sms-body="Hi Big Bros, I need a cleanout dumpster. ZIP: "
             class="btn-primary text-lg focus-ring" data-i18n="hero.textQuote">Text us for a quote</a>
           <a href="tel:+15594958034" class="btn-ghost text-lg focus-ring">
             <span data-i18n="top.dispatchLine">Talk to a real person:</span> <span class="price ml-1">(559)
               495‑8034</span>
           </a>
         </div>
+
+        <p class="hidden sm:block text-sm text-stone">
+          <span data-i18n="cleanouts.hero.zipPrompt">Want to check your ZIP first?</span>
+          <a id="scrollQuote" href="#pricing" class="text-orange-deep hover:underline underline-offset-4 font-medium ml-1"
+            data-i18n="cleanouts.hero.zipLink">Open quick quote form →</a>
+        </p>
 
         <div class="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
           <div class="rounded-xl border border-hairline bg-card p-4">
@@ -301,20 +308,61 @@
         <p class="kicker--muted hidden sm:block pt-2" data-i18n="hero.disclaimer">Every price is confirmed in writing before we roll out.</p>
       </div>
 
-      <div class="hidden lg:block lg:col-span-5 relative">
-        <div class="rounded-2xl aspect-[4/5] bg-card border border-hairline overflow-hidden relative">
-          <img src="images/hero-dumpster.webp" alt="Big Bros dumpster rental dropped for a residential cleanout in Fresno"
-            class="w-full h-full object-cover" loading="eager" width="1024" height="1024" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-
-          <div class="absolute bottom-5 left-5 right-5 glass p-4">
-            <div class="flex items-start justify-between gap-4">
-              <div>
-                <div class="kicker" data-i18n="cleanouts.card.common">Most common</div>
-                <div class="font-display font-semibold text-xl" data-i18n="cleanouts.card.title14">14-yard cleanout</div>
-                <div class="text-stone text-sm" data-i18n="cleanouts.card.use14">Garage, attic, single room</div>
+      <div id="pricing" class="lg:col-span-5 scroll-mt-24">
+        <div id="cleanoutQuickQuote" class="card p-6 sm:p-7 flex flex-col justify-between gap-5">
+          <div class="space-y-5">
+            <div>
+              <div class="kicker mb-1.5" data-i18n="cleanouts.quote.kicker">Quick cleanout quote</div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-display text-xl sm:text-2xl font-semibold tracking-tight text-ink"
+                  data-i18n="cleanouts.quote.title">Check your ZIP and flat rate</h2>
+                <span class="chip chip--green text-xs py-1 px-2.5"><span class="dot"></span><span
+                    data-i18n="cleanouts.quote.sameDay">Same-day available</span></span>
               </div>
             </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="zip" class="text-xs font-semibold text-ink" data-i18n="quote.zipLabel">Delivery ZIP code</label>
+                <span class="text-xs text-stone" data-i18n="cleanouts.quote.areaHint">Fresno &amp; Clovis</span>
+              </div>
+              <input id="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="93720"
+                class="input font-medium" />
+              <div id="zipStatus" class="hidden mt-3 rounded-lg border p-3 text-sm" role="status" aria-live="polite"></div>
+            </div>
+
+            <input type="hidden" id="cleanoutSize" value="14" />
+            <div class="grid grid-cols-2 gap-3" role="group" aria-label="Dumpster size">
+              <button type="button" data-cleanout-size="14" aria-pressed="true"
+                class="is-selected text-left rounded-xl border border-hairline bg-card text-stone hover:border-[var(--orange)] p-4 transition-colors focus-ring">
+                <div class="text-xs font-bold mb-1" data-i18n="cleanouts.quote.size14Label">14 yard</div>
+                <div class="price text-lg text-ink leading-tight mb-1">$399 <span class="font-sans text-sm font-semibold"
+                    data-i18n="pricing.flat">flat</span></div>
+                <div class="text-xs text-stone leading-snug" data-i18n="cleanouts.card.use14">Garage, attic, single room</div>
+              </button>
+              <button type="button" data-cleanout-size="20" aria-pressed="false"
+                class="text-left rounded-xl border border-hairline bg-card text-stone hover:border-[var(--orange)] p-4 transition-colors focus-ring">
+                <div class="text-xs font-bold mb-1" data-i18n="cleanouts.quote.size20Label">20 yard</div>
+                <div class="price text-lg text-ink leading-tight mb-1">$499 <span class="font-sans text-sm font-semibold"
+                    data-i18n="pricing.flat">flat</span></div>
+                <div class="text-xs text-stone leading-snug" data-i18n="cleanouts.quote.size20Use">Whole-home or estate</div>
+              </button>
+            </div>
+
+            <p class="text-xs text-stone leading-relaxed" data-i18n="pricing.protect">Includes up to 1 ton. Dirt, concrete, and roofing are quoted up front.</p>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <a id="cleanoutQuoteSubmit"
+              href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%2014-yard%20cleanout%20dumpster%20(%24399%20flat).%20ZIP%3A%20"
+              data-sms-body="Hi Big Bros, I need a 14-yard cleanout dumpster ($399 flat). ZIP: "
+              class="btn-primary block w-full text-center text-sm py-3.5 px-6 focus-ring"
+              data-i18n="cleanouts.quote.cta">Text cleanout quote</a>
+            <p class="text-center text-xs text-stone" data-i18n="cleanouts.quote.note">No payment needed · Reply in ~15 min</p>
+            <p class="text-center text-xs text-stone">
+              <span data-i18n="cleanouts.quote.callPrefix">Prefer to call?</span>
+              <a href="tel:+15594958034" class="price text-ink hover:text-orange-deep underline underline-offset-2 ml-1">(559) 495‑8034</a>
+            </p>
           </div>
         </div>
       </div>
@@ -487,6 +535,7 @@
           </div>
 
           <a href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%2014%20yard%20for%20a%20cleanout.%20ZIP%3A%20"
+            data-sms-body="Hi Big Bros, I need a 14 yard for a cleanout. ZIP: "
             class="w-full py-3 border border-hairline hover:border-orange hover:text-orange-deep transition font-display font-semibold text-center" data-i18n="cleanouts.sizes.book14">Book the 14 yard</a>
         </article>
 
@@ -521,6 +570,7 @@
           </div>
 
           <a href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%2020%20yard%20for%20a%20cleanout.%20ZIP%3A%20"
+            data-sms-body="Hi Big Bros, I need a 20 yard for a cleanout. ZIP: "
             class="w-full py-3 border border-hairline hover:border-orange hover:text-orange-deep transition font-display font-semibold text-center" data-i18n="cleanouts.sizes.book20">Book the 20 yard</a>
         </article>
       </div>
@@ -566,6 +616,7 @@
           <a href="tel:+15594958034" id="callSide"
             class="border border-hairline text-ink px-5 py-4 font-display font-semibold hover:border-[var(--orange)] hover:text-orange-deep transition focus-ring" data-i18n="modal.call">Call</a>
           <a href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20cleanout%20dumpster.%20ZIP%3A%20" id="textSide"
+            data-sms-body="Hi Big Bros, I need a cleanout dumpster. ZIP: "
             class="bg-[var(--orange)] text-white px-5 py-4 font-display font-semibold hover:bg-[var(--orange-deep)] transition focus-ring" data-i18n="modal.text">Text</a>
         </div>
       </div>
@@ -629,9 +680,11 @@
     <div class="max-w-7xl mx-auto px-4 py-3 grid grid-cols-3 gap-2">
       <a id="callSticky" href="tel:+15594958034" class="btn-primary text-center text-sm py-3 px-2"
         data-i18n="modal.call">Call</a>
-      <a id="textSticky" href="#" class="btn-ghost text-center text-sm py-3 px-2 bg-card"
+      <a id="textSticky" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20cleanout%20dumpster.%20ZIP%3A%20"
+        data-sms-body="Hi Big Bros, I need a cleanout dumpster. ZIP: "
+        class="btn-ghost text-center text-sm py-3 px-2 bg-card"
         data-i18n="modal.text">Text</a>
-      <a href="/#pricing" class="btn-ghost text-center text-sm py-3 px-2 bg-card" data-i18n="nav.quote">Get a quote</a>
+      <button id="quoteSticky" class="btn-ghost text-center text-sm py-3 px-2 bg-card" data-i18n="nav.quote">Get a quote</button>
     </div>
   </div>
 
@@ -663,27 +716,6 @@
         <div class="pt-4 border-t border-hairline">
           <p class="text-sm text-stone mb-2">Or text manually to</p>
           <div class="price text-2xl">(559) 495‑8034</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Quote Modal (quick jump) -->
-  <div id="quoteModal" class="hidden fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="absolute inset-0 bg-ink/40 backdrop-blur-sm" data-close></div>
-    <div class="absolute inset-x-0 top-10 sm:top-16 mx-auto max-w-2xl px-4">
-      <div class="card shadow-warm-lg overflow-hidden">
-        <div class="flex items-center justify-between p-4 border-b border-hairline">
-          <div id="modalTitle" class="kicker--muted" data-i18n="modal.title">Jump to the quote form</div>
-          <button class="btn-ghost text-sm py-2 px-3" data-close>Close</button>
-        </div>
-        <div class="p-5">
-          <p class="text-stone" data-i18n="modal.body">We'll take you to the quick quote form. Prefer a person? Call or text and we'll handle it.</p>
-          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button id="modalGo" class="btn-primary" data-i18n="modal.go">Go to form</button>
-            <a id="modalCall" href="tel:+15594958034" class="btn-ghost text-center" data-i18n="modal.call">Call</a>
-            <a id="modalText" href="#" class="btn-ghost text-center" data-i18n="modal.text">Text</a>
-          </div>
         </div>
       </div>
     </div>
