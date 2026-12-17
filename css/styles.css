@@ -4,6 +4,7 @@
     --ink: var(--color-ink, #1F2A22);
     --stone: var(--color-stone, #66716A);
     --hairline: var(--color-hairline, #DEE3D6);
+    --input-border: var(--color-input-border, #757F78);
     --orange: var(--color-orange, #B9713F);
     --orange-deep: var(--color-orange-deep, #96582E);
     --orange-wash: var(--color-orange-wash, #F3E6D8);
@@ -138,8 +139,25 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
-.focus-ring:focus {
-    outline: 2px solid var(--orange);
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+.focus-ring:focus-visible {
+    outline: 2px solid var(--orange-deep);
+    outline-offset: 2px;
+}
+
+.band-forest a:focus-visible,
+.band-forest button:focus-visible,
+.band-forest input:focus-visible,
+.band-forest select:focus-visible,
+.band-forest textarea:focus-visible,
+.band-forest summary:focus-visible,
+.band-forest .focus-ring:focus-visible {
+    outline: 2px solid #E8C9A6;
     outline-offset: 2px;
 }
 
@@ -300,7 +318,7 @@ button:active, a[class*="bg-"]:active {
 /* ─── Form inputs ─── */
 .input {
     background: #fff;
-    border: 1px solid var(--hairline);
+    border: 1px solid var(--input-border);
     border-radius: 12px;
     color: var(--ink);
     padding: 0.75rem 1rem;
@@ -313,7 +331,6 @@ button:active, a[class*="bg-"]:active {
 }
 
 .input:focus {
-    outline: none;
     border-color: var(--orange);
     box-shadow: 0 0 0 3px var(--orange-wash);
 }

@@ -38,13 +38,72 @@ function setBusinessLinks() {
 const menuBtn = _qS("#menuBtn");
 const mobileMenu = _qS("#mobileMenu");
 if (menuBtn && mobileMenu) {
+    const closeMobileMenu = (returnFocus = false) => {
+        if (mobileMenu.classList.contains("hidden")) return;
+        mobileMenu.classList.add("hidden");
+        menuBtn.setAttribute("aria-expanded", "false");
+        if (returnFocus) menuBtn.focus();
+    };
+
     menuBtn.addEventListener("click", () => {
         const open = mobileMenu.classList.toggle("hidden") === false;
         menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
     });
-    // Close on link tap
+
+    // Close on link or button tap
     _qSA("a,button", mobileMenu).forEach(el => {
-        el.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+        el.addEventListener("click", () => closeMobileMenu(false));
+    });
+
+    // Close on Escape and return focus to trigger
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMobileMenu(true);
+    });
+}
+
+// -----------------------------
+// Shared disclosure menus (desktop nav dropdowns)
+// -----------------------------
+function setupDisclosures() {
+    const disclosures = _qSA("[data-disclosure]");
+    disclosures.forEach(container => {
+        const trigger = _qS("[data-disclosure-trigger]", container);
+        const panelId = trigger?.getAttribute("aria-controls");
+        const panel = (panelId && document.getElementById(panelId)) || _qS("[data-disclosure-panel]", container);
+        if (!trigger || !panel) return;
+
+        const isOpen = () => !panel.classList.contains("hidden");
+        const setOpen = (open) => {
+            panel.classList.toggle("hidden", !open);
+            trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        };
+
+        trigger.addEventListener("click", () => {
+            setOpen(!isOpen());
+        });
+
+        _qSA("a,button", panel).forEach(el => {
+            el.addEventListener("click", () => setOpen(false));
+        });
+
+        document.addEventListener("click", (e) => {
+            if (isOpen() && !container.contains(e.target)) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && isOpen()) {
+                setOpen(false);
+                trigger.focus();
+            }
+        });
+
+        container.addEventListener("focusout", (e) => {
+            if (isOpen() && e.relatedTarget && !container.contains(e.relatedTarget)) {
+                setOpen(false);
+            }
+        });
     });
 }
 
@@ -655,5 +714,6 @@ setBusinessLinks();
 loadProgress();
 setupSmsFeature();
 setupCalendar();
+setupDisclosures();
 setupScrollReveal();
 
