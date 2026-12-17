@@ -318,6 +318,10 @@ button:active, a[class*="bg-"]:active {
     box-shadow: 0 0 0 3px var(--orange-wash);
 }
 
+.input--search {
+    padding: 0.95rem 1rem 0.95rem 3rem;
+}
+
 /* ─── Pull quote (single large review) ─── */
 .pull-quote {
     font-family: "Bricolage Grotesque", Outfit, sans-serif;
@@ -628,3 +632,52 @@ nav a:hover::after {
     border-radius: 999px;
     padding: 2px 8px;
 }
+
+/* ─── Disposal guide filter chips & status badges ─── */
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--stone);
+    cursor: pointer;
+}
+
+.filter-chip:hover {
+    border-color: var(--orange);
+    color: var(--ink);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.status-badge--included {
+    background: var(--green-wash);
+    color: var(--green);
+}
+
+.status-badge--special {
+    background: var(--orange-wash);
+    color: var(--orange-deep);
+}
+
+.status-badge--prohibited {
+    background: var(--ground);
+    border: 1px solid var(--hairline);
+    color: var(--stone);
+}
+
