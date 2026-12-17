@@ -445,7 +445,63 @@ button:active, a[class*="bg-"]:active {
     }
 }
 
-#smsModal.hidden {
+#smsModal.hidden,
+#sizeCalcModal.hidden {
+    display: none;
+}
+
+.btn-ghost.inline-flex {
+    display: inline-flex;
+}
+
+/* ─── Size calculator modal chips & notices ─── */
+.calc-chip {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    background: var(--card);
+    color: var(--stone);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.calc-chip--center {
+    justify-content: center;
+    text-align: center;
+    padding: 0.65rem 0.4rem;
+}
+
+.calc-chip:hover {
+    border-color: var(--orange);
+    color: var(--ink);
+}
+
+.calc-chip.is-selected {
+    border-width: 1.5px;
+    border-color: var(--orange) !important;
+    background: var(--orange-wash) !important;
+    color: var(--ink) !important;
+    font-weight: 600;
+}
+
+.calc-heavy-notice {
+    border: 1px solid var(--orange);
+    background: var(--orange-wash);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.calc-heavy-notice.hidden {
     display: none;
 }
 

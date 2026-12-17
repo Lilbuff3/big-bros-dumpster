@@ -285,6 +285,9 @@ function loadProgress() {
         const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
         set("#zip", data.zip);
         set("#size", data.size);
+        if (data.size) {
+            _qSA(".sizeBtn").forEach(b => b.classList.toggle("is-selected", b.getAttribute("data-value") === String(data.size)));
+        }
         if (data.debris) setDebris(data.debris);
         set("#date", data.date);
         set("#placement", data.placement);
@@ -351,6 +354,7 @@ document.getElementById('langBtn')?.addEventListener('click', () => {
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
     if (step === 4) buildSummary();
+    if (typeof refreshSizeCalcUI === 'function') refreshSizeCalcUI();
 });
 
 document.getElementById('langBtnMobile')?.addEventListener('click', () => {
@@ -358,6 +362,7 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
     applyLang();
     validateZip();
     if (step === 4) buildSummary();
+    if (typeof refreshSizeCalcUI === 'function') refreshSizeCalcUI();
 });
 
 // -----------------------------
@@ -645,6 +650,237 @@ function setupScrollReveal() {
 }
 
 // -----------------------------
+// Size Calculator Modal
+// -----------------------------
+let refreshSizeCalcUI = null;
+
+function setupSizeCalculator() {
+    const modal = _qS("#sizeCalcModal");
+    if (!modal) return;
+
+    const closeBtn = _qS("#closeSizeCalc", modal);
+    const projectChips = _qSA("[data-calc-project]", modal);
+    const loadChips = _qSA("[data-calc-loads]", modal);
+    const debrisChips = _qSA("[data-calc-debris]", modal);
+
+    const loadsBadge = _qS("#calcLoadsBadge", modal);
+    const summaryTitle = _qS("#calcSummaryTitle", modal);
+    const summaryPrice = _qS("#calcSummaryPrice", modal);
+    const summaryExterior = _qS("#calcSummaryExterior", modal);
+    const summaryCapacity = _qS("#calcSummaryCapacity", modal);
+    const summaryWeight = _qS("#calcSummaryWeight", modal);
+    const drivewayNote = _qS("#calcDrivewayNote", modal);
+    const heavyNotice = _qS("#calcHeavyNotice", modal);
+    const applyBtn = _qS("#sizeCalcApply", modal);
+
+    const state = {
+        project: "remodel",
+        loads: 6,
+        debris: "Construction debris"
+    };
+
+    const projectDefaultDebris = {
+        garage: "Household junk",
+        remodel: "Construction debris",
+        cleanout: "Household junk",
+        roofing: "Concrete / dirt (heavy)"
+    };
+
+    let lastTriggerEl = null;
+
+    function t(key, fallback) {
+        return (typeof i18n !== "undefined" && i18n[lang] && i18n[lang][key]) || fallback;
+    }
+
+    function getRecommendedSize() {
+        return state.loads <= 4 ? "14" : "20";
+    }
+
+    function syncChips() {
+        projectChips.forEach(chip => {
+            const active = chip.dataset.calcProject === state.project;
+            chip.classList.toggle("is-selected", active);
+            chip.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        loadChips.forEach(chip => {
+            const active = Number(chip.dataset.calcLoads) === state.loads;
+            chip.classList.toggle("is-selected", active);
+            chip.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        debrisChips.forEach(chip => {
+            const active = chip.dataset.calcDebris === state.debris;
+            chip.classList.toggle("is-selected", active);
+            chip.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+    }
+
+    function updateSummary() {
+        const size = getRecommendedSize();
+        const isSmall = size === "14";
+        const isHeavy = state.debris === "Concrete / dirt (heavy)";
+        const unit = t("calc.loadsUnit", "loads");
+        const loadsText = state.loads === 10 ? `10+ ${unit}` : `${state.loads} ${unit}`;
+
+        if (loadsBadge) loadsBadge.textContent = loadsText;
+        if (summaryTitle) summaryTitle.textContent = isSmall ? t("calc.size14Title", "14-yard dumpster") : t("calc.size20Title", "20-yard dumpster");
+        if (summaryPrice) summaryPrice.textContent = isSmall ? t("calc.price14", "$399 flat") : t("calc.price20", "$499 flat");
+        if (summaryExterior) summaryExterior.textContent = isSmall ? t("calc.ext14", "14 ft x 7.5 ft x 4 ft") : t("calc.ext20", "16 ft x 7.5 ft x 5.5 ft");
+        if (summaryCapacity) summaryCapacity.textContent = isSmall ? t("calc.cap14", "4-5 pickup loads (75-90 bags)") : t("calc.cap20", "6-8 pickup loads (110-130 bags)");
+        if (summaryWeight) summaryWeight.textContent = isHeavy ? t("calc.weightHeavy", "Heavy material — quoted up front") : t("calc.weightStandard", "Includes up to 1 ton");
+        if (drivewayNote) drivewayNote.textContent = isSmall ? t("calc.driveway14", "Fits most 1-car driveways. Boards go under the wheels to protect your driveway.") : t("calc.driveway20", "Best for 2-car or wide driveways. Boards go under the wheels to protect your driveway.");
+        if (heavyNotice) {
+            heavyNotice.textContent = t("calc.heavyNotice", "Includes up to 1 ton. Dirt, concrete, and roofing are heavy materials quoted up front so we keep loads safe to haul.");
+            heavyNotice.classList.toggle("hidden", !isHeavy);
+        }
+        if (applyBtn) {
+            const hasQuoteForm = Boolean(_qS("#quoteForm"));
+            if (hasQuoteForm) {
+                applyBtn.textContent = isSmall ? t("calc.apply14", "Select 14 yard in quote form") : t("calc.apply20", "Select 20 yard in quote form");
+            } else {
+                applyBtn.textContent = isSmall ? t("calc.applySms14", "Text for 14-yard quote") : t("calc.applySms20", "Text for 20-yard quote");
+            }
+        }
+        syncChips();
+    }
+
+    refreshSizeCalcUI = updateSummary;
+
+    function getFocusableElements() {
+        return _qSA('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', modal)
+            .filter(el => el.offsetParent !== null);
+    }
+
+    function openCalcModal(triggerEl) {
+        lastTriggerEl = triggerEl || document.activeElement;
+        updateSummary();
+        modal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        setTimeout(() => (closeBtn || getFocusableElements()[0])?.focus(), 0);
+    }
+
+    function closeCalcModal(restoreFocus = true) {
+        if (modal.classList.contains("hidden")) return;
+        modal.classList.add("hidden");
+        document.body.style.overflow = "";
+        if (restoreFocus && lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+            lastTriggerEl.focus();
+        }
+    }
+
+    _qSA("[data-open-size-calc]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            openCalcModal(btn);
+        });
+    });
+
+    _qSA("[data-close-size-calc]", modal).forEach(el => {
+        el.addEventListener("click", () => closeCalcModal(true));
+    });
+
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeCalcModal(true);
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (modal.classList.contains("hidden")) return;
+        if (e.key === "Escape") {
+            e.preventDefault();
+            closeCalcModal(true);
+            return;
+        }
+        if (e.key === "Tab") {
+            const focusable = getFocusableElements();
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+    });
+
+    projectChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            state.project = chip.dataset.calcProject;
+            if (projectDefaultDebris[state.project]) {
+                state.debris = projectDefaultDebris[state.project];
+            }
+            updateSummary();
+        });
+    });
+
+    loadChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            state.loads = Number(chip.dataset.calcLoads);
+            updateSummary();
+        });
+    });
+
+    debrisChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            state.debris = chip.dataset.calcDebris;
+            updateSummary();
+        });
+    });
+
+    applyBtn?.addEventListener("click", () => {
+        const size = getRecommendedSize();
+        const debris = state.debris;
+        const quoteFormEl = _qS("#quoteForm");
+
+        if (quoteFormEl) {
+            const sizeEl = _qS("#size");
+            if (sizeEl) sizeEl.value = size;
+            _qSA(".sizeBtn").forEach(b => b.classList.toggle("is-selected", b.getAttribute("data-value") === size));
+            if (_qS("#debris")) setDebris(debris);
+            saveProgress();
+            closeCalcModal(false);
+            showStep(3);
+            document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            setTimeout(() => {
+                (_qS(".debrisBtn.is-selected") || _qS("#date"))?.focus();
+            }, 350);
+        } else {
+            try {
+                const prev = JSON.parse(localStorage.getItem("bigBrosLead") || "{}");
+                localStorage.setItem("bigBrosLead", JSON.stringify({
+                    ...prev,
+                    size,
+                    debris,
+                    savedAt: Date.now()
+                }));
+            } catch (e) { /* private mode */ }
+
+            const loadsText = state.loads === 10 ? "10+" : String(state.loads);
+            const msg = `Hi Big Bros — I used the size calculator and need a ${size}-yard dumpster for ${debris} (~${loadsText} pickup loads). ZIP: `;
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            closeCalcModal(false);
+
+            if (isMobile) {
+                window.location.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
+            } else {
+                const smsModal = _qS("#smsModal");
+                const qrImage = _qS("#smsQrCode");
+                if (qrImage) {
+                    qrImage.dataset.customSms = "true";
+                    const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${msg}`);
+                    qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+                    qrImage.classList.remove("hidden");
+                }
+                smsModal?.classList.remove("hidden");
+            }
+        }
+    });
+
+    updateSummary();
+}
+
+// -----------------------------
 // Final Init
 // -----------------------------
 const yearEl = document.getElementById('year');
@@ -655,5 +891,6 @@ setBusinessLinks();
 loadProgress();
 setupSmsFeature();
 setupCalendar();
+setupSizeCalculator();
 setupScrollReveal();
 
