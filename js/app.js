@@ -14,23 +14,24 @@ const BUSINESS = {
 // -----------------------------
 const _qS = (sel, root = document) => root.querySelector(sel);
 const _qSA = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const _t = (key, fallback = "") => (typeof i18n !== "undefined" && i18n[lang]?.[key]) || fallback;
 
 function setBusinessLinks() {
-    const phoneText = BUSINESS.phoneDisplay;
     const tel = `tel:${BUSINESS.phoneTel}`;
-    const sms = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent('Hi Big Bros — I need a dumpster quote. ZIP: ')}`;
+    const sms = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(_t('sms.prefill', 'Hi Big Bros — I need a dumpster quote. ZIP: '))}`;
 
     ["topPhone", "callCta", "callSide", "callSticky", "modalCall"].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.href = tel; }
     });
-    ["textCta", "textSide", "textSticky", "modalText"].forEach(id => {
+    ["textCta", "textSide", "textSticky", "modalText", "mobileQuoteCta"].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.href = sms; }
     });
     // Google review links: id (legacy) or data-review-link (multiple per page)
     _qSA('#googleReviewBtn, [data-review-link]').forEach(el => { el.href = BUSINESS.googleReviewUrl; });
 }
+document.addEventListener('bigbros:langchange', setBusinessLinks);
 
 // -----------------------------
 // Mobile menu
@@ -85,7 +86,8 @@ const form = _qS("#quoteForm");
 const steps = _qSA(".step");
 let step = 1;
 
-const stepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
+const stepNameKeys = { 1: "quote.step1", 2: "quote.step2", 3: "quote.step3", 4: "quote.step4" };
+const stepFallback = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
 
 // Service ZIP hints (not exhaustive)
 const coreZips = new Set([
@@ -99,7 +101,7 @@ function showStep(n) {
     step = n;
     steps.forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== step));
     if (stepNum) stepNum.textContent = String(step);
-    if (stepLabel) stepLabel.textContent = stepNames[step] || "";
+    if (stepLabel) stepLabel.textContent = _t(stepNameKeys[step], stepFallback[step] || "");
     if (progress) progress.style.width = `${(step / 4) * 100}%`;
     if (nextBtn) {
         nextBtn.classList.toggle('hidden', step >= 3);
@@ -120,7 +122,7 @@ function validateZip() {
     if (!/^\d{5}$/.test(zip)) {
         status.classList.remove('hidden');
         status.className = "mt-3 rounded-lg border p-3 text-sm zip-err";
-        status.textContent = lang === 'es' ? "Ingresa un ZIP de 5 dígitos." : "Enter a 5-digit ZIP.";
+        status.textContent = _t('quote.zipErr', "Enter a 5-digit ZIP.");
         return false;
     }
 
@@ -131,8 +133,8 @@ function validateZip() {
         : "mt-3 rounded-lg border p-3 text-sm zip-out";
 
     status.textContent = isCore
-        ? (lang === 'es' ? "Dentro de zona principal (Fresno/Clovis)." : "Within core service area (Fresno/Clovis).")
-        : (lang === 'es' ? "Fuera de zona principal — confirmamos disponibilidad por texto/llamada." : "Outside core area — we’ll confirm availability by text/call.");
+        ? _t('quote.zipOk', "Within core service area (Fresno/Clovis).")
+        : _t('quote.zipOut', "Outside core area — we’ll confirm availability by text/call.");
 
     return true;
 }
@@ -153,22 +155,25 @@ function requireField(id) {
 function buildSummary() {
     const zip = _qS("#zip")?.value?.trim() || "";
     const size = _qS("#size")?.value || "";
-    const debris = _qS("#debris")?.value || "";
+    const debrisRaw = _qS("#debris")?.value || "";
+    const debrisBtn = debrisRaw ? _qS(`.debrisBtn[data-value="${CSS.escape(debrisRaw)}"]`) : null;
+    const debris = debrisBtn?.textContent?.trim() || debrisRaw;
     const date = _qS("#date")?.value || "";
-    const placement = _qS("#placement")?.value || "";
+    const placementEl = _qS("#placement");
+    const placement = placementEl?.selectedOptions?.[0]?.textContent?.trim() || placementEl?.value || "";
     const name = _qS("#name")?.value?.trim() || "";
     const phone = _qS("#phone")?.value?.trim() || "";
     const notes = _qS("#notes")?.value?.trim() || "";
 
     const lines = [
-        `ZIP: ${zip}`,
-        `Size: ${size ? size + ' yard' : ''}`,
-        `Debris: ${debris}`,
-        `Needed: ${date || 'ASAP'}`,
-        `Placement: ${placement}`,
-        `Name: ${name}`,
-        `Phone: ${phone}`,
-        notes ? `Notes: ${notes}` : ""
+        `${_t('quote.summary.zip', 'ZIP')}: ${zip}`,
+        `${_t('quote.summary.size', 'Size')}: ${size ? `${size} ${_t('quote.summary.yard', 'yard')}` : ''}`,
+        `${_t('quote.summary.debris', 'Debris')}: ${debris}`,
+        `${_t('quote.summary.needed', 'Needed')}: ${date || _t('quote.summary.asap', 'ASAP')}`,
+        `${_t('quote.summary.placement', 'Placement')}: ${placement}`,
+        `${_t('quote.summary.name', 'Name')}: ${name}`,
+        `${_t('quote.summary.phone', 'Phone')}: ${phone}`,
+        notes ? `${_t('quote.summary.notes', 'Notes')}: ${notes}` : ""
     ].filter(Boolean);
 
     const summaryText = lines.join("\n");
@@ -176,6 +181,12 @@ function buildSummary() {
     if (summaryEl) summaryEl.textContent = summaryText;
     return summaryText;
 }
+
+document.addEventListener('bigbros:langchange', () => {
+    showStep(step);
+    validateZip();
+    if (step === 4) buildSummary();
+});
 
 function setSizeAndAdvance(val) {
     const sizeEl = _qS("#size");
@@ -313,15 +324,13 @@ _qS("#copyBtn")?.addEventListener('click', async () => {
     try {
         await navigator.clipboard.writeText(text);
         const btn = _qS("#copyBtn");
-        const old = btn.textContent;
-        btn.textContent = lang === 'es' ? "Copiado" : "Copied";
-        setTimeout(() => btn.textContent = old, 900);
+        btn.textContent = _t('quote.copied', "Copied");
+        setTimeout(() => { btn.textContent = _t('quote.copy', "Copy details"); }, 900);
     } catch (e) {
         const btn = _qS("#copyBtn");
-        const old = btn.textContent;
-        btn.textContent = lang === 'es' ? "Error al copiar" : "Copy failed";
+        btn.textContent = _t('quote.copyFailed', "Copy failed");
         btn.classList.add("border-red-600", "text-red-600");
-        setTimeout(() => { btn.textContent = old; btn.classList.remove("border-red-600", "text-red-600"); }, 1500);
+        setTimeout(() => { btn.textContent = _t('quote.copy', "Copy details"); btn.classList.remove("border-red-600", "text-red-600"); }, 1500);
     }
 });
 
@@ -333,32 +342,27 @@ form?.addEventListener('submit', (e) => {
         return;
     }
     const summary = buildSummary();
-    const msg = `Big Bros Dumpster Quote Request\n${summary}`;
+    const msg = `${_t('quote.submit.header', 'Big Bros Dumpster Quote Request')}\n${summary}`;
+    const subject = _t('quote.submit.subject', 'Dumpster Quote Request');
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
     if (isMobile) {
         window.location.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
     } else {
-        window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent('Dumpster Quote Request')}&body=${encodeURIComponent(msg)}`;
+        window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
     }
 });
 
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+function handleLangToggle() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
-    applyLang(); // Relies on 'applyLang' from i18n.js
-    validateZip();
-    if (step === 4) buildSummary();
-});
+    applyLang(); // Relies on 'applyLang' from i18n.js; dispatches bigbros:langchange
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById('langBtn')?.addEventListener('click', handleLangToggle);
+document.getElementById('langBtnMobile')?.addEventListener('click', handleLangToggle);
 
 // -----------------------------
 // SMS Feature Logic
@@ -369,29 +373,38 @@ function setupSmsFeature() {
     const smsModal = _qS("#smsModal");
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
-    
-    const smsBody = encodeURIComponent("Hi Big Bros, I need a dumpster quote. ZIP: ");
-    const smsHref = `sms:${BUSINESS.smsNumber}?&body=${smsBody}`;
-    
-    // Set QR code (using api.qrserver.com)
-    if (qrImage && !qrImage.dataset.customSms) {
-        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:Hi Big Bros, I need a dumpster quote. ZIP: `);
-        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-        qrImage.classList.remove('hidden');
+
+    function updateSmsDefaults() {
+        const prefill = _t('sms.prefill', 'Hi Big Bros — I need a dumpster quote. ZIP: ');
+        const smsBody = encodeURIComponent(prefill);
+        const smsHref = `sms:${BUSINESS.smsNumber}?&body=${smsBody}`;
+
+        // Set QR code (using api.qrserver.com)
+        if (qrImage && !qrImage.dataset.customSms) {
+            const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${prefill}`);
+            qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+            qrImage.classList.remove('hidden');
+        }
+
+        if (isMobile) {
+            smsLinks.forEach(link => {
+                if (link) link.href = smsHref;
+            });
+        }
     }
 
-    smsLinks.forEach(link => {
-        if (!link) return;
-        
-        if (isMobile) {
-            link.href = smsHref;
-        } else {
+    updateSmsDefaults();
+    document.addEventListener('bigbros:langchange', updateSmsDefaults);
+
+    if (!isMobile) {
+        smsLinks.forEach(link => {
+            if (!link) return;
             link.addEventListener('click', (e) => {
                 e.preventDefault();
                 smsModal?.classList.remove('hidden');
             });
-        }
-    });
+        });
+    }
 
     closeBtn?.addEventListener('click', () => smsModal?.classList.add('hidden'));
     smsModal?.addEventListener('click', (e) => {
@@ -503,7 +516,7 @@ function setupCalendar() {
             selectedDateLabel.classList.remove('text-stone');
             selectedDateLabel.classList.add('text-ink');
         } else {
-            selectedDateLabel.textContent = lang === 'es' ? "Seleccione una fecha" : "Select a date";
+            selectedDateLabel.textContent = _t('booking.selectDatePrompt', "Select a date");
             selectedDateLabel.classList.remove('text-ink');
             selectedDateLabel.classList.add('text-stone');
         }
@@ -515,15 +528,16 @@ function setupCalendar() {
             return;
         }
 
-        const dateStr = selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        const timeStr = selectedTimeSlot ? selectedTimeSlot : "(choose time)";
-        const sizeStr = selectedSize ? `${selectedSize}yd` : "(choose size)";
-        
-        let msg = `Hi Big Bros — I want to check availability for a dumpster drop-off:\n`;
-        msg += `Date: ${dateStr}\n`;
-        msg += `Time slot: ${timeStr}\n`;
-        msg += `Size: ${sizeStr}\n`;
-        msg += `Debris: ${selectedDebris}`;
+        const dateStr = selectedDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const timeStr = selectedTimeSlot ? selectedTimeSlot : _t('booking.sms.chooseTime', "(choose time)");
+        const sizeStr = selectedSize ? `${selectedSize}${_t('booking.sms.yd', 'yd')}` : _t('booking.sms.chooseSize', "(choose size)");
+        const debrisLabel = bookingDebrisSelect?.selectedOptions?.[0]?.textContent?.trim() || selectedDebris;
+
+        let msg = `${_t('booking.sms.intro', 'Hi Big Bros — I want to check availability for a dumpster drop-off:')}\n`;
+        msg += `${_t('booking.sms.date', 'Date')}: ${dateStr}\n`;
+        msg += `${_t('booking.sms.time', 'Time slot')}: ${timeStr}\n`;
+        msg += `${_t('booking.sms.size', 'Size')}: ${sizeStr}\n`;
+        msg += `${_t('booking.sms.debris', 'Debris')}: ${debrisLabel}`;
 
         const smsHref = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -593,21 +607,21 @@ function setupCalendar() {
         
         if (!selectedDate) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, seleccione una fecha en el calendario." : "Please select a date on the calendar.");
+            alert(_t('booking.alert.date', "Please select a date on the calendar."));
             calendarDays.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
 
         if (!selectedTimeSlot) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija un horario de entrega." : "Please choose a delivery time slot.");
+            alert(_t('booking.alert.time', "Please choose a delivery time slot."));
             _qS("#timeSlots")?.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
 
         if (!selectedSize) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija el tamaño del contenedor." : "Please choose a dumpster size.");
+            alert(_t('booking.alert.size', "Please choose a dumpster size."));
             _qS(".bookingSizeBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
@@ -616,6 +630,13 @@ function setupCalendar() {
             e.preventDefault();
             smsModal?.classList.remove('hidden');
         }
+    });
+
+    // React to language switches
+    document.addEventListener('bigbros:langchange', () => {
+        renderCalendar();
+        updateSelectedDateLabel();
+        updateSmsLink();
     });
 
     // Initial render
