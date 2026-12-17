@@ -35,6 +35,16 @@ body {
     width: 100%;
 }
 
+section[id] {
+    scroll-margin-top: 96px;
+}
+
+@media (max-width: 1023px) {
+    body {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
 .font-display {
     font-family: "Fraunces", Outfit, system-ui, serif;
     font-optical-sizing: auto;
@@ -244,7 +254,9 @@ button:active, a[class*="bg-"]:active {
 
 /* ─── Buttons ─── */
 .btn-primary {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: var(--orange);
     color: #fff;
     border: 1px solid transparent;
@@ -261,7 +273,9 @@ button:active, a[class*="bg-"]:active {
 }
 
 .btn-ghost {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: transparent;
     color: var(--ink);
     border: 1px solid var(--hairline);
