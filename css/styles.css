@@ -398,6 +398,12 @@ button:active, a[class*="bg-"]:active {
     color: var(--stone);
 }
 
+.booking-err {
+    border-color: var(--orange);
+    background: var(--orange-wash);
+    color: var(--ink);
+}
+
 /* ─── Staggered entry ─── */
 @keyframes fadeSlideUp {
     from {

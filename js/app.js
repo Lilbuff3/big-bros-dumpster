@@ -346,19 +346,18 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+let refreshCalendarLang = null;
+
+function handleLangToggle() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
     if (step === 4) buildSummary();
-});
+    refreshCalendarLang?.();
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById('langBtn')?.addEventListener('click', handleLangToggle);
+document.getElementById('langBtnMobile')?.addEventListener('click', handleLangToggle);
 
 // -----------------------------
 // SMS Feature Logic
@@ -411,6 +410,7 @@ function setupCalendar() {
     const timeSlots = _qSA("#timeSlots .timeSlot");
     const bookingSizeBtns = _qSA(".bookingSizeBtn");
     const bookingDebrisSelect = _qS("#bookingDebris");
+    const bookingError = _qS("#bookingError");
     const bookNowBtn = _qS("#bookNowBtn");
     const smsModal = _qS("#smsModal");
     const qrImage = _qS("#smsQrCode");
@@ -422,6 +422,31 @@ function setupCalendar() {
     let selectedTimeSlot = null;
     let selectedSize = null;
     let selectedDebris = bookingDebrisSelect?.value || "Household Junk";
+    let activeErrorKey = null;
+
+    function getBookingErrorMessage(key) {
+        const fallbacks = {
+            "booking.errDate": lang === 'es' ? "Por favor, seleccione una fecha en el calendario." : "Please select a date on the calendar.",
+            "booking.errTime": lang === 'es' ? "Por favor, elija un horario de entrega." : "Please choose a delivery time slot.",
+            "booking.errSize": lang === 'es' ? "Por favor, elija el tamaño del contenedor." : "Please choose a dumpster size."
+        };
+        return (typeof i18n !== 'undefined' && i18n[lang]?.[key]) || fallbacks[key] || "";
+    }
+
+    function showBookingError(key) {
+        activeErrorKey = key;
+        if (!bookingError) return;
+        bookingError.textContent = getBookingErrorMessage(key);
+        bookingError.classList.remove("hidden");
+    }
+
+    function clearBookingError(expectedKey) {
+        if (expectedKey && activeErrorKey !== expectedKey) return;
+        activeErrorKey = null;
+        if (!bookingError) return;
+        bookingError.textContent = "";
+        bookingError.classList.add("hidden");
+    }
 
     function getDaysInMonth(year, month) {
         return new Date(year, month + 1, 0).getDate();
@@ -432,10 +457,11 @@ function setupCalendar() {
         const month = displayedMonth.getMonth();
         const today = new Date();
         today.setHours(0, 0, 0, 0);
+        const locale = lang === 'es' ? 'es-ES' : 'en-US';
 
         // Update Header Month/Year
         if (calendarMonth) {
-            calendarMonth.textContent = displayedMonth.toLocaleString(lang === 'es' ? 'es-ES' : 'en-US', {
+            calendarMonth.textContent = displayedMonth.toLocaleString(locale, {
                 month: 'long',
                 year: 'numeric'
             });
@@ -472,16 +498,27 @@ function setupCalendar() {
             cell.type = "button";
             cell.textContent = String(day);
             cell.className = "cal-cell font-semibold select-none";
+            cell.setAttribute("aria-label", cellDate.toLocaleDateString(locale, {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+            }));
 
             if (isPast) {
                 cell.className = "cal-cell cal-cell--past select-none";
                 cell.disabled = true;
+                cell.setAttribute("aria-disabled", "true");
             } else if (isSelected) {
                 cell.className = "cal-cell cal-cell--selected font-bold select-none";
+                cell.setAttribute("aria-pressed", "true");
             } else {
+                cell.setAttribute("aria-pressed", "false");
                 cell.addEventListener("click", () => {
                     selectedDate = cellDate;
+                    clearBookingError("booking.errDate");
                     renderCalendar();
+                    calendarDays.querySelector(".cal-cell--selected")?.focus();
                     updateSelectedDateLabel();
                     updateSmsLink();
                 });
@@ -560,10 +597,18 @@ function setupCalendar() {
 
     // Time Slot Click Listeners
     timeSlots.forEach(slot => {
+        if (!slot.hasAttribute("aria-pressed")) {
+            slot.setAttribute("aria-pressed", "false");
+        }
         slot.addEventListener("click", () => {
-            timeSlots.forEach(s => s.classList.remove("is-selected"));
+            timeSlots.forEach(s => {
+                s.classList.remove("is-selected");
+                s.setAttribute("aria-pressed", "false");
+            });
             slot.classList.add("is-selected");
+            slot.setAttribute("aria-pressed", "true");
             selectedTimeSlot = slot.getAttribute("data-time") || slot.textContent;
+            clearBookingError("booking.errTime");
             // Format time for user display if needed
             updateSmsLink();
         });
@@ -571,10 +616,18 @@ function setupCalendar() {
 
     // Dumpster Size Buttons
     bookingSizeBtns.forEach(btn => {
+        if (!btn.hasAttribute("aria-pressed")) {
+            btn.setAttribute("aria-pressed", "false");
+        }
         btn.addEventListener("click", () => {
-            bookingSizeBtns.forEach(b => b.classList.remove("is-selected"));
+            bookingSizeBtns.forEach(b => {
+                b.classList.remove("is-selected");
+                b.setAttribute("aria-pressed", "false");
+            });
             btn.classList.add("is-selected");
+            btn.setAttribute("aria-pressed", "true");
             selectedSize = btn.getAttribute("data-size");
+            clearBookingError("booking.errSize");
             updateSmsLink();
         });
     });
@@ -590,33 +643,46 @@ function setupCalendar() {
     // Book Now Click (Validation on Desktop fallback)
     bookNowBtn.addEventListener("click", (e) => {
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        
+
         if (!selectedDate) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, seleccione una fecha en el calendario." : "Please select a date on the calendar.");
+            showBookingError("booking.errDate");
             calendarDays.scrollIntoView({ behavior: "smooth", block: "center" });
+            (calendarDays.querySelector("button:not(:disabled)") || nextMonthBtn)?.focus();
             return;
         }
 
         if (!selectedTimeSlot) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija un horario de entrega." : "Please choose a delivery time slot.");
+            showBookingError("booking.errTime");
             _qS("#timeSlots")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            timeSlots[0]?.focus();
             return;
         }
 
         if (!selectedSize) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija el tamaño del contenedor." : "Please choose a dumpster size.");
+            showBookingError("booking.errSize");
             _qS(".bookingSizeBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            bookingSizeBtns[0]?.focus();
             return;
         }
+
+        clearBookingError();
 
         if (!isMobile) {
             e.preventDefault();
             smsModal?.classList.remove('hidden');
         }
     });
+
+    refreshCalendarLang = () => {
+        renderCalendar();
+        updateSelectedDateLabel();
+        if (activeErrorKey && bookingError) {
+            bookingError.textContent = getBookingErrorMessage(activeErrorKey);
+        }
+    };
 
     // Initial render
     renderCalendar();
