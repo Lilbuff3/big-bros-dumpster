@@ -187,24 +187,13 @@
             width="283" height="100" />
         </a>
 
-        <div class="hidden lg:flex items-center gap-8 text-sm font-medium text-stone">
+        <div class="hidden lg:flex items-center gap-3 xl:gap-6 whitespace-nowrap text-sm font-medium text-stone">
           <a class="hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
           <a class="hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
           <a class="hover:text-ink" href="#booking" data-i18n="nav.booking">Book now</a>
           <a class="hover:text-ink" href="/cleanouts">Cleanouts</a>
-          <div class="relative group">
-            <button class="hover:text-ink flex items-center gap-1">
-              <span>Fresno / Clovis</span>
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path d="M19 9l-7 7-7-7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
-              </svg>
-            </button>
-            <div
-              class="absolute left-0 mt-2 w-48 rounded-xl bg-card border border-hairline hidden group-hover:block group-focus-within:block shadow-warm-lg overflow-hidden">
-              <a href="/fresno" class="block px-4 py-3 text-ink hover:bg-ground border-b border-hairline">Fresno</a>
-              <a href="/clovis" class="block px-4 py-3 text-ink hover:bg-ground">Clovis</a>
-            </div>
-          </div>
+          <a class="hover:text-ink" href="/fresno">Fresno</a>
+          <a class="hover:text-ink" href="/clovis">Clovis</a>
           <a class="hover:text-ink" href="#faq" data-i18n="nav.faq">FAQ</a>
           <button id="openQuote" class="btn-primary text-sm py-2.5 px-5" data-i18n="nav.quote">Get a quote</button>
         </div>
@@ -648,7 +637,7 @@
         <div class="lg:col-span-6 rounded-2xl border border-hairline bg-ground p-6">
           <div class="kicker--muted mb-3" data-i18n="booking.debrisPrompt">Debris type</div>
           <select id="bookingDebris" title="Select debris type"
-            class="w-full bg-card border border-hairline p-3 font-bold text-lg outline-none focus:border-[var(--orange)] text-ink/80">
+            class="w-full bg-card border border-input-border p-3 font-bold text-lg focus:border-[var(--orange)] text-ink/80">
             <option value="Household Junk">Household Junk</option>
             <option value="Construction Debris">Construction Debris</option>
             <option value="Yard Waste">Yard Waste</option>
