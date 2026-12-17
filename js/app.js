@@ -14,11 +14,19 @@ const BUSINESS = {
 // -----------------------------
 const _qS = (sel, root = document) => root.querySelector(sel);
 const _qSA = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const DEFAULT_SMS_MESSAGE = "Hi Big Bros — I need a dumpster quote. ZIP: ";
+
+function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+function t(key, fallback = "") {
+    return (typeof i18n !== "undefined" && i18n[lang]?.[key]) || fallback;
+}
 
 function setBusinessLinks() {
-    const phoneText = BUSINESS.phoneDisplay;
     const tel = `tel:${BUSINESS.phoneTel}`;
-    const sms = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent('Hi Big Bros — I need a dumpster quote. ZIP: ')}`;
+    const sms = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(DEFAULT_SMS_MESSAGE)}`;
 
     ["topPhone", "callCta", "callSide", "callSticky", "modalCall"].forEach(id => {
         const el = document.getElementById(id);
@@ -26,7 +34,11 @@ function setBusinessLinks() {
     });
     ["textCta", "textSide", "textSticky", "modalText"].forEach(id => {
         const el = document.getElementById(id);
-        if (el) { el.href = sms; }
+        if (!el) return;
+        const currentHref = (el.getAttribute("href") || "").trim();
+        if (!currentHref || currentHref === "#" || currentHref === `sms:${BUSINESS.smsNumber}`) {
+            el.href = sms;
+        }
     });
     // Google review links: id (legacy) or data-review-link (multiple per page)
     _qSA('#googleReviewBtn, [data-review-link]').forEach(el => { el.href = BUSINESS.googleReviewUrl; });
@@ -59,7 +71,19 @@ _qS("#openQuote")?.addEventListener("click", openModal);
 _qS("#openQuoteMobile")?.addEventListener("click", openModal);
 _qS("#quoteSticky")?.addEventListener("click", openModal);
 _qSA('[data-close]', quoteModal || document).forEach(el => el.addEventListener('click', closeModal));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        if (isSmsModalOpen()) {
+            closeSmsModal();
+            return;
+        }
+        closeModal();
+        return;
+    }
+    if (e.key === 'Tab' && isSmsModalOpen()) {
+        trapSmsModalFocus(e);
+    }
+});
 _qS("#modalGo")?.addEventListener("click", () => {
     closeModal();
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -325,7 +349,7 @@ _qS("#copyBtn")?.addEventListener('click', async () => {
     }
 });
 
-// Submit -> prefer SMS (mobile) else email
+// Submit -> prefer SMS (mobile) else unified confirmation modal (desktop)
 form?.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!requireField('zip') || !requireField('size') || !requireField('debris')) {
@@ -334,68 +358,258 @@ form?.addEventListener('submit', (e) => {
     }
     const summary = buildSummary();
     const msg = `Big Bros Dumpster Quote Request\n${summary}`;
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    if (isMobile) {
+    if (isMobileDevice()) {
         window.location.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
     } else {
-        window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent('Dumpster Quote Request')}&body=${encodeURIComponent(msg)}`;
+        const mailtoUrl = `mailto:${BUSINESS.email}?subject=${encodeURIComponent('Dumpster Quote Request')}&body=${encodeURIComponent(msg)}`;
+        const submitTrigger = e.submitter || _qS('button[type="submit"]', form) || document.activeElement;
+        openSmsModal({
+            message: summary,
+            mode: 'quote',
+            mailtoUrl,
+            trigger: submitTrigger
+        });
     }
 });
 
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+function handleLanguageToggle() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
+    clearSmsCopyFeedbackTimers();
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
     if (step === 4) buildSummary();
-});
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById('langBtn')?.addEventListener('click', handleLanguageToggle);
+document.getElementById('langBtnMobile')?.addEventListener('click', handleLanguageToggle);
 
 // -----------------------------
-// SMS Feature Logic
+// Unified Desktop SMS & Quote Modal
 // -----------------------------
-function setupSmsFeature() {
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
+let lastSmsModalTrigger = null;
+const smsCopyTimers = new WeakMap();
+const smsCopyButtons = [];
+
+function isSmsModalOpen() {
     const smsModal = _qS("#smsModal");
-    const closeBtn = _qS("#closeSmsModal");
-    const qrImage = _qS("#smsQrCode");
-    
-    const smsBody = encodeURIComponent("Hi Big Bros, I need a dumpster quote. ZIP: ");
-    const smsHref = `sms:${BUSINESS.smsNumber}?&body=${smsBody}`;
-    
-    // Set QR code (using api.qrserver.com)
-    if (qrImage && !qrImage.dataset.customSms) {
-        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:Hi Big Bros, I need a dumpster quote. ZIP: `);
-        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-        qrImage.classList.remove('hidden');
-    }
+    return Boolean(smsModal && !smsModal.classList.contains('hidden'));
+}
 
-    smsLinks.forEach(link => {
-        if (!link) return;
-        
-        if (isMobile) {
-            link.href = smsHref;
-        } else {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                smsModal?.classList.remove('hidden');
-            });
+function parseSmsBody(href) {
+    if (!href) return DEFAULT_SMS_MESSAGE;
+    const qIndex = href.indexOf('?');
+    if (qIndex === -1) return DEFAULT_SMS_MESSAGE;
+    const params = new URLSearchParams(href.slice(qIndex + 1));
+    const body = params.get('body');
+    return body && body.trim() ? body : DEFAULT_SMS_MESSAGE;
+}
+
+function clearSmsCopyFeedbackTimers() {
+    smsCopyButtons.forEach(btn => {
+        const timerId = smsCopyTimers.get(btn);
+        if (timerId) {
+            clearTimeout(timerId);
+            smsCopyTimers.delete(btn);
+        }
+        const key = btn.getAttribute('data-i18n');
+        if (key) {
+            const label = t(key);
+            if (label) btn.textContent = label;
         }
     });
+}
 
-    closeBtn?.addEventListener('click', () => smsModal?.classList.add('hidden'));
+async function copyTextWithFallback(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (!ok) throw new Error('Copy command failed');
+}
+
+function getFocusableElements(container) {
+    return _qSA(
+        'a[href]:not(.hidden), button:not([disabled]):not(.hidden), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        container
+    ).filter(el => el.offsetParent !== null);
+}
+
+function trapSmsModalFocus(e) {
+    const smsModal = _qS("#smsModal");
+    if (!smsModal) return;
+    const focusables = getFocusableElements(smsModal);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+    }
+}
+
+function openSmsModal({ message, mode = 'sms', mailtoUrl = '', trigger = null } = {}) {
+    const smsModal = _qS("#smsModal");
+    if (!smsModal) return;
+
+    const titleEl = _qS("#smsModalTitle", smsModal);
+    const subEl = _qS("#smsModalSubtitle", smsModal);
+    const previewEl = _qS("#smsMessagePreview", smsModal);
+    const emailLink = _qS("#smsEmailLink", smsModal);
+    const qrWrap = _qS("#smsQrWrap", smsModal);
+    const qrImage = _qS("#smsQrCode", smsModal);
+    const qrFallback = _qS("#smsQrFallback", smsModal);
+    const closeBtn = _qS("#closeSmsModal", smsModal);
+    const statusEl = _qS("#smsCopyStatus", smsModal);
+
+    const finalMessage = (message && String(message).trim()) ? String(message) : DEFAULT_SMS_MESSAGE;
+
+    clearSmsCopyFeedbackTimers();
+    if (statusEl) statusEl.textContent = "";
+
+    const titleKey = mode === 'quote' ? 'sms.quoteTitle' : 'sms.title';
+    const subKey = mode === 'quote' ? 'sms.quoteSub' : 'sms.sub';
+    if (titleEl) {
+        titleEl.setAttribute('data-i18n', titleKey);
+        titleEl.textContent = t(titleKey, titleEl.textContent);
+    }
+    if (subEl) {
+        subEl.setAttribute('data-i18n', subKey);
+        subEl.textContent = t(subKey, subEl.textContent);
+    }
+
+    if (previewEl) {
+        previewEl.textContent = finalMessage;
+    }
+
+    if (emailLink) {
+        if (mailtoUrl) {
+            emailLink.href = mailtoUrl;
+            emailLink.classList.remove('hidden');
+        } else {
+            emailLink.removeAttribute('href');
+            emailLink.classList.add('hidden');
+        }
+    }
+
+    if (qrFallback) qrFallback.classList.add('hidden');
+    if (qrWrap) qrWrap.classList.remove('hidden');
+    if (qrImage) {
+        delete qrImage.dataset.customSms;
+        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${finalMessage}`);
+        qrImage.classList.remove('hidden');
+        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+    }
+
+    lastSmsModalTrigger = trigger || document.activeElement;
+    smsModal.classList.remove('hidden');
+    closeBtn?.focus();
+}
+
+function closeSmsModal() {
+    const smsModal = _qS("#smsModal");
+    if (!smsModal || smsModal.classList.contains('hidden')) return;
+
+    clearSmsCopyFeedbackTimers();
+    smsModal.classList.add('hidden');
+
+    const trigger = lastSmsModalTrigger;
+    lastSmsModalTrigger = null;
+    if (trigger && typeof trigger.focus === 'function' && trigger.isConnected) {
+        trigger.focus();
+    }
+}
+
+function setupSmsFeature() {
+    const smsModal = _qS("#smsModal");
+    const closeBtn = _qS("#closeSmsModal");
+    const qrWrap = _qS("#smsQrWrap");
+    const qrImage = _qS("#smsQrCode");
+    const qrFallback = _qS("#smsQrFallback");
+    const copyMsgBtn = _qS("#copySmsMessageBtn");
+    const copyPhoneBtn = _qS("#copySmsPhoneBtn");
+    const previewEl = _qS("#smsMessagePreview");
+    const statusEl = _qS("#smsCopyStatus");
+
+    if (qrImage) {
+        qrImage.addEventListener('error', () => {
+            qrImage.classList.add('hidden');
+            qrWrap?.classList.add('hidden');
+            qrFallback?.classList.remove('hidden');
+        });
+        qrImage.addEventListener('load', () => {
+            if (!qrImage.src || qrImage.src.startsWith('data:image/gif')) return;
+            qrImage.classList.remove('hidden');
+            qrWrap?.classList.remove('hidden');
+            qrFallback?.classList.add('hidden');
+        });
+    }
+
+    function bindCopyButton(btn, getText) {
+        if (!btn) return;
+        smsCopyButtons.push(btn);
+        btn.addEventListener('click', async () => {
+            const prevTimer = smsCopyTimers.get(btn);
+            if (prevTimer) clearTimeout(prevTimer);
+
+            const key = btn.getAttribute('data-i18n');
+            try {
+                await copyTextWithFallback(getText());
+                const copiedLabel = t('sms.copied', 'Copied!');
+                btn.textContent = copiedLabel;
+                if (statusEl) statusEl.textContent = copiedLabel;
+            } catch (err) {
+                const failedLabel = t('sms.copyFailed', 'Copy failed');
+                btn.textContent = failedLabel;
+                if (statusEl) statusEl.textContent = failedLabel;
+            }
+
+            const timerId = setTimeout(() => {
+                if (key) {
+                    const origLabel = t(key);
+                    if (origLabel) btn.textContent = origLabel;
+                }
+                smsCopyTimers.delete(btn);
+            }, 1800);
+            smsCopyTimers.set(btn, timerId);
+        });
+    }
+
+    bindCopyButton(copyMsgBtn, () => (previewEl?.textContent || DEFAULT_SMS_MESSAGE).trim());
+    bindCopyButton(copyPhoneBtn, () => BUSINESS.phoneDisplay);
+
+    // Delegated click interception for every sms: link on desktop
+    document.addEventListener('click', (e) => {
+        if (isMobileDevice()) return;
+        const link = e.target.closest('a[href^="sms:"]');
+        if (!link) return;
+        e.preventDefault();
+        const message = parseSmsBody(link.getAttribute('href'));
+        openSmsModal({
+            message,
+            mode: 'sms',
+            trigger: link
+        });
+    });
+
+    closeBtn?.addEventListener('click', closeSmsModal);
     smsModal?.addEventListener('click', (e) => {
-        if (e.target === smsModal) smsModal.classList.add('hidden');
+        if (e.target === smsModal) closeSmsModal();
     });
 }
 
@@ -412,8 +626,6 @@ function setupCalendar() {
     const bookingSizeBtns = _qSA(".bookingSizeBtn");
     const bookingDebrisSelect = _qS("#bookingDebris");
     const bookNowBtn = _qS("#bookNowBtn");
-    const smsModal = _qS("#smsModal");
-    const qrImage = _qS("#smsQrCode");
 
     if (!calendarDays || !bookNowBtn) return; // Exit if no calendar on page
 
@@ -509,37 +721,33 @@ function setupCalendar() {
         }
     }
 
+    function buildCalendarMessage() {
+        const dateStr = selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const timeStr = selectedTimeSlot ? selectedTimeSlot : "(choose time)";
+        const sizeStr = selectedSize ? `${selectedSize}yd` : "(choose size)";
+
+        let msg = `Hi Big Bros — I want to check availability for a dumpster drop-off:\n`;
+        msg += `Date: ${dateStr}\n`;
+        msg += `Time slot: ${timeStr}\n`;
+        msg += `Size: ${sizeStr}\n`;
+        msg += `Debris: ${selectedDebris}`;
+        return msg;
+    }
+
     function updateSmsLink() {
         if (!selectedDate) {
             bookNowBtn.href = "#";
             return;
         }
 
-        const dateStr = selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        const timeStr = selectedTimeSlot ? selectedTimeSlot : "(choose time)";
-        const sizeStr = selectedSize ? `${selectedSize}yd` : "(choose size)";
-        
-        let msg = `Hi Big Bros — I want to check availability for a dumpster drop-off:\n`;
-        msg += `Date: ${dateStr}\n`;
-        msg += `Time slot: ${timeStr}\n`;
-        msg += `Size: ${sizeStr}\n`;
-        msg += `Debris: ${selectedDebris}`;
-
+        const msg = buildCalendarMessage();
         const smsHref = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        
-        if (isMobile) {
+
+        if (isMobileDevice()) {
             bookNowBtn.href = smsHref;
             bookNowBtn.removeAttribute('target');
         } else {
             bookNowBtn.href = "#";
-            // Set dynamic QR code generation
-            if (qrImage) {
-                qrImage.dataset.customSms = "true";
-                const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${msg}`);
-                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-                qrImage.classList.remove('hidden');
-            }
         }
     }
 
@@ -589,8 +797,6 @@ function setupCalendar() {
 
     // Book Now Click (Validation on Desktop fallback)
     bookNowBtn.addEventListener("click", (e) => {
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        
         if (!selectedDate) {
             e.preventDefault();
             alert(lang === 'es' ? "Por favor, seleccione una fecha en el calendario." : "Please select a date on the calendar.");
@@ -612,9 +818,13 @@ function setupCalendar() {
             return;
         }
 
-        if (!isMobile) {
+        if (!isMobileDevice()) {
             e.preventDefault();
-            smsModal?.classList.remove('hidden');
+            openSmsModal({
+                message: buildCalendarMessage(),
+                mode: 'sms',
+                trigger: bookNowBtn
+            });
         }
     });
 

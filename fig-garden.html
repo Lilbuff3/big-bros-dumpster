@@ -1046,36 +1046,65 @@
     </div>
   </div>
 
-  <!-- Desktop SMS Fallback Modal -->
-  <div id="smsModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm">
-    <div class="card p-8 max-w-sm w-full relative overflow-hidden shadow-warm-lg">
-      <div class="absolute top-0 right-0 p-4">
-        <button id="closeSmsModal" class="text-stone hover:text-ink" aria-label="Close SMS Modal">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-      <div class="space-y-6 text-center">
-        <div
-          class="inline-flex items-center justify-center w-16 h-16 bg-orange-wash text-orange-deep rounded-full mb-2">
-          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+  <!-- Desktop SMS & Quote Confirmation Modal -->
+  <div id="smsModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-ink/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="smsModalTitle">
+    <div class="relative w-full max-w-[740px] bg-card rounded-2xl shadow-warm-lg border border-hairline p-6 sm:p-8 max-h-[90dvh] overflow-y-auto">
+      <button id="closeSmsModal" type="button" class="absolute top-5 right-5 w-9 h-9 rounded-lg flex items-center justify-center text-stone hover:text-ink hover:bg-ground transition-colors focus-ring" aria-label="Close modal" data-i18n-aria-label="sms.closeLabel">
+        <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+
+      <header class="flex items-start gap-4 pr-10 mb-6">
+        <div class="w-12 h-12 rounded-full bg-orange-wash flex items-center justify-center shrink-0 text-orange-deep">
+          <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"></path>
           </svg>
         </div>
-        <h3 class="font-display text-2xl font-semibold leading-tight">Text us from your phone</h3>
-        <p class="text-stone text-sm">Scan this code to start a text message for a quick quote.</p>
+        <div>
+          <h2 id="smsModalTitle" class="font-display text-2xl font-semibold text-ink leading-tight" data-i18n="sms.title">Text us from your phone</h2>
+          <p id="smsModalSubtitle" class="text-sm text-stone mt-1" data-i18n="sms.sub">Scan the code from your phone, or copy the message below.</p>
+        </div>
+      </header>
 
-        <div class="bg-white p-4 inline-block rounded-lg border border-hairline">
-          <img id="smsQrCode" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-            alt="Scan to text Big Bros" class="w-40 h-40 hidden" width="160" height="160" />
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+        <div class="md:col-span-7 flex flex-col justify-between gap-4">
+          <div class="bg-ground border border-hairline rounded-xl p-4 flex-1 text-left">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.12em] text-stone mb-2.5" data-i18n="sms.previewLabel">Prefilled message</div>
+            <pre id="smsMessagePreview" class="mono text-[13px] leading-relaxed text-ink whitespace-pre-wrap break-words select-all m-0">Hi Big Bros — I need a dumpster quote. ZIP: </pre>
+          </div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <button id="copySmsMessageBtn" type="button" class="btn-primary flex-1 text-sm py-3 px-5 focus-ring" data-i18n="sms.copyMessage">Copy message</button>
+            <a id="smsEmailLink" class="hidden btn-ghost flex-1 text-center text-sm py-3 px-5 bg-card focus-ring" data-i18n="sms.openEmail">Open email app</a>
+          </div>
         </div>
 
-        <div class="pt-4 border-t border-hairline">
-          <p class="text-sm text-stone mb-2">Or text manually to</p>
-          <div class="price text-2xl">(559) 495‑8034</div>
+        <div class="md:col-span-5 flex flex-col items-center justify-between text-center bg-ground/50 border border-hairline rounded-xl p-5">
+          <div id="smsQrWrap" class="flex flex-col items-center">
+            <div class="bg-card border border-hairline rounded-xl p-3">
+              <img id="smsQrCode" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Scan to text Big Bros" class="w-36 h-36 hidden" width="144" height="144" />
+            </div>
+            <p class="text-xs text-stone mt-2.5" data-i18n="sms.scanCaption">Scan with your phone camera</p>
+          </div>
+
+          <div id="smsQrFallback" class="hidden w-full rounded-xl bg-card border border-hairline p-4 text-center">
+            <p class="text-xs text-stone leading-relaxed" data-i18n="sms.qrFallback">QR code unavailable right now. Copy the message and text (559) 495‑8034.</p>
+          </div>
+
+          <div class="w-full border-t border-hairline my-4"></div>
+
+          <div class="flex flex-col items-center gap-2">
+            <p class="text-xs text-stone" data-i18n="sms.manualLabel">Or text manually to</p>
+            <p id="smsPhoneNumber" class="price text-lg font-medium text-ink tracking-tight">(559) 495‑8034</p>
+            <button id="copySmsPhoneBtn" type="button" class="btn-ghost bg-card text-xs py-1.5 px-3.5 rounded-lg focus-ring" data-i18n="sms.copyNumber">Copy number</button>
+          </div>
         </div>
       </div>
+
+      <footer class="mt-6 pt-4 border-t border-hairline/70 text-center">
+        <p class="text-xs text-stone" data-i18n="sms.footerNote">Press Esc to close · We reply in ~15 min</p>
+      </footer>
+      <span id="smsCopyStatus" class="sr-only" aria-live="polite"></span>
     </div>
   </div>
 
