@@ -62,8 +62,13 @@ _qSA('[data-close]', quoteModal || document).forEach(el => el.addEventListener('
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 _qS("#modalGo")?.addEventListener("click", () => {
     closeModal();
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => document.getElementById('zip')?.focus(), 450);
+    const pricingEl = document.getElementById('pricing');
+    if (pricingEl) {
+        pricingEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => document.getElementById('zip')?.focus(), 450);
+    } else {
+        window.location.href = '/#pricing';
+    }
 });
 
 // Scroll quote
@@ -275,23 +280,29 @@ function saveProgress() {
 function loadProgress() {
     try {
         const saved = localStorage.getItem('bigBrosLead');
-        if (!saved) return;
-        const data = JSON.parse(saved);
-        const EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
-        if (Date.now() - (data.savedAt || 0) > EXPIRY_MS) {
-            localStorage.removeItem('bigBrosLead');
-            return;
+        if (saved) {
+            const data = JSON.parse(saved);
+            const EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
+            if (Date.now() - (data.savedAt || 0) > EXPIRY_MS) {
+                localStorage.removeItem('bigBrosLead');
+            } else {
+                const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
+                set("#zip", data.zip);
+                set("#size", data.size);
+                if (data.debris) setDebris(data.debris);
+                set("#date", data.date);
+                set("#placement", data.placement);
+                set("#name", data.name);
+                set("#phone", data.phone);
+                set("#notes", data.notes);
+                validateZip();
+            }
         }
-        const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
-        set("#zip", data.zip);
-        set("#size", data.size);
-        if (data.debris) setDebris(data.debris);
-        set("#date", data.date);
-        set("#placement", data.placement);
-        set("#name", data.name);
-        set("#phone", data.phone);
-        set("#notes", data.notes);
-        validateZip();
+        const params = new URLSearchParams(window.location.search);
+        const debrisParam = params.get('debris');
+        if (debrisParam && _qS('#debris')) {
+            setDebris(debrisParam);
+        }
     } catch (e) { console.warn("Persistence failed", e); }
 }
 
@@ -346,26 +357,23 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+function handleLangToggle() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
     if (step === 4) buildSummary();
-});
+    if (typeof renderDisposalGuide === 'function') renderDisposalGuide();
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById('langBtn')?.addEventListener('click', handleLangToggle);
+document.getElementById('langBtnMobile')?.addEventListener('click', handleLangToggle);
 
 // -----------------------------
 // SMS Feature Logic
 // -----------------------------
 function setupSmsFeature() {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
+    const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide, #disposalEmptySms, #disposalPromptSms");
     const smsModal = _qS("#smsModal");
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
@@ -645,6 +653,574 @@ function setupScrollReveal() {
 }
 
 // -----------------------------
+// Disposal Guide Live Lookup
+// -----------------------------
+const DISPOSAL_ITEMS = [
+    {
+        id: "refrigerators",
+        status: "special",
+        en: {
+            title: "Refrigerators & freezers",
+            note: "Accepted in the flat rate when you mention it at booking so we handle Freon recovery properly.",
+            badge: "Note Freon at booking"
+        },
+        es: {
+            title: "Refrigeradores y congeladores",
+            note: "Incluidos en el precio fijo si lo avisa al reservar para manejar el freón correctamente.",
+            badge: "Avisar freón al reservar"
+        },
+        keywords: "fridge refrigerator freezer deep freeze mini fridge freon refrigerant cooling appliance refrigerador congelador nevera refri freon"
+    },
+    {
+        id: "mattresses",
+        status: "included",
+        en: {
+            title: "Mattresses & box springs",
+            note: "No per-item mattress surcharges in 14-yard or 20-yard bins — rides free in your flat rate.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Colchones y somieres",
+            note: "Sin recargos por colchón en contenedores de 14 o 20 yardas — van incluidos en el precio fijo.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "mattress mattresses box spring bed frame crib futon foam colchon colchones somier cama"
+    },
+    {
+        id: "washers-dryers",
+        status: "included",
+        en: {
+            title: "Washers, dryers & stoves",
+            note: "Standard non-Freon appliances — washers, dryers, ovens, dishwashers, and microwaves — ride at no extra charge.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Lavadoras, secadoras y estufas",
+            note: "Electrodomésticos estándar sin freón (lavadoras, secadoras, hornos, lavavajillas, microondas) van sin costo extra.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "washer dryer stove oven range dishwasher microwave water heater appliance lavadora secadora estufa horno microondas electrodomesticos"
+    },
+    {
+        id: "tires",
+        status: "prohibited",
+        en: {
+            title: "Car & truck tires",
+            note: "Not allowed in Fresno County roll-off bins. Drop off at permitted local tire recyclers or Fresno County tire amnesty events — text us for nearby sites.",
+            badge: "Prohibited"
+        },
+        es: {
+            title: "Llantas de auto y camioneta",
+            note: "No permitidas en contenedores del Condado de Fresno. Llévelas a recicladores autorizados o eventos de llantas del condado — envíenos un texto para sitios cercanos.",
+            badge: "Prohibido"
+        },
+        keywords: "tire tires wheel wheels rubber car tire truck tire rim llanta llantas neumaticos ruedas"
+    },
+    {
+        id: "furniture",
+        status: "included",
+        en: {
+            title: "Couches, sofas & household furniture",
+            note: "Sectionals, dressers, tables, chairs, desks, and bookshelves ride free. Usable items are set aside for local donation when possible.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Sofás y muebles del hogar",
+            note: "Sofás, cómodas, mesas, sillas, escritorios y libreros van incluidos. Los muebles en buen estado se apartan para donación cuando es posible.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "couch sofa sectional recliner chair table dresser desk bookshelf cabinet furniture mueble muebles sillon sillones comedor"
+    },
+    {
+        id: "ac-units",
+        status: "special",
+        en: {
+            title: "Air conditioners & dehumidifiers",
+            note: "Window AC units, portable ACs, and dehumidifiers are accepted in the flat rate when you note Freon at booking.",
+            badge: "Note Freon at booking"
+        },
+        es: {
+            title: "Aires acondicionados y deshumidificadores",
+            note: "Unidades de ventana, portátiles y deshumidificadores van incluidos en el precio fijo si avisa del freón al reservar.",
+            badge: "Avisar freón al reservar"
+        },
+        keywords: "ac air conditioner window unit dehumidifier mini split hvac freon aire acondicionado clima enfriador"
+    },
+    {
+        id: "drywall",
+        status: "included",
+        en: {
+            title: "Drywall & sheetrock",
+            note: "Included up to your 1-ton allowance (~25–30 half-inch 4×8 sheets). Over 1 ton is $75/ton prorated by scale ticket.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Drywall y paneles de yeso",
+            note: "Incluido hasta su límite de 1 tonelada (~25–30 hojas de ½\" 4×8). El excedente cuesta $75/ton prorrateado.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "drywall sheetrock gypsum wallboard plaster remodel tablaroca yeso paneles pared"
+    },
+    {
+        id: "carpet",
+        status: "included",
+        en: {
+            title: "Carpet, rugs & padding",
+            note: "Roll up carpet and foam padding to save bin space. Included in your flat rate with no per-roll fees.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Alfombras, tapetes y bajoalfombra",
+            note: "Enrolle la alfombra y el relleno para aprovechar el espacio. Incluido en el precio fijo sin cargos extra.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "carpet rug padding underlayment flooring alfombra tapete relleno piso"
+    },
+    {
+        id: "household-junk",
+        status: "included",
+        en: {
+            title: "Household junk, boxes & clothing",
+            note: "Garage clutter, moving boxes, toys, books, clothes, and general cleanout debris fit easily under 1 ton.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Basura doméstica, cajas y ropa",
+            note: "Cosas de garaje, cajas, juguetes, libros, ropa y limpieza general caben fácilmente debajo de 1 tonelada.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "household junk trash clutter boxes cardboard clothes clothing toys books garage attic cleanout basura cajas ropa juguetes garaje"
+    },
+    {
+        id: "yard-waste",
+        status: "included",
+        en: {
+            title: "Yard waste, branches & brush",
+            note: "Tree trimmings, bushes, leaves, palm fronds, and bagged yard waste are accepted. Keep dirt and stumps separate.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Residuos de jardín, ramas y maleza",
+            note: "Poda de árboles, arbustos, hojas y ramas aceptados. Mantenga la tierra y troncos pesados aparte.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "yard waste green waste branches brush leaves trimmings palm fronds landscaping tree limbs jardin ramas hojas poda maleza"
+    },
+    {
+        id: "wood-cabinets",
+        status: "included",
+        en: {
+            title: "Cabinets, wood & lumber",
+            note: "Kitchen cabinets, framing lumber, plywood, fencing, and deck boards ride in the flat rate. Keep debris level with the top rail.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Gabinetes, madera y tablas",
+            note: "Gabinetes de cocina, madera de construcción, triplay, cercas y terrazas van incluidos. Mantenga la carga al nivel del borde.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "wood lumber cabinets plywood framing fence deck trim pallets madera gabinetes tablas cerca tarimas"
+    },
+    {
+        id: "flooring-tile",
+        status: "included",
+        en: {
+            title: "Flooring, laminate & tile",
+            note: "Hardwood, vinyl plank, laminate, and small-batch ceramic tile are included up to 1 ton. For large heavy tile demo, ask us first.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Pisos, laminado y loseta",
+            note: "Madera, vinilo, laminado y loseta cerámica en cantidades normales van incluidos hasta 1 ton. Para demoliciones grandes de loseta, pregunte primero.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "flooring laminate vinyl hardwood tile ceramic porcelain demo pisos laminado vinilo loseta ceramica"
+    },
+    {
+        id: "plumbing-fixtures",
+        status: "included",
+        en: {
+            title: "Sinks, toilets & bathtubs",
+            note: "Bathroom and kitchen remodel fixtures — vanities, porcelain sinks, toilets, and fiberglass tubs — ride at no extra fee.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Lavabos, inodoros y tinas",
+            note: "Accesorios de remodelación de baño y cocina (muebles de baño, lavabos, inodoros, tinas) van sin costo extra.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "sink toilet bathtub shower vanity plumbing fixture bathroom remodel lavabo inodoro tina bano"
+    },
+    {
+        id: "doors-windows",
+        status: "included",
+        en: {
+            title: "Doors, windows & mirrors",
+            note: "Interior/exterior doors, sliding glass doors, window frames, and household mirrors are accepted in standard loads.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Puertas, ventanas y espejos",
+            note: "Puertas interiores/exteriores, ventanas y espejos domésticos se aceptan en cargas estándar.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "door doors window windows glass mirror screen sliding door puerta puertas ventana ventanas espejo vidrio"
+    },
+    {
+        id: "scrap-metal",
+        status: "included",
+        en: {
+            title: "Scrap metal, bikes & grills",
+            note: "Bicycles, charcoal/gas grills (remove propane tank first), patio frames, and household scrap metal are included.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Chatarra metálica, bicicletas y asadores",
+            note: "Bicicletas, asadores (retire primero el tanque de propano), marcos y chatarra del hogar van incluidos.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "scrap metal steel aluminum bike bicycle grill bbq fencing pipes chatarra metal bicicleta asador parrilla"
+    },
+    {
+        id: "patio-playsets",
+        status: "included",
+        en: {
+            title: "Patio furniture & swing sets",
+            note: "Disassembled trampolines, playsets, patio tables, umbrellas, and lawn furniture go right in.",
+            badge: "Included · $0 extra"
+        },
+        es: {
+            title: "Muebles de patio y columpios",
+            note: "Trampolines desarmados, juegos infantiles, mesas de patio y muebles exteriores entran sin problema.",
+            badge: "Incluido · $0 extra"
+        },
+        keywords: "patio outdoor furniture swing set trampoline playset gazebo umbrella muebles patio columpio trampolin"
+    },
+    {
+        id: "roofing-shingles",
+        status: "special",
+        en: {
+            title: "Roofing shingles",
+            note: "Heavy material (~10–12 squares per ton). Mention roofing at booking so we quote the weight up front and confirm safe load height.",
+            badge: "Ask first · heavy"
+        },
+        es: {
+            title: "Tejas de techo (shingles)",
+            note: "Material pesado (~10–12 cuadros por tonelada). Avísenos al reservar para cotizar el peso por adelantado y confirmar el nivel seguro.",
+            badge: "Preguntar · pesado"
+        },
+        keywords: "roofing shingles asphalt roof tear off felt underlayment techo tejas shingles cubierta"
+    },
+    {
+        id: "concrete-brick",
+        status: "special",
+        en: {
+            title: "Concrete, brick & asphalt",
+            note: "Very dense material — quoted up front as a dedicated heavy load to stay within California highway axle limits.",
+            badge: "Ask first · heavy"
+        },
+        es: {
+            title: "Concreto, ladrillo y asfalto",
+            note: "Material muy denso — se cotiza por adelantado como carga pesada dedicada para cumplir límites de peso en carretera.",
+            badge: "Preguntar · pesado"
+        },
+        keywords: "concrete cement brick pavers block cinderblock asphalt stone patio slab concreto cemento ladrillo adoquines asfalto"
+    },
+    {
+        id: "dirt-soil",
+        status: "special",
+        en: {
+            title: "Dirt, soil & gravel",
+            note: "Clean fill dirt, sod, rock, and gravel are quoted up front with heavy-load placement and fill-line guidance.",
+            badge: "Ask first · heavy"
+        },
+        es: {
+            title: "Tierra, césped y grava",
+            note: "Tierra limpia, pasto, piedra y grava se cotizan por adelantado con guía de nivel seguro de carga.",
+            badge: "Preguntar · pesado"
+        },
+        keywords: "dirt soil sod gravel rock sand fill dirt landscaping heavy tierra suelo pasto grava piedra arena"
+    },
+    {
+        id: "hot-tubs-pianos",
+        status: "special",
+        en: {
+            title: "Hot tubs, pianos & oversized items",
+            note: "Usually accepted when cut down or loaded safely. Text us a quick photo so we recommend the 14-yard or 20-yard bin.",
+            badge: "Ask first"
+        },
+        es: {
+            title: "Jacuzzis, pianos y artículos muy grandes",
+            note: "Normalmente aceptados si se desarman o cargan con seguridad. Envíenos una foto para recomendar 14 o 20 yardas.",
+            badge: "Preguntar primero"
+        },
+        keywords: "hot tub spa jacuzzi piano pool table safe oversized heavy jacuzzi piano mesa de billar caja fuerte"
+    },
+    {
+        id: "paint-solvents",
+        status: "prohibited",
+        en: {
+            title: "Liquid paint, stains & solvents",
+            note: "Liquid paint is hazardous waste. Drop off free at PaintCare retailers or the Fresno County HHW Regional Facility (American Ave). Completely dried latex paint cans with lids off are OK.",
+            badge: "Prohibited"
+        },
+        es: {
+            title: "Pintura líquida, barnices y solventes",
+            note: "La pintura líquida es residuo peligroso. Llévela gratis a puntos PaintCare o al centro HHW del Condado de Fresno (American Ave). Latas de látex totalmente secas sin tapa sí se aceptan.",
+            badge: "Prohibido"
+        },
+        keywords: "paint liquid paint primer stain varnish lacquer thinner solvent aerosol spray paint pintura barniz solvente aerosol"
+    },
+    {
+        id: "chemicals",
+        status: "prohibited",
+        en: {
+            title: "Chemicals, pesticides & motor oil",
+            note: "Household chemicals, pool chlorine, herbicides, motor oil, and antifreeze cannot go in roll-offs. Take to the Fresno County HHW Regional Facility (American Ave).",
+            badge: "Prohibited"
+        },
+        es: {
+            title: "Químicos, pesticidas y aceite de motor",
+            note: "Químicos domésticos, cloro de alberca, pesticidas, aceite y anticongelante no entran en contenedores. Llévelos al centro HHW del Condado de Fresno (American Ave).",
+            badge: "Prohibido"
+        },
+        keywords: "chemical chemicals pesticide herbicide bleach chlorine pool supplies motor oil antifreeze hazmat hazardous quimico quimicos pesticida cloro aceite"
+    },
+    {
+        id: "batteries",
+        status: "prohibited",
+        en: {
+            title: "Car & lithium batteries",
+            note: "Fire hazard in waste trucks. Drop car batteries at local auto parts stores, and lithium/power-tool batteries at retail drop-offs or Fresno County HHW.",
+            badge: "Prohibited"
+        },
+        es: {
+            title: "Baterías de auto y de litio",
+            note: "Riesgo de incendio en camiones. Entregue baterías de auto en refaccionarias y baterías de litio en tiendas participantes o en el centro HHW del Condado de Fresno.",
+            badge: "Prohibido"
+        },
+        keywords: "battery batteries car battery auto battery lithium e-bike power tool rechargeable bateria baterias pila pilas litio"
+    },
+    {
+        id: "electronics",
+        status: "prohibited",
+        en: {
+            title: "Electronics & TVs (e-waste)",
+            note: "California law bans TVs, monitors, computers, and printers from landfill bins. Drop off free at certified Fresno or Clovis e-waste recyclers.",
+            badge: "Prohibited"
+        },
+        es: {
+            title: "Electrónicos y televisores (e-waste)",
+            note: "La ley de California prohíbe televisores, monitores, computadoras e impresoras en contenedores. Entréguelos gratis en centros certificados de e-waste en Fresno o Clovis.",
+            badge: "Prohibido"
+        },
+        keywords: "tv television monitor computer laptop desktop printer electronics e-waste ewaste stereo electronics televisor tele pantalla computadora impresora electronicos"
+    },
+    {
+        id: "medical-waste",
+        status: "prohibited",
+        en: {
+            title: "Medical waste & sharps",
+            note: "Biohazard materials, needles, syringes, and prescriptions are prohibited. Use Fresno County approved sharps kiosks or pharmacy take-back programs.",
+            badge: "Prohibited"
+        },
+        es: {
+            title: "Residuos médicos y punzocortantes",
+            note: "Materiales biopeligrosos, agujas, jeringas y medicamentos están prohibidos. Use los kioscos aprobados del Condado de Fresno o programas de farmacias.",
+            badge: "Prohibido"
+        },
+        keywords: "medical waste sharps needles syringes biohazard medication pharmaceuticals residuos medicos agujas jeringas medicamentos"
+    },
+    {
+        id: "asbestos",
+        status: "prohibited",
+        en: {
+            title: "Asbestos-containing material",
+            note: "Popcorn ceilings, transite siding, or insulation containing asbestos must be removed and hauled by a California-licensed abatement contractor.",
+            badge: "Prohibited"
+        },
+        es: {
+            title: "Materiales con asbesto",
+            note: "Techos de palomita, revestimientos o aislantes con asbesto deben ser retirados por un contratista con licencia de California.",
+            badge: "Prohibido"
+        },
+        keywords: "asbestos popcorn ceiling transite siding insulation hazmat asbesto amianto"
+    },
+    {
+        id: "propane-tanks",
+        status: "prohibited",
+        en: {
+            title: "Propane tanks & fuel cylinders",
+            note: "Pressurized cylinders, BBQ propane tanks, helium tanks, and gasoline cans cannot go in dumpsters. Return to a propane exchange or Fresno County HHW.",
+            badge: "Prohibited"
+        },
+        es: {
+            title: "Tanques de propano y combustible",
+            note: "Cilindros a presión, tanques de gas propano, helio y bidones de gasolina no entran. Devuélvalos en centros de intercambio o en Fresno County HHW.",
+            badge: "Prohibido"
+        },
+        keywords: "propane tank gas cylinder helium fuel gasoline kerosene pressurized tanque propano gas gasolina cilindro"
+    },
+    {
+        id: "fluorescent-bulbs",
+        status: "prohibited",
+        en: {
+            title: "Fluorescent tubes & mercury thermostats",
+            note: "Classified as California universal waste because of mercury. Drop off at participating Fresno/Clovis hardware stores or Fresno County HHW.",
+            badge: "Prohibited"
+        },
+        es: {
+            title: "Tubos fluorescentes y termostatos de mercurio",
+            note: "Residuo universal en California por contener mercurio. Llévelos a ferreterías participantes en Fresno/Clovis o al centro HHW del Condado de Fresno.",
+            badge: "Prohibido"
+        },
+        keywords: "fluorescent bulb cfl tube light bulb mercury thermostat universal waste foco focos fluorescente mercurio termostato"
+    }
+];
+
+function normalizeSearchText(str) {
+    return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
+
+let renderDisposalGuide = null;
+
+function setupDisposalGuide() {
+    const searchInput = _qS("#disposalSearch");
+    const listEl = _qS("#disposalItemList");
+    const emptyEl = _qS("#disposalEmptyState");
+    const countEl = _qS("#disposalResultCount");
+    const resetBtn = _qS("#disposalResetBtn");
+    const emptySms = _qS("#disposalEmptySms");
+    const filterChips = _qSA(".filter-chip");
+
+    if (!searchInput || !listEl) return;
+
+    let activeFilter = "all";
+
+    function updateActiveChip() {
+        filterChips.forEach(chip => {
+            const isSelected = chip.dataset.filter === activeFilter;
+            chip.classList.toggle("is-selected", isSelected);
+            chip.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        });
+    }
+
+    function createCheckIcon() {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("class", "w-4 h-4 shrink-0");
+        svg.setAttribute("viewBox", "0 0 20 20");
+        svg.setAttribute("fill", "currentColor");
+        svg.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS(svgNS, "path");
+        path.setAttribute("fill-rule", "evenodd");
+        path.setAttribute("clip-rule", "evenodd");
+        path.setAttribute("d", "M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z");
+        svg.appendChild(path);
+        return svg;
+    }
+
+    function render() {
+        const rawQuery = searchInput.value.trim();
+        const query = normalizeSearchText(rawQuery);
+        const curLang = lang === "es" ? "es" : "en";
+
+        const filtered = DISPOSAL_ITEMS.filter(item => {
+            const matchesFilter = activeFilter === "all" || item.status === activeFilter;
+            if (!matchesFilter) return false;
+            if (!query) return true;
+            const haystack = normalizeSearchText(
+                `${item.en.title} ${item.en.note} ${item.en.badge} ${item.es.title} ${item.es.note} ${item.es.badge} ${item.keywords}`
+            );
+            return query.split(/\s+/).every(token => haystack.includes(token));
+        });
+
+        listEl.innerHTML = "";
+
+        filtered.forEach(item => {
+            const copy = item[curLang];
+            const card = document.createElement("article");
+            card.className = "card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4";
+            card.dataset.category = item.status;
+
+            const textWrap = document.createElement("div");
+            textWrap.className = "space-y-1.5";
+
+            const title = document.createElement("h2");
+            title.className = "font-display text-lg sm:text-xl font-semibold text-ink";
+            title.textContent = copy.title;
+
+            const note = document.createElement("p");
+            note.className = "text-sm text-stone leading-relaxed";
+            note.textContent = copy.note;
+
+            textWrap.appendChild(title);
+            textWrap.appendChild(note);
+
+            const badgeWrap = document.createElement("div");
+            badgeWrap.className = "shrink-0";
+
+            const badge = document.createElement("span");
+            badge.className = `status-badge status-badge--${item.status}`;
+            if (item.status === "included") {
+                badge.appendChild(createCheckIcon());
+            }
+            const badgeText = document.createElement("span");
+            badgeText.textContent = copy.badge;
+            badge.appendChild(badgeText);
+
+            badgeWrap.appendChild(badge);
+            card.appendChild(textWrap);
+            card.appendChild(badgeWrap);
+            listEl.appendChild(card);
+        });
+
+        if (emptyEl) {
+            emptyEl.classList.toggle("hidden", filtered.length > 0);
+        }
+
+        if (emptySms && rawQuery) {
+            const msg = curLang === "es"
+                ? `Hola Big Bros — ¿puedo tirar "${rawQuery}" en el contenedor?`
+                : `Hi Big Bros — can I toss "${rawQuery}" in a dumpster?`;
+            emptySms.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
+        }
+
+        if (countEl) {
+            countEl.textContent = curLang === "es"
+                ? `Mostrando ${filtered.length} de ${DISPOSAL_ITEMS.length} artículos`
+                : `Showing ${filtered.length} of ${DISPOSAL_ITEMS.length} items`;
+        }
+    }
+
+    filterChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            activeFilter = chip.dataset.filter || "all";
+            updateActiveChip();
+            render();
+        });
+    });
+
+    searchInput.addEventListener("input", render);
+
+    resetBtn?.addEventListener("click", () => {
+        searchInput.value = "";
+        activeFilter = "all";
+        updateActiveChip();
+        render();
+        searchInput.focus();
+    });
+
+    renderDisposalGuide = render;
+    updateActiveChip();
+    render();
+}
+
+// -----------------------------
 // Final Init
 // -----------------------------
 const yearEl = document.getElementById('year');
@@ -655,5 +1231,6 @@ setBusinessLinks();
 loadProgress();
 setupSmsFeature();
 setupCalendar();
+setupDisposalGuide();
 setupScrollReveal();
 
