@@ -5,11 +5,11 @@ Website for Big Bros Dumpster Rentals, a family-owned roll-off dumpster service 
 ## Stack
 
 - **Static HTML**, one file per route. No framework, no bundler.
-- **Tailwind CSS v4** compiled locally via the Tailwind CLI. Source: `css/tailwind.src.css`. Output: `css/tailwind.css` (checked in, linked by every page). After editing HTML classes or `tailwind.src.css`, run `npm run build` (or `npm run watch` during development). The CDN runtime compiler is **not** used — it caused a zoomed-out flash on mobile.
+- **Tailwind CSS v4** compiled locally via the Tailwind CLI. Source: `css/tailwind.src.css`. Output: `css/tailwind.css` (checked in, linked by every page). After editing HTML classes or `tailwind.src.css`, run `npm run build` (which compiles `css/tailwind.css` and stages the public release allowlist into `dist/` via `scripts/stage-dist.mjs`) or `npm run watch` during local root development. The CDN runtime compiler is **not** used — it caused a zoomed-out flash on mobile.
 - **Vanilla JS** for interactivity: `js/app.js` (booking UI, modals), `js/i18n.js` (EN/ES toggle via `data-i18n` attributes, persisted in localStorage).
 - **Script order matters:** every page loads `js/i18n.js` then `js/app.js`, both with `defer`. app.js calls functions defined in i18n.js at init — reversing the order breaks all interactivity on the page.
 - **Design tokens** live in two synced places: `css/tailwind.src.css` `@theme` (`--color-*`, generates utilities like `bg-card`, `text-stone`, `border-hairline`) and `css/styles.css` `:root` (plain aliases like `--orange` for JS/inline use). Change both together. Don't add new stylesheet files.
-- **Deployed to Vercel** (see `vercel.json`). Clean URLs enabled — internal links can be written as `/fresno` or `fresno.html`.
+- **Deployed to Vercel** (see `vercel.json`). `npm run build` stages public static files into `dist/` (`outputDirectory: "dist"`, gitignored) so config and source files like `vercel.json` and `css/tailwind.src.css` are never served in production. Clean URLs enabled — internal links can be written as `/fresno` or `fresno.html`.
 
 ## Design system ("calm concierge")
 

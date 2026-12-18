@@ -1,4 +1,4 @@
-# Vercel serves this repo's root as the site (outputDirectory "."); keep internal files off it.
+# Vercel serves staged public assets from dist/ (outputDirectory "dist"); omit internal docs and agent files from build uploads.
 *.md
 .agents/
 .claude/
