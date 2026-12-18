@@ -5,7 +5,11 @@
   "description": "Big Bros Dumpster Rentals — static site",
   "scripts": {
     "build": "tailwindcss -i css/tailwind.src.css -o css/tailwind.css --minify",
-    "watch": "tailwindcss -i css/tailwind.src.css -o css/tailwind.css --watch"
+    "watch": "tailwindcss -i css/tailwind.src.css -o css/tailwind.css --watch",
+    "check:css": "node -e \"const fs=require('fs'),os=require('os'),path=require('path'),cp=require('child_process');const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tw-'));const tmp=path.join(dir,'tailwind.css');try{cp.execFileSync('tailwindcss',['-i','css/tailwind.src.css','-o',tmp,'--minify'],{stdio:'inherit',shell:process.platform==='win32'});if(!fs.readFileSync(tmp).equals(fs.readFileSync('css/tailwind.css'))){console.error('css/tailwind.css is out of sync with css/tailwind.src.css. Run: npm run build');process.exitCode=1;}}finally{fs.rmSync(dir,{recursive:true,force:true});}\""
+  },
+  "engines": {
+    "node": "22.x"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.2.3",

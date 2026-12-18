@@ -2,5 +2,6 @@
 *.md
 .agents/
 .claude/
+.nvmrc
 skills/
 skills-lock.json
