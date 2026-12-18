@@ -4,7 +4,7 @@
   "private": true,
   "description": "Big Bros Dumpster Rentals — static site",
   "scripts": {
-    "build": "tailwindcss -i css/tailwind.src.css -o css/tailwind.css --minify",
+    "build": "tailwindcss -i css/tailwind.src.css -o css/tailwind.css --minify && node scripts/stage-dist.mjs",
     "watch": "tailwindcss -i css/tailwind.src.css -o css/tailwind.css --watch"
   },
   "devDependencies": {
