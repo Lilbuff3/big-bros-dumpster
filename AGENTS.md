@@ -5,7 +5,7 @@ Website for Big Bros Dumpster Rentals, a family-owned roll-off dumpster service 
 ## Stack
 
 - **Static HTML**, one file per route. No framework, no bundler.
-- **Tailwind CSS v4** compiled locally via the Tailwind CLI. Source: `css/tailwind.src.css`. Output: `css/tailwind.css` (checked in, linked by every page). After editing HTML classes or `tailwind.src.css`, run `npm run build` (or `npm run watch` during development). The CDN runtime compiler is **not** used — it caused a zoomed-out flash on mobile.
+- **Tailwind CSS v4** compiled locally via the Tailwind CLI on **Node.js 22** (pinned in `.nvmrc` and `package.json` `engines.node` so local builds match CI and Vercel). Source: `css/tailwind.src.css`. Output: `css/tailwind.css` (checked in, linked by every page). After editing HTML classes or `tailwind.src.css`, run `npm run build` (or `npm run watch` during development), and run `npm run check:css` before committing CSS or HTML changes to verify `css/tailwind.css` has no drift. The CDN runtime compiler is **not** used — it caused a zoomed-out flash on mobile.
 - **Vanilla JS** for interactivity: `js/app.js` (booking UI, modals), `js/i18n.js` (EN/ES toggle via `data-i18n` attributes, persisted in localStorage).
 - **Script order matters:** every page loads `js/i18n.js` then `js/app.js`, both with `defer`. app.js calls functions defined in i18n.js at init — reversing the order breaks all interactivity on the page.
 - **Design tokens** live in two synced places: `css/tailwind.src.css` `@theme` (`--color-*`, generates utilities like `bg-card`, `text-stone`, `border-hairline`) and `css/styles.css` `:root` (plain aliases like `--orange` for JS/inline use). Change both together. Don't add new stylesheet files.
