@@ -1,0 +1,61 @@
+<!-- Navigation -->
+<header class="sticky top-0 z-50 glass">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="h-18 py-3 flex items-center justify-between">
+      <a href="/" class="flex items-center" aria-label="Big Bros Dumpster Rentals">
+        <img src="assets/logo.webp" width="600" height="212" alt="Big Bros Dumpster Rentals Logo" class="h-11 w-auto sm:h-14" />
+      </a>
+
+      <div class="hidden lg:flex items-center gap-8 text-sm font-medium text-stone">
+        <a class="hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
+        <a class="hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
+{{#if showBooking}}
+        <a class="hover:text-ink" href="#booking" data-i18n="nav.booking">Book now</a>
+{{/if}}
+        <a class="hover:text-ink" href="/cleanouts">Cleanouts</a>
+        <div class="relative group">
+          <button class="hover:text-ink flex items-center gap-1">
+            <span>Fresno / Clovis</span>
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M19 9l-7 7-7-7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+          <div
+            class="absolute left-0 mt-2 w-48 rounded-xl bg-card border border-hairline hidden group-hover:block group-focus-within:block shadow-warm-lg overflow-hidden">
+            <a href="/fresno" class="block px-4 py-3 text-ink hover:bg-ground border-b border-hairline">Fresno</a>
+            <a href="/clovis" class="block px-4 py-3 text-ink hover:bg-ground">Clovis</a>
+          </div>
+        </div>
+        <a class="hover:text-ink" href="#faq" data-i18n="nav.faq">FAQ</a>
+        <button id="openQuote" class="btn-primary text-sm py-2.5 px-5" data-i18n="nav.quote">Get a quote</button>
+      </div>
+
+      <div class="flex items-center gap-3 lg:hidden">
+        <button id="menuBtn" class="btn-ghost text-sm py-2 px-4 focus-ring" aria-expanded="false"
+          aria-controls="mobileMenu">
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-hairline py-4">
+      <div class="grid gap-1 text-sm font-medium text-stone">
+        <a class="block py-3 hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
+        <a class="block py-3 hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
+{{#if showBooking}}
+        <a class="block py-3 hover:text-ink" href="#booking" data-i18n="nav.booking">Book now</a>
+{{/if}}
+        <a class="block py-3 hover:text-ink" href="/cleanouts">Cleanouts</a>
+        <a class="block py-3 hover:text-ink" href="/fresno">Fresno</a>
+        <a class="block py-3 hover:text-ink" href="/clovis">Clovis</a>
+        <a class="block py-3 hover:text-ink" href="#area" data-i18n="nav.area">Service area</a>
+        <a class="block py-3 hover:text-ink" href="#faq" data-i18n="nav.faq">FAQ</a>
+        <button id="langBtnMobile"
+          class="text-xs font-semibold rounded-lg border border-hairline text-stone px-3 py-2 text-left w-fit hover:border-orange hover:text-orange-deep transition-colors"
+          aria-label="Toggle language">
+          EN / ES
+        </button>
+      </div>
+    </div>
+  </nav>
+</header>
