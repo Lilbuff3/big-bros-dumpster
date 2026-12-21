@@ -445,7 +445,9 @@ button:active, a[class*="bg-"]:active {
     }
 }
 
-#smsModal.hidden {
+#smsModal.hidden,
+#areaZipStatus.hidden,
+#areaZipStartQuote.hidden {
     display: none;
 }
 
