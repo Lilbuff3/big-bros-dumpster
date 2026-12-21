@@ -155,6 +155,7 @@ function buildSummary() {
     const size = _qS("#size")?.value || "";
     const debris = _qS("#debris")?.value || "";
     const date = _qS("#date")?.value || "";
+    const deliveryWindow = _qS("#deliveryWindow")?.value || "Any time / ASAP";
     const placement = _qS("#placement")?.value || "";
     const name = _qS("#name")?.value?.trim() || "";
     const phone = _qS("#phone")?.value?.trim() || "";
@@ -165,6 +166,7 @@ function buildSummary() {
         `Size: ${size ? size + ' yard' : ''}`,
         `Debris: ${debris}`,
         `Needed: ${date || 'ASAP'}`,
+        `Delivery window: ${deliveryWindow}`,
         `Placement: ${placement}`,
         `Name: ${name}`,
         `Phone: ${phone}`,
@@ -177,18 +179,97 @@ function buildSummary() {
     return summaryText;
 }
 
-function setSizeAndAdvance(val) {
+function updateLiveSummary() {
+    const liveZip = _qS("#liveZip");
+    const liveDumpster = _qS("#liveDumpster");
+    const liveDebris = _qS("#liveDebris");
+    const liveDelivery = _qS("#liveDelivery");
+    const liveDropoff = _qS("#liveDropoff");
+    if (!liveZip && !liveDumpster && !liveDebris && !liveDelivery && !liveDropoff) return;
+
+    const pending = i18n[lang]?.["quote.livePending"] || "Not selected yet";
+    const zip = _qS("#zip")?.value?.trim() || "";
+    const size = _qS("#size")?.value || "";
+    const debris = _qS("#debris")?.value || "";
+    const date = _qS("#date")?.value || "";
+    const deliveryWindow = _qS("#deliveryWindow")?.value || "Any time / ASAP";
+    const placementEl = _qS("#placement");
+    const placementText = placementEl?.selectedOptions?.[0]?.textContent?.trim() || placementEl?.value || "";
+
+    if (liveZip) liveZip.textContent = zip || pending;
+    if (liveDumpster) {
+        if (size === "14") {
+            liveDumpster.textContent = lang === 'es' ? "14 yardas — $399 fijo" : "14 yard — $399 flat";
+        } else if (size === "20") {
+            liveDumpster.textContent = lang === 'es' ? "20 yardas — $499 fijo" : "20 yard — $499 flat";
+        } else {
+            liveDumpster.textContent = pending;
+        }
+    }
+    if (liveDebris) {
+        if (debris) {
+            const activeDebrisBtn = _qS(`.debrisBtn[data-value="${CSS.escape(debris)}"]`);
+            liveDebris.textContent = activeDebrisBtn?.textContent?.trim() || debris;
+        } else {
+            liveDebris.textContent = pending;
+        }
+    }
+    if (liveDelivery) {
+        const activeWinBtn = _qS(`.windowBtn[data-value="${CSS.escape(deliveryWindow)}"]`);
+        const winDisplay = activeWinBtn?.textContent?.trim() || deliveryWindow;
+        let dateDisplay = "";
+        if (date) {
+            const parsed = new Date(`${date}T12:00:00`);
+            if (!Number.isNaN(parsed.getTime())) {
+                dateDisplay = parsed.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', { month: 'short', day: 'numeric' });
+            } else {
+                dateDisplay = date;
+            }
+        }
+        liveDelivery.textContent = dateDisplay ? `${dateDisplay} · ${winDisplay}` : winDisplay;
+    }
+    if (liveDropoff) liveDropoff.textContent = placementText || pending;
+}
+
+function setSize(val) {
     const sizeEl = _qS("#size");
     if (sizeEl) sizeEl.value = val;
+    _qSA(".sizeBtn").forEach(b => b.classList.remove("is-selected"));
+    if (val) {
+        const btn = _qS(`.sizeBtn[data-value="${CSS.escape(val)}"]`);
+        btn?.classList.add("is-selected");
+    }
+    updateLiveSummary();
+}
+
+function setSizeAndAdvance(val) {
+    setSize(val);
     showStep(3);
+    saveProgress();
 }
 
 function setDebris(val) {
-    _qS("#debris").value = val;
-    // Stay on step 3; user can set date/placement then next
+    const debrisEl = _qS("#debris");
+    if (debrisEl) debrisEl.value = val;
+    // Stay on step 3; user can set date/window/placement then next
     _qSA(".debrisBtn").forEach(b => b.classList.remove("is-selected"));
-    const btn = _qS(`.debrisBtn[data-value="${CSS.escape(val)}"]`);
-    btn?.classList.add("is-selected");
+    if (val) {
+        const btn = _qS(`.debrisBtn[data-value="${CSS.escape(val)}"]`);
+        btn?.classList.add("is-selected");
+    }
+    updateLiveSummary();
+}
+
+function setDeliveryWindow(val) {
+    const nextVal = val || "Any time / ASAP";
+    const winEl = _qS("#deliveryWindow");
+    if (winEl) winEl.value = nextVal;
+    _qSA(".windowBtn").forEach(b => {
+        const active = b.getAttribute("data-value") === nextVal;
+        b.classList.toggle("is-selected", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    updateLiveSummary();
 }
 
 // Step nav
@@ -219,10 +300,9 @@ _qS("#zip")?.addEventListener('input', validateZip);
 _qSA(".sizeBtn").forEach(btn => {
     btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-value');
-        _qS("#size").value = val;
-        _qSA(".sizeBtn").forEach(b => b.classList.remove("is-selected"));
-        btn.classList.add("is-selected");
+        setSize(val);
         showStep(3);
+        saveProgress();
     });
 });
 
@@ -230,6 +310,17 @@ _qSA(".sizeBtn").forEach(btn => {
 _qSA(".debrisBtn").forEach(btn => {
     btn.addEventListener('click', () => {
         setDebris(btn.getAttribute('data-value'));
+        if (step === 4) buildSummary();
+        saveProgress();
+    });
+});
+
+// Delivery window pills
+_qSA(".windowBtn").forEach(btn => {
+    btn.addEventListener('click', () => {
+        setDeliveryWindow(btn.getAttribute('data-value'));
+        if (step === 4) buildSummary();
+        saveProgress();
     });
 });
 
@@ -241,8 +332,9 @@ _qSA("[data-size-pick]").forEach(btn => {
         showStep(1);
         setTimeout(() => {
             showStep(2);
-            _qS("#size").value = val;
+            setSize(val);
             showStep(3);
+            saveProgress();
         }, 450);
     });
 });
@@ -251,9 +343,9 @@ _qS("#select20")?.addEventListener('click', () => {
     const val = _qS("#select20")?.dataset.size || "14";
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     showStep(2);
-    const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
+    setSize(val);
     showStep(3);
+    saveProgress();
 });
 
 // Lead persistence (save to localStorage)
@@ -263,6 +355,7 @@ function saveProgress() {
         size: _qS("#size")?.value || "",
         debris: _qS("#debris")?.value || "",
         date: _qS("#date")?.value || "",
+        deliveryWindow: _qS("#deliveryWindow")?.value || "Any time / ASAP",
         placement: _qS("#placement")?.value || "",
         name: _qS("#name")?.value || "",
         phone: _qS("#phone")?.value || "",
@@ -275,32 +368,41 @@ function saveProgress() {
 function loadProgress() {
     try {
         const saved = localStorage.getItem('bigBrosLead');
-        if (!saved) return;
+        if (!saved) {
+            setDeliveryWindow(_qS("#deliveryWindow")?.value || "Any time / ASAP");
+            updateLiveSummary();
+            return;
+        }
         const data = JSON.parse(saved);
         const EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
         if (Date.now() - (data.savedAt || 0) > EXPIRY_MS) {
             localStorage.removeItem('bigBrosLead');
+            setDeliveryWindow("Any time / ASAP");
+            updateLiveSummary();
             return;
         }
         const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
         set("#zip", data.zip);
-        set("#size", data.size);
+        if (data.size) setSize(data.size);
         if (data.debris) setDebris(data.debris);
         set("#date", data.date);
+        setDeliveryWindow(data.deliveryWindow || "Any time / ASAP");
         set("#placement", data.placement);
         set("#name", data.name);
         set("#phone", data.phone);
         set("#notes", data.notes);
         validateZip();
+        updateLiveSummary();
     } catch (e) { console.warn("Persistence failed", e); }
 }
 
 // Keep summary updated and save progress
-["zip", "size", "debris", "date", "placement", "name", "phone", "notes"].forEach(id => {
+["zip", "size", "debris", "date", "deliveryWindow", "placement", "name", "phone", "notes"].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     ['input', 'change'].forEach(evt => {
         el.addEventListener(evt, () => {
+            updateLiveSummary();
             if (step === 4) buildSummary();
             saveProgress();
         });
@@ -350,6 +452,7 @@ document.getElementById('langBtn')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
+    updateLiveSummary();
     if (step === 4) buildSummary();
 });
 
@@ -357,6 +460,7 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en';
     applyLang();
     validateZip();
+    updateLiveSummary();
     if (step === 4) buildSummary();
 });
 
@@ -400,231 +504,6 @@ function setupSmsFeature() {
 }
 
 // -----------------------------
-// Booking Calendar Interactivity
-// -----------------------------
-function setupCalendar() {
-    const calendarMonth = _qS("#calendarMonth");
-    const calendarDays = _qS("#calendarDays");
-    const prevMonthBtn = _qS("#prevMonth");
-    const nextMonthBtn = _qS("#nextMonth");
-    const selectedDateLabel = _qS("#selectedDate");
-    const timeSlots = _qSA("#timeSlots .timeSlot");
-    const bookingSizeBtns = _qSA(".bookingSizeBtn");
-    const bookingDebrisSelect = _qS("#bookingDebris");
-    const bookNowBtn = _qS("#bookNowBtn");
-    const smsModal = _qS("#smsModal");
-    const qrImage = _qS("#smsQrCode");
-
-    if (!calendarDays || !bookNowBtn) return; // Exit if no calendar on page
-
-    let displayedMonth = new Date();
-    let selectedDate = null;
-    let selectedTimeSlot = null;
-    let selectedSize = null;
-    let selectedDebris = bookingDebrisSelect?.value || "Household Junk";
-
-    function getDaysInMonth(year, month) {
-        return new Date(year, month + 1, 0).getDate();
-    }
-
-    function renderCalendar() {
-        const year = displayedMonth.getFullYear();
-        const month = displayedMonth.getMonth();
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        // Update Header Month/Year
-        if (calendarMonth) {
-            calendarMonth.textContent = displayedMonth.toLocaleString(lang === 'es' ? 'es-ES' : 'en-US', {
-                month: 'long',
-                year: 'numeric'
-            });
-        }
-
-        // Disable Prev Month if displayedMonth is current month
-        if (prevMonthBtn) {
-            const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
-            prevMonthBtn.disabled = isCurrentMonth;
-            prevMonthBtn.style.opacity = isCurrentMonth ? "0.4" : "1";
-            prevMonthBtn.style.cursor = isCurrentMonth ? "not-allowed" : "pointer";
-        }
-
-        // Clear Days
-        calendarDays.innerHTML = "";
-
-        // First day of the month (0 = Sunday, 1 = Monday, etc.)
-        const firstDayIndex = new Date(year, month, 1).getDay();
-        const daysInMonth = getDaysInMonth(year, month);
-
-        // Render Empty cells for padding
-        for (let i = 0; i < firstDayIndex; i++) {
-            const emptyCell = document.createElement("div");
-            calendarDays.appendChild(emptyCell);
-        }
-
-        // Render Day cells
-        for (let day = 1; day <= daysInMonth; day++) {
-            const cellDate = new Date(year, month, day);
-            const isPast = cellDate < today;
-            const isSelected = selectedDate && cellDate.toDateString() === selectedDate.toDateString();
-
-            const cell = document.createElement("button");
-            cell.type = "button";
-            cell.textContent = String(day);
-            cell.className = "cal-cell font-semibold select-none";
-
-            if (isPast) {
-                cell.className = "cal-cell cal-cell--past select-none";
-                cell.disabled = true;
-            } else if (isSelected) {
-                cell.className = "cal-cell cal-cell--selected font-bold select-none";
-            } else {
-                cell.addEventListener("click", () => {
-                    selectedDate = cellDate;
-                    renderCalendar();
-                    updateSelectedDateLabel();
-                    updateSmsLink();
-                });
-            }
-
-            calendarDays.appendChild(cell);
-        }
-    }
-
-    function updateSelectedDateLabel() {
-        if (!selectedDateLabel) return;
-        if (selectedDate) {
-            selectedDateLabel.textContent = selectedDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', {
-                weekday: 'short',
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-            });
-            selectedDateLabel.classList.remove('text-stone');
-            selectedDateLabel.classList.add('text-ink');
-        } else {
-            selectedDateLabel.textContent = lang === 'es' ? "Seleccione una fecha" : "Select a date";
-            selectedDateLabel.classList.remove('text-ink');
-            selectedDateLabel.classList.add('text-stone');
-        }
-    }
-
-    function updateSmsLink() {
-        if (!selectedDate) {
-            bookNowBtn.href = "#";
-            return;
-        }
-
-        const dateStr = selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        const timeStr = selectedTimeSlot ? selectedTimeSlot : "(choose time)";
-        const sizeStr = selectedSize ? `${selectedSize}yd` : "(choose size)";
-        
-        let msg = `Hi Big Bros — I want to check availability for a dumpster drop-off:\n`;
-        msg += `Date: ${dateStr}\n`;
-        msg += `Time slot: ${timeStr}\n`;
-        msg += `Size: ${sizeStr}\n`;
-        msg += `Debris: ${selectedDebris}`;
-
-        const smsHref = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        
-        if (isMobile) {
-            bookNowBtn.href = smsHref;
-            bookNowBtn.removeAttribute('target');
-        } else {
-            bookNowBtn.href = "#";
-            // Set dynamic QR code generation
-            if (qrImage) {
-                qrImage.dataset.customSms = "true";
-                const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${msg}`);
-                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-                qrImage.classList.remove('hidden');
-            }
-        }
-    }
-
-    // Month Navigation Listeners
-    if (prevMonthBtn) {
-        prevMonthBtn.addEventListener("click", () => {
-            displayedMonth.setMonth(displayedMonth.getMonth() - 1);
-            renderCalendar();
-        });
-    }
-
-    if (nextMonthBtn) {
-        nextMonthBtn.addEventListener("click", () => {
-            displayedMonth.setMonth(displayedMonth.getMonth() + 1);
-            renderCalendar();
-        });
-    }
-
-    // Time Slot Click Listeners
-    timeSlots.forEach(slot => {
-        slot.addEventListener("click", () => {
-            timeSlots.forEach(s => s.classList.remove("is-selected"));
-            slot.classList.add("is-selected");
-            selectedTimeSlot = slot.getAttribute("data-time") || slot.textContent;
-            // Format time for user display if needed
-            updateSmsLink();
-        });
-    });
-
-    // Dumpster Size Buttons
-    bookingSizeBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-            bookingSizeBtns.forEach(b => b.classList.remove("is-selected"));
-            btn.classList.add("is-selected");
-            selectedSize = btn.getAttribute("data-size");
-            updateSmsLink();
-        });
-    });
-
-    // Debris Select
-    if (bookingDebrisSelect) {
-        bookingDebrisSelect.addEventListener("change", (e) => {
-            selectedDebris = e.target.value;
-            updateSmsLink();
-        });
-    }
-
-    // Book Now Click (Validation on Desktop fallback)
-    bookNowBtn.addEventListener("click", (e) => {
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        
-        if (!selectedDate) {
-            e.preventDefault();
-            alert(lang === 'es' ? "Por favor, seleccione una fecha en el calendario." : "Please select a date on the calendar.");
-            calendarDays.scrollIntoView({ behavior: "smooth", block: "center" });
-            return;
-        }
-
-        if (!selectedTimeSlot) {
-            e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija un horario de entrega." : "Please choose a delivery time slot.");
-            _qS("#timeSlots")?.scrollIntoView({ behavior: "smooth", block: "center" });
-            return;
-        }
-
-        if (!selectedSize) {
-            e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija el tamaño del contenedor." : "Please choose a dumpster size.");
-            _qS(".bookingSizeBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
-            return;
-        }
-
-        if (!isMobile) {
-            e.preventDefault();
-            smsModal?.classList.remove('hidden');
-        }
-    });
-
-    // Initial render
-    renderCalendar();
-    updateSelectedDateLabel();
-    updateSmsLink();
-}
-
-// -----------------------------
 // Scroll-trigger reveal
 // -----------------------------
 function setupScrollReveal() {
@@ -654,6 +533,5 @@ showStep(1);
 setBusinessLinks();
 loadProgress();
 setupSmsFeature();
-setupCalendar();
 setupScrollReveal();
 
