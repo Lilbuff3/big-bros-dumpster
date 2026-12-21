@@ -33,35 +33,220 @@ function setBusinessLinks() {
 }
 
 // -----------------------------
+// Shared dialog controller
+// -----------------------------
+const FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])'
+].join(', ');
+
+let activeDialog = null;
+
+function getFocusableElements(container) {
+    return _qSA(FOCUSABLE_SELECTOR, container).filter(el => {
+        if (el.hasAttribute('hidden')) return false;
+        const style = window.getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
+    });
+}
+
+function createDialogController(modalEl, { closeSelectors = ['[data-close]'] } = {}) {
+    if (!modalEl) {
+        return {
+            open: () => {},
+            close: () => {},
+            isOpen: () => false
+        };
+    }
+
+    let opener = null;
+
+    function isOpen() {
+        return !modalEl.classList.contains('hidden');
+    }
+
+    function open(triggerEl = null) {
+        if (activeDialog && activeDialog !== controller) {
+            activeDialog.close({ restoreFocus: false });
+        }
+        opener = triggerEl || document.activeElement;
+        modalEl.classList.remove('hidden');
+        activeDialog = controller;
+
+        const focusables = getFocusableElements(modalEl);
+        if (focusables.length > 0) {
+            focusables[0].focus();
+        } else {
+            if (!modalEl.hasAttribute('tabindex')) modalEl.setAttribute('tabindex', '-1');
+            modalEl.focus();
+        }
+    }
+
+    function close({ restoreFocus = true } = {}) {
+        if (!isOpen()) return;
+        modalEl.classList.add('hidden');
+        if (activeDialog === controller) {
+            activeDialog = null;
+        }
+        const target = opener;
+        opener = null;
+        if (restoreFocus && target && typeof target.focus === 'function') {
+            target.focus();
+        }
+    }
+
+    // Close on backdrop click (when clicking modal overlay itself)
+    modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) {
+            close({ restoreFocus: true });
+        }
+    });
+
+    // Close on explicit close controls (including [data-close] backdrop divs)
+    closeSelectors.forEach(sel => {
+        _qSA(sel, modalEl).forEach(el => {
+            el.addEventListener('click', () => close({ restoreFocus: true }));
+        });
+    });
+
+    // Focus trap & Escape handling
+    document.addEventListener('keydown', (e) => {
+        if (activeDialog !== controller || !isOpen()) return;
+
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            close({ restoreFocus: true });
+            return;
+        }
+
+        if (e.key === 'Tab') {
+            const focusables = getFocusableElements(modalEl);
+            if (focusables.length === 0) {
+                e.preventDefault();
+                return;
+            }
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+
+            if (!modalEl.contains(document.activeElement)) {
+                e.preventDefault();
+                first.focus();
+                return;
+            }
+
+            if (e.shiftKey) {
+                if (document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else if (document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+    });
+
+    const controller = { open, close, isOpen };
+    return controller;
+}
+
+// -----------------------------
+// Desktop city dropdown
+// -----------------------------
+function setupCityMenu() {
+    const cityBtn = _qS("#cityMenuBtn");
+    const cityMenu = _qS("#cityMenu");
+    if (!cityBtn || !cityMenu) return;
+
+    const dropdown = cityBtn.closest("[data-city-dropdown]") || cityBtn.parentElement;
+
+    function isOpen() {
+        return !cityMenu.classList.contains("hidden");
+    }
+
+    function setOpen(open, { restoreFocus = false } = {}) {
+        cityMenu.classList.toggle("hidden", !open);
+        cityBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (!open && restoreFocus) {
+            cityBtn.focus();
+        }
+    }
+
+    cityBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setOpen(!isOpen());
+    });
+
+    document.addEventListener("click", (e) => {
+        if (isOpen() && dropdown && !dropdown.contains(e.target)) {
+            setOpen(false);
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !activeDialog && isOpen()) {
+            e.preventDefault();
+            setOpen(false, { restoreFocus: true });
+        }
+    });
+
+    if (dropdown) {
+        dropdown.addEventListener("focusout", (e) => {
+            if (isOpen() && e.relatedTarget && !dropdown.contains(e.relatedTarget)) {
+                setOpen(false);
+            }
+        });
+    }
+}
+
+// -----------------------------
 // Mobile menu
 // -----------------------------
 const menuBtn = _qS("#menuBtn");
 const mobileMenu = _qS("#mobileMenu");
 if (menuBtn && mobileMenu) {
+    const closeMobileMenu = (restoreFocus = false) => {
+        if (mobileMenu.classList.contains("hidden")) return;
+        mobileMenu.classList.add("hidden");
+        menuBtn.setAttribute("aria-expanded", "false");
+        if (restoreFocus) menuBtn.focus();
+    };
+
     menuBtn.addEventListener("click", () => {
         const open = mobileMenu.classList.toggle("hidden") === false;
         menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
     });
-    // Close on link tap
+
+    // Close on link or button tap
     _qSA("a,button", mobileMenu).forEach(el => {
-        el.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+        el.addEventListener("click", () => closeMobileMenu(false));
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !activeDialog && !mobileMenu.classList.contains("hidden")) {
+            e.preventDefault();
+            closeMobileMenu(true);
+        }
     });
 }
 
 // -----------------------------
-// Quote modal
+// Quote & SMS modals
 // -----------------------------
-const quoteModal = _qS("#quoteModal");
-function openModal() { quoteModal?.classList.remove("hidden"); }
-function closeModal() { quoteModal?.classList.add("hidden"); }
+const quoteDialog = createDialogController(_qS("#quoteModal"), { closeSelectors: ['[data-close]'] });
+const smsDialog = createDialogController(_qS("#smsModal"), { closeSelectors: ['#closeSmsModal', '[data-close]'] });
 
-_qS("#openQuote")?.addEventListener("click", openModal);
-_qS("#openQuoteMobile")?.addEventListener("click", openModal);
-_qS("#quoteSticky")?.addEventListener("click", openModal);
-_qSA('[data-close]', quoteModal || document).forEach(el => el.addEventListener('click', closeModal));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+["#openQuote", "#openQuoteMobile", "#quoteSticky"].forEach(sel => {
+    const trigger = _qS(sel);
+    trigger?.addEventListener("click", () => quoteDialog.open(trigger));
+});
+
 _qS("#modalGo")?.addEventListener("click", () => {
-    closeModal();
+    quoteDialog.close({ restoreFocus: false });
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => document.getElementById('zip')?.focus(), 450);
 });
@@ -272,6 +457,19 @@ function saveProgress() {
     localStorage.setItem('bigBrosLead', JSON.stringify(data));
 }
 
+function getLocalIsoDate(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+function setMinQuoteDate() {
+    const dateInput = _qS("#date");
+    if (!dateInput) return;
+    dateInput.min = getLocalIsoDate();
+}
+
 function loadProgress() {
     try {
         const saved = localStorage.getItem('bigBrosLead');
@@ -286,7 +484,10 @@ function loadProgress() {
         set("#zip", data.zip);
         set("#size", data.size);
         if (data.debris) setDebris(data.debris);
-        set("#date", data.date);
+        const dateEl = _qS("#date");
+        if (data.date && (!dateEl?.min || data.date >= dateEl.min)) {
+            set("#date", data.date);
+        }
         set("#placement", data.placement);
         set("#name", data.name);
         set("#phone", data.phone);
@@ -366,8 +567,6 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
 function setupSmsFeature() {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
-    const smsModal = _qS("#smsModal");
-    const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
     
     const smsBody = encodeURIComponent("Hi Big Bros, I need a dumpster quote. ZIP: ");
@@ -388,14 +587,9 @@ function setupSmsFeature() {
         } else {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
-                smsModal?.classList.remove('hidden');
+                smsDialog.open(link);
             });
         }
-    });
-
-    closeBtn?.addEventListener('click', () => smsModal?.classList.add('hidden'));
-    smsModal?.addEventListener('click', (e) => {
-        if (e.target === smsModal) smsModal.classList.add('hidden');
     });
 }
 
@@ -412,7 +606,6 @@ function setupCalendar() {
     const bookingSizeBtns = _qSA(".bookingSizeBtn");
     const bookingDebrisSelect = _qS("#bookingDebris");
     const bookNowBtn = _qS("#bookNowBtn");
-    const smsModal = _qS("#smsModal");
     const qrImage = _qS("#smsQrCode");
 
     if (!calendarDays || !bookNowBtn) return; // Exit if no calendar on page
@@ -614,7 +807,7 @@ function setupCalendar() {
 
         if (!isMobile) {
             e.preventDefault();
-            smsModal?.classList.remove('hidden');
+            smsDialog.open(bookNowBtn);
         }
     });
 
@@ -649,6 +842,8 @@ function setupScrollReveal() {
 // -----------------------------
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
+setupCityMenu();
+setMinQuoteDate();
 applyLang();
 showStep(1);
 setBusinessLinks();
