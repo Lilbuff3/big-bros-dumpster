@@ -181,6 +181,22 @@
           "@type": "Answer",
           "text": "Yes. We answer around the clock and make same-day happen. Text or call with your ZIP, size, and debris type."
         }
+      },
+      {
+        "@type": "Question",
+        "name": "What payment methods do you accept, and when am I charged?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "We accept Visa, Mastercard, Discover, American Express, Apple Pay, and Google Pay through Stripe Checkout. Online bookings are charged in full at checkout ($399 flat for 14-yard or $499 flat for 20-yard) with zero hidden fees."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is your cancellation and rescheduling policy?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can cancel or reschedule for free anytime before 3 p.m. the day before your scheduled delivery. Just text or call us at (559) 495-8034 and we'll take care of it right away."
+        }
       }
     ]
   }
@@ -515,6 +531,22 @@
             data-size-pick="20" data-i18n="sizes.select20">Choose the 20 yard</button>
         </article>
       </div>
+    
+      <div class="rounded-xl border border-hairline bg-ground p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-stone">
+        <div class="flex items-start gap-2">
+          <svg class="w-4 h-4 text-stone shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M2 10h20" />
+          </svg>
+          <span data-i18n="payment.summary">Visa, Mastercard, Discover, Amex, Apple Pay, Google Pay · Charged at booking, zero hidden fees</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <svg class="w-4 h-4 text-green shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span data-i18n="payment.cancel">Free cancellation or rescheduling before 3 p.m. the day before delivery.</span>
+        </div>
+      </div>
     </section>
 
     <!-- NEIGHBORHOOD -->
@@ -570,127 +602,182 @@
     </section>
 
     <!-- BOOKING CALENDAR -->
-    <section id="booking" class="space-y-8">
+    <section id="booking" class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight" data-i18n="booking.title">Pick a delivery day</h2>
-          <p class="kicker--muted hidden sm:block">24/7 delivery &bull; Select
-            your date &amp; time
-          </p>
+          <p class="text-sm text-stone mt-1" data-i18n="booking.subtitle">24/7 online booking · Fresno &amp; Clovis</p>
         </div>
-        <div class="kicker--muted hidden sm:block">
-          <span class="inline-flex items-center gap-2"><span
-              class="w-2 h-2 rounded-full bg-green"></span><span data-i18n="booking.status">Delivering today</span></span>
-        </div>
+        <span class="chip chip--green self-start sm:self-auto">
+          <span class="dot"></span>
+          <span data-i18n="booking.status">Delivering today</span>
+        </span>
       </div>
 
-      <!-- MOBILE ONLY: Simple Text CTA -->
-      <div class="lg:hidden space-y-4">
-        <div class="border border-hairline bg-card p-6 text-center space-y-4">
-          <p class="text-stone">Tell us what you need and we'll text back with availability and the best deal.</p>
-          <a id="mobileQuoteCta"
-            href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20dumpster%20quote%20in%20Sunnyside.%20ZIP%3A%20"
-            class="block w-full bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
-            data-i18n="booking.mobileQuote">Text for a quick quote</a>
-          <p class="kicker--muted">No payment needed &bull; Instant reply</p>
-        </div>
+      <!-- Canceled checkout banner -->
+      <div id="bookingCanceledNotice" class="hidden rounded-xl border border-orange/40 bg-orange-wash p-4 text-sm text-ink" role="status" data-i18n="booking.canceledNotice">
+        Checkout was canceled — your delivery details are still saved below. You can finish booking anytime or text us instead.
       </div>
 
-      <!-- DESKTOP ONLY: Full Calendar UI -->
-      <div class="hidden lg:grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Calendar Widget -->
-        <div class="lg:col-span-7 border border-hairline bg-card p-6">
+      <!-- Responsive Two-Column Booking Workspace (Desktop & Mobile) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Calendar + 1-Hour Delivery Window -->
+        <div class="lg:col-span-7 card p-5 sm:p-6">
           <div class="flex items-center justify-between mb-6">
-            <button id="prevMonth"
-              class="btn-ghost text-sm py-2 px-3 bg-card">&larr;
-              Prev</button>
             <div id="calendarMonth" class="text-2xl font-display font-semibold"></div>
-            <button id="nextMonth"
-              class="btn-ghost text-sm py-2 px-3 bg-card">Next
-              &rarr;</button>
-          </div>
-
-          <div class="grid grid-cols-7 gap-1 mb-2">
-            <div class="text-center text-sm text-stone py-2">Sun</div>
-            <div class="text-center text-sm text-stone py-2">Mon</div>
-            <div class="text-center text-sm text-stone py-2">Tue</div>
-            <div class="text-center text-sm text-stone py-2">Wed</div>
-            <div class="text-center text-sm text-stone py-2">Thu</div>
-            <div class="text-center text-sm text-stone py-2">Fri</div>
-            <div class="text-center text-sm text-stone py-2">Sat</div>
-          </div>
-          <div id="calendarDays" class="grid grid-cols-7 gap-1"></div>
-        </div>
-
-        <!-- Time Slots & Booking Summary -->
-        <div class="lg:col-span-5 space-y-4">
-          <div class="rounded-2xl border border-hairline bg-ground p-6">
-            <div class="kicker"
-              data-i18n="booking.selectedDate">Selected date</div>
-            <div id="selectedDate" class="mt-2 text-2xl font-display font-semibold"
-              data-i18n="booking.selectDatePrompt">Select a date</div>
-          </div>
-
-          <div class="rounded-2xl border border-hairline bg-ground p-6">
-            <div class="kicker--muted mb-4" data-i18n="booking.timePrompt">Choose a delivery window (1 hour)</div>
-            <div id="timeSlots" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="08:00">8:00 AM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="09:00">9:00 AM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="10:00">10:00 AM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="11:00">11:00 AM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="12:00">12:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="13:00">1:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="14:00">2:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="15:00">3:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="16:00">4:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="17:00">5:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="18:00">6:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="19:00">7:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="20:00">8:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="21:00">9:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="22:00">10:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="23:00">11:00 PM</button>
-              <button type="button" class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm" data-time="00:00">12:00 AM</button>
+            <div class="flex items-center gap-2">
+              <button id="prevMonth" type="button" aria-label="Previous month"
+                class="w-9 h-9 rounded-lg border border-hairline bg-card flex items-center justify-center text-stone hover:border-orange hover:text-orange-deep transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button id="nextMonth" type="button" aria-label="Next month"
+                class="w-9 h-9 rounded-lg border border-hairline bg-card flex items-center justify-center text-stone hover:border-orange hover:text-orange-deep transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
             </div>
           </div>
-          <p class="kicker--muted mt-3" data-i18n="booking.timeNote">Evening and night windows available — we deliver around the clock</p>
-        </div>
 
-        <div class="lg:col-span-6 rounded-2xl border border-hairline bg-ground p-6">
-          <div class="kicker--muted mb-3" data-i18n="booking.sizePrompt">Choose a size</div>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button"
-              class="bookingSizeBtn p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
-              data-size="14">
-              <div class="font-display font-semibold text-xl">14 Yard</div>
-              <div class="text-sm text-stone">$399</div>
-            </button>
-            <button type="button"
-              class="bookingSizeBtn p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
-              data-size="20">
-              <div class="font-display font-semibold text-xl">20 Yard</div>
-              <div class="text-sm text-stone">$499</div>
-            </button>
+          <div class="grid grid-cols-7 gap-1.5 mb-2 text-center">
+            <div class="text-xs font-semibold text-stone py-1">Sun</div>
+            <div class="text-xs font-semibold text-stone py-1">Mon</div>
+            <div class="text-xs font-semibold text-stone py-1">Tue</div>
+            <div class="text-xs font-semibold text-stone py-1">Wed</div>
+            <div class="text-xs font-semibold text-stone py-1">Thu</div>
+            <div class="text-xs font-semibold text-stone py-1">Fri</div>
+            <div class="text-xs font-semibold text-stone py-1">Sat</div>
+          </div>
+          <div id="calendarDays" class="grid grid-cols-7 gap-1.5"></div>
+
+          <!-- 1-Hour Delivery Window -->
+          <div class="pt-6 mt-6 border-t border-hairline">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-sm font-semibold text-ink" data-i18n="booking.timePrompt">1-hour delivery window</span>
+              <span id="selectedDate" class="text-sm text-stone" data-i18n="booking.selectDatePrompt">Select a date</span>
+            </div>
+            <div id="timeSlots" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="08:00" aria-pressed="false">8:00 AM</button>
+              <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="09:00" aria-pressed="false">9:00 AM</button>
+              <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="10:00" aria-pressed="false">10:00 AM</button>
+              <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="11:00" aria-pressed="false">11:00 AM</button>
+              <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="12:00" aria-pressed="false">12:00 PM</button>
+              <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="13:00" aria-pressed="false">1:00 PM</button>
+              <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="14:00" aria-pressed="false">2:00 PM</button>
+              <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="15:00" aria-pressed="false">3:00 PM</button>
+              <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="16:00" aria-pressed="false">4:00 PM</button>
+              <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="17:00" aria-pressed="false">5:00 PM</button>
+            </div>
+
+            <details class="mt-3">
+              <summary class="cursor-pointer text-xs font-medium text-stone hover:text-orange-deep transition-colors" data-i18n="booking.eveningToggle">Need an evening or night window (6 PM – 12 AM)?</summary>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5">
+                <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="18:00" aria-pressed="false">6:00 PM</button>
+                <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="19:00" aria-pressed="false">7:00 PM</button>
+                <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="20:00" aria-pressed="false">8:00 PM</button>
+                <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="21:00" aria-pressed="false">9:00 PM</button>
+                <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="22:00" aria-pressed="false">10:00 PM</button>
+                <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="23:00" aria-pressed="false">11:00 PM</button>
+                <button type="button" class="timeSlot py-2 px-2.5 rounded-lg border border-hairline bg-card hover:border-orange text-center text-xs sm:text-sm font-medium text-ink" data-time="00:00" aria-pressed="false">12:00 AM</button>
+              </div>
+            </details>
           </div>
         </div>
 
-        <!-- Debris Selection -->
-        <div class="lg:col-span-6 rounded-2xl border border-hairline bg-ground p-6">
-          <div class="kicker--muted mb-3" data-i18n="booking.debrisPrompt">Debris type</div>
-          <select id="bookingDebris" title="Select debris type"
-            class="w-full bg-card border border-hairline p-3 font-bold text-lg outline-none focus:border-[var(--orange)] text-ink/80">
-            <option value="Household Junk">Household Junk</option>
-            <option value="Construction Debris">Construction Debris</option>
-            <option value="Yard Waste">Yard Waste</option>
-            <option value="Furniture/Estate">Furniture / Estate Sales</option>
-          </select>
-        </div>
+        <!-- Right Column: Flat-Rate Order Summary & Checkout -->
+        <div class="lg:col-span-5 card p-5 sm:p-6">
+          <h3 class="font-display text-2xl font-semibold mb-5" data-i18n="booking.orderTitle">Your flat-rate order</h3>
 
-        <a id="bookNowBtn" href="#" target="_blank" rel="noopener noreferrer"
-          class="lg:col-span-12 block w-full bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
-          data-i18n="booking.bookNow">Check availability</a>
-        <p class="kicker--muted lg:col-span-12 text-center"
-          data-i18n="booking.secureNote">No payment now · we reply fast to confirm</p>
+          <!-- 1. Size Toggle -->
+          <div class="grid grid-cols-2 gap-3 mb-5">
+            <button type="button"
+              class="bookingSizeBtn is-selected text-left p-3.5 rounded-xl border border-hairline bg-card hover:border-orange transition"
+              data-size="14" data-price="399" aria-pressed="true">
+              <div class="font-display font-semibold text-lg text-ink">14 Yard</div>
+              <div class="price text-sm text-orange-deep mt-0.5">$399 <span class="font-normal text-xs" data-i18n="pricing.flat">flat</span></div>
+            </button>
+            <button type="button"
+              class="bookingSizeBtn text-left p-3.5 rounded-xl border border-hairline bg-card hover:border-orange transition"
+              data-size="20" data-price="499" aria-pressed="false">
+              <div class="font-display font-semibold text-lg text-ink">20 Yard</div>
+              <div class="price text-sm text-ink mt-0.5">$499 <span class="font-normal text-xs text-stone" data-i18n="pricing.flat">flat</span></div>
+            </button>
+          </div>
+
+          <!-- 2. Debris Type & Delivery Address -->
+          <div class="space-y-4 mb-5">
+            <div>
+              <label for="bookingDebris" class="block text-xs font-semibold text-stone mb-1.5" data-i18n="booking.debrisPrompt">Debris type</label>
+              <select id="bookingDebris" name="debris" class="input text-sm">
+                <option value="Household Junk" data-i18n="booking.debrisHousehold">Household Junk</option>
+                <option value="Yard & Green Waste" data-i18n="booking.debrisYard">Yard &amp; Green Waste</option>
+                <option value="Remodel & Construction" data-i18n="booking.debrisConstruction">Remodel &amp; Construction</option>
+                <option value="Furniture / Estate" data-i18n="booking.debrisFurniture">Furniture / Estate</option>
+                <option value="Dirt, Concrete, or Roofing" data-i18n="booking.debrisHeavy">Dirt, Concrete, or Roofing (Quote required)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-5">
+                <label for="bookingZip" class="block text-xs font-semibold text-stone mb-1.5" data-i18n="booking.zipLabel">Delivery ZIP</label>
+                <input id="bookingZip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code"
+                  placeholder="93720" class="input text-sm" />
+                <div id="bookingZipStatus" class="mt-1.5 text-xs hidden" aria-live="polite"></div>
+              </div>
+              <div class="sm:col-span-7">
+                <label for="bookingAddress" class="block text-xs font-semibold text-stone mb-1.5" data-i18n="booking.addressLabel">Street address</label>
+                <input id="bookingAddress" type="text" autocomplete="street-address"
+                  placeholder="1420 E Champlain Dr, Fresno" class="input text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Heavy Debris / Out-of-Area Notice -->
+          <div id="bookingQuoteNotice" class="hidden rounded-xl border border-orange/40 bg-orange-wash p-3.5 mb-4 text-xs sm:text-sm text-ink leading-relaxed" role="status"></div>
+
+          <!-- Inline Validation / Checkout Error -->
+          <div id="bookingError" class="hidden rounded-xl border border-orange bg-orange-wash p-3.5 mb-4 text-xs sm:text-sm font-medium text-orange-deep" role="alert"></div>
+
+          <!-- 3. Payment & Cancellation Disclosure -->
+          <div class="border-t border-hairline pt-4 mb-5">
+            <div class="rounded-xl bg-ground p-4 space-y-2 text-xs text-stone">
+              <div class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-stone shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <path d="M2 10h20" />
+                </svg>
+                <p data-i18n="payment.summary">Visa, Mastercard, Discover, Amex, Apple Pay, Google Pay · Charged at booking, zero hidden fees</p>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-green shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <p data-i18n="payment.cancel">Free cancellation or rescheduling before 3 p.m. the day before delivery.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Primary Online Checkout CTA -->
+          <button id="bookNowBtn" type="button"
+            class="btn-primary w-full flex items-center justify-center gap-2 py-3.5 px-5 text-base focus-ring">
+            <span data-i18n="booking.bookPay">Book &amp; pay online —</span>
+            <span id="bookingCtaPrice" class="price">$399</span>
+          </button>
+
+          <!-- 5. Secondary SMS Fallback & Fine Print -->
+          <div class="mt-3 space-y-2.5 text-center">
+            <a id="bookingSmsBtn" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20want%20to%20check%20availability."
+              class="btn-ghost w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs sm:text-sm focus-ring">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              <span id="bookingSmsLabel" data-i18n="booking.smsFallback">Prefer to text? Check availability by SMS</span>
+            </a>
+            <p class="text-xs text-stone" data-i18n="pricing.protect">Includes up to 1 ton. Dirt, concrete, and roofing are quoted up front.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -964,6 +1051,14 @@
         <details class="faq rounded-xl border border-hairline bg-card p-5">
           <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q4">Do you deliver same-day?</summary>
           <div class="mt-3 text-stone" data-i18n="faq.a4">Yes. We answer around the clock and make same-day happen. Text or call with your ZIP, size, and debris type.</div>
+        </details>
+        <details class="faq rounded-xl border border-hairline bg-card p-5">
+          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.paymentQ">What payment methods do you accept, and when am I charged?</summary>
+          <div class="mt-3 text-stone" data-i18n="faq.paymentA">We accept Visa, Mastercard, Discover, American Express, Apple Pay, and Google Pay through Stripe Checkout. Online bookings are charged in full at checkout ($399 flat for 14-yard or $499 flat for 20-yard) with zero hidden fees.</div>
+        </details>
+        <details class="faq rounded-xl border border-hairline bg-card p-5">
+          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.cancelQ">What is your cancellation and rescheduling policy?</summary>
+          <div class="mt-3 text-stone" data-i18n="faq.cancelA">You can cancel or reschedule for free anytime before 3 p.m. the day before your scheduled delivery. Just text or call us at (559) 495-8034 and we'll take care of it right away.</div>
         </details>
       </div>
 
