@@ -21,8 +21,24 @@
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: 88px;
     margin: 0;
     padding: 0;
+}
+
+section[id],
+main[id] {
+    scroll-margin-top: 88px;
+}
+
+@media (max-width: 1023px) {
+    html {
+        scroll-padding-bottom: 108px;
+    }
+
+    footer {
+        padding-bottom: 64px;
+    }
 }
 
 body {
