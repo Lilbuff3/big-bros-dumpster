@@ -16,15 +16,14 @@ const _qS = (sel, root = document) => root.querySelector(sel);
 const _qSA = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 function setBusinessLinks() {
-    const phoneText = BUSINESS.phoneDisplay;
     const tel = `tel:${BUSINESS.phoneTel}`;
     const sms = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent('Hi Big Bros — I need a dumpster quote. ZIP: ')}`;
 
-    ["topPhone", "callCta", "callSide", "callSticky", "modalCall"].forEach(id => {
+    ["topPhone", "callSide", "callSticky", "modalCall"].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.href = tel; }
     });
-    ["textCta", "textSide", "textSticky", "modalText"].forEach(id => {
+    ["textSide", "textSticky", "modalText"].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.href = sms; }
     });
@@ -56,18 +55,11 @@ function openModal() { quoteModal?.classList.remove("hidden"); }
 function closeModal() { quoteModal?.classList.add("hidden"); }
 
 _qS("#openQuote")?.addEventListener("click", openModal);
-_qS("#openQuoteMobile")?.addEventListener("click", openModal);
 _qS("#quoteSticky")?.addEventListener("click", openModal);
 _qSA('[data-close]', quoteModal || document).forEach(el => el.addEventListener('click', closeModal));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 _qS("#modalGo")?.addEventListener("click", () => {
     closeModal();
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => document.getElementById('zip')?.focus(), 450);
-});
-
-// Scroll quote
-_qS("#scrollQuote")?.addEventListener("click", () => {
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => document.getElementById('zip')?.focus(), 450);
 });
@@ -175,12 +167,6 @@ function buildSummary() {
     const summaryEl = _qS("#summary");
     if (summaryEl) summaryEl.textContent = summaryText;
     return summaryText;
-}
-
-function setSizeAndAdvance(val) {
-    const sizeEl = _qS("#size");
-    if (sizeEl) sizeEl.value = val;
-    showStep(3);
 }
 
 function setDebris(val) {
@@ -365,7 +351,7 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
 // -----------------------------
 function setupSmsFeature() {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
+    const smsLinks = _qSA("#textCtaHero, #textSticky, #textSide");
     const smsModal = _qS("#smsModal");
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
