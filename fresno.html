@@ -997,8 +997,20 @@
           </div>
 
           <div class="rounded-2xl border border-hairline bg-ground p-6">
-            <div class="kicker--muted" data-i18n="area.slots">Need a dumpster?</div>
-            <p class="mt-2 text-stone text-sm" data-i18n="area.seo">We cover the Fresno and Clovis metro plus nearby Central Valley cities. Text your ZIP to confirm.</p>
+            <div class="kicker--muted" data-i18n="area.checkHead">Check your ZIP code</div>
+            <p class="mt-2 text-stone text-sm" data-i18n="area.checkSub">Enter your 5-digit delivery ZIP to confirm eligibility before quoting.</p>
+            <form id="areaZipForm" class="mt-4 flex items-center gap-2.5" novalidate>
+              <label for="areaZip" class="sr-only" data-i18n="area.checkHead">Check your ZIP code</label>
+              <input id="areaZip" name="areaZip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code"
+                placeholder="e.g. 93737" data-i18n-placeholder="area.checkPlaceholder"
+                class="input mono flex-1 min-w-0" />
+              <button type="submit" class="btn-primary shrink-0 whitespace-nowrap focus-ring"
+                data-i18n="area.checkBtn">Check ZIP</button>
+            </form>
+            <div id="areaZipStatus" role="status" aria-live="polite" class="hidden mt-3 rounded-xl border p-3 text-sm"></div>
+            <button id="areaZipStartQuote" type="button"
+              class="hidden mt-3 text-sm font-semibold text-orange-deep underline underline-offset-4 hover:text-orange focus-ring cursor-pointer"
+              data-i18n="area.startQuote">Start quote with this ZIP →</button>
           </div>
         </div>
       </div>

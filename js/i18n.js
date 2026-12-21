@@ -166,6 +166,15 @@ const i18n = {
     "area.slots": "Need a dumpster?",
     "area.cta": "Not listed? Text us your ZIP and we'll confirm whether we can get to you.",
     "area.seo": "We cover the Fresno and Clovis metro plus nearby Central Valley cities. Text your ZIP to confirm.",
+    "area.checkHead": "Check your ZIP code",
+    "area.checkSub": "Enter your 5-digit delivery ZIP to confirm eligibility before quoting.",
+    "area.checkPlaceholder": "e.g. 93737",
+    "area.checkBtn": "Check ZIP",
+    "area.startQuote": "Start quote with this ZIP →",
+    "zip.core": "Within core service area (Fresno/Clovis) — same-day delivery available.",
+    "zip.nearby": "Nearby Central Valley service area — we deliver here. Start a quote to confirm timing.",
+    "zip.outside": "Outside our usual area — we’ll confirm availability by text/call.",
+    "zip.invalid": "Enter a valid 5-digit ZIP code.",
     "booking.title": "Pick a delivery day",
     "booking.status": "Delivering today",
     "booking.mobileQuote": "Text for a quick quote",
@@ -455,6 +464,15 @@ const i18n = {
     "area.slots": "¿Necesita un contenedor?",
     "area.cta": "¿No aparece su zona? Envíenos su código postal por texto y le confirmamos si llegamos.",
     "area.seo": "Cubrimos el área metro de Fresno y Clovis más ciudades cercanas del Valle Central. Envíe su código postal para confirmar.",
+    "area.checkHead": "Verifique su código postal",
+    "area.checkSub": "Ingrese su código postal de 5 dígitos para confirmar cobertura antes de cotizar.",
+    "area.checkPlaceholder": "ej. 93737",
+    "area.checkBtn": "Verificar ZIP",
+    "area.startQuote": "Cotizar con este código postal →",
+    "zip.core": "Dentro de la zona principal (Fresno/Clovis) — entrega el mismo día disponible.",
+    "zip.nearby": "Área cercana del Valle Central — entregamos aquí. Inicie una cotización para confirmar horario.",
+    "zip.outside": "Fuera de nuestra zona habitual — confirmamos disponibilidad por texto o llamada.",
+    "zip.invalid": "Ingrese un código postal válido de 5 dígitos.",
     "booking.title": "Elija un día de entrega",
     "booking.status": "Entregando hoy",
     "booking.mobileQuote": "Texto para cotización rápida",
@@ -589,6 +607,11 @@ function applyLang() {
     const key = el.getAttribute("data-i18n");
     const val = i18n[lang]?.[key];
     if (val) el.textContent = val;
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    const val = i18n[lang]?.[key];
+    if (val) el.setAttribute("placeholder", val);
   });
   document.documentElement.lang = lang;
   try { localStorage.setItem('bigBrosLang', lang); } catch (e) { /* private mode */ }

@@ -87,13 +87,60 @@ let step = 1;
 
 const stepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
 
-// Service ZIP hints (not exhaustive)
+// Service ZIP tiers
 const coreZips = new Set([
-    // Fresno
-    "93701", "93702", "93703", "93704", "93705", "93706", "93710", "93711", "93720", "93721", "93722", "93723", "93725", "93726", "93727", "93728", "93730",
+    // Fresno (including Southeast Fresno / Quail Lake 93737 & Pinedale 93650)
+    "93701", "93702", "93703", "93704", "93705", "93706", "93710", "93711", "93720", "93721", "93722", "93723", "93725", "93726", "93727", "93728", "93730", "93737", "93650",
     // Clovis
     "93611", "93612", "93619"
 ]);
+
+const nearbyZips = new Set([
+    // Surrounding Fresno County & Central Valley cities
+    "93609", "93616", "93625", "93626", "93630", "93631", "93636", "93637", "93638", "93648", "93651", "93654", "93657", "93662"
+]);
+
+function tZip(key, fallback) {
+    return (typeof i18n !== "undefined" && (i18n[lang]?.[key] || i18n.en?.[key])) || fallback;
+}
+
+function evaluateZip(rawZip) {
+    const zip = String(rawZip || "").trim();
+    if (!/^\d{5}$/.test(zip)) {
+        return {
+            tier: "invalid",
+            cssClass: "zip-err",
+            message: tZip("zip.invalid", "Enter a valid 5-digit ZIP code."),
+            valid: false,
+            zip
+        };
+    }
+    if (coreZips.has(zip)) {
+        return {
+            tier: "core",
+            cssClass: "zip-ok",
+            message: tZip("zip.core", "Within core service area (Fresno/Clovis) — same-day delivery available."),
+            valid: true,
+            zip
+        };
+    }
+    if (nearbyZips.has(zip)) {
+        return {
+            tier: "nearby",
+            cssClass: "zip-ok",
+            message: tZip("zip.nearby", "Nearby Central Valley service area — we deliver here. Start a quote to confirm timing."),
+            valid: true,
+            zip
+        };
+    }
+    return {
+        tier: "outside",
+        cssClass: "zip-out",
+        message: tZip("zip.outside", "Outside our usual area — we’ll confirm availability by text/call."),
+        valid: true,
+        zip
+    };
+}
 
 function showStep(n) {
     step = n;
@@ -117,24 +164,10 @@ function validateZip() {
         return false;
     }
 
-    if (!/^\d{5}$/.test(zip)) {
-        status.classList.remove('hidden');
-        status.className = "mt-3 rounded-lg border p-3 text-sm zip-err";
-        status.textContent = lang === 'es' ? "Ingresa un ZIP de 5 dígitos." : "Enter a 5-digit ZIP.";
-        return false;
-    }
-
-    const isCore = coreZips.has(zip);
-    status.classList.remove('hidden');
-    status.className = isCore
-        ? "mt-3 rounded-lg border p-3 text-sm zip-ok"
-        : "mt-3 rounded-lg border p-3 text-sm zip-out";
-
-    status.textContent = isCore
-        ? (lang === 'es' ? "Dentro de zona principal (Fresno/Clovis)." : "Within core service area (Fresno/Clovis).")
-        : (lang === 'es' ? "Fuera de zona principal — confirmamos disponibilidad por texto/llamada." : "Outside core area — we’ll confirm availability by text/call.");
-
-    return true;
+    const result = evaluateZip(zip);
+    status.className = `mt-3 rounded-lg border p-3 text-sm ${result.cssClass}`;
+    status.textContent = result.message;
+    return result.valid;
 }
 
 function requireField(id) {
@@ -344,12 +377,89 @@ form?.addEventListener('submit', (e) => {
 });
 
 // -----------------------------
+// Inline #area ZIP checker
+// -----------------------------
+let areaZipLastChecked = null;
+
+function renderAreaZipStatus(rawZip) {
+    const statusEl = _qS("#areaZipStatus");
+    const startBtn = _qS("#areaZipStartQuote");
+    if (!statusEl) return null;
+
+    const result = evaluateZip(rawZip);
+    areaZipLastChecked = result.zip;
+
+    statusEl.className = `mt-3 rounded-xl border p-3 text-sm flex items-start gap-2 ${result.cssClass}`;
+    statusEl.innerHTML = "";
+
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 20 20");
+    icon.setAttribute("fill", "none");
+    icon.setAttribute("aria-hidden", "true");
+    icon.setAttribute("class", "w-4 h-4 shrink-0 mt-0.5");
+
+    if (result.tier === "core" || result.tier === "nearby") {
+        icon.innerHTML = '<circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2l2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    } else {
+        icon.innerHTML = '<circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.5v4.5M10 13.5h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+
+    const textSpan = document.createElement("span");
+    textSpan.textContent = result.message;
+
+    statusEl.appendChild(icon);
+    statusEl.appendChild(textSpan);
+
+    if (startBtn) {
+        startBtn.classList.toggle("hidden", !result.valid);
+    }
+
+    return result;
+}
+
+function refreshAreaZipStatus() {
+    if (areaZipLastChecked === null) return;
+    const statusEl = _qS("#areaZipStatus");
+    if (!statusEl || statusEl.classList.contains("hidden")) return;
+    renderAreaZipStatus(areaZipLastChecked);
+}
+
+function setupAreaZipChecker() {
+    const areaForm = _qS("#areaZipForm");
+    const areaInput = _qS("#areaZip");
+    const startBtn = _qS("#areaZipStartQuote");
+    if (!areaForm || !areaInput) return;
+
+    areaForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const result = renderAreaZipStatus(areaInput.value);
+        if (result && !result.valid) {
+            areaInput.focus();
+        }
+    });
+
+    startBtn?.addEventListener("click", () => {
+        const zip = String(areaInput.value || areaZipLastChecked || "").trim();
+        const quoteZip = _qS("#zip");
+        if (quoteZip && /^\d{5}$/.test(zip)) {
+            quoteZip.value = zip;
+            validateZip();
+            saveProgress();
+            showStep(1);
+        }
+        document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(() => document.getElementById("zip")?.focus(), 450);
+    });
+}
+
+// -----------------------------
 // Language toggle
 // -----------------------------
 document.getElementById('langBtn')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
+    refreshAreaZipStatus();
     if (step === 4) buildSummary();
 });
 
@@ -357,6 +467,7 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en';
     applyLang();
     validateZip();
+    refreshAreaZipStatus();
     if (step === 4) buildSummary();
 });
 
@@ -653,6 +764,7 @@ applyLang();
 showStep(1);
 setBusinessLinks();
 loadProgress();
+setupAreaZipChecker();
 setupSmsFeature();
 setupCalendar();
 setupScrollReveal();
