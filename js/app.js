@@ -24,9 +24,11 @@ function setBusinessLinks() {
         const el = document.getElementById(id);
         if (el) { el.href = tel; }
     });
-    ["textCta", "textSide", "textSticky", "modalText"].forEach(id => {
+    ["textCta", "textSide", "textSticky", "modalText", "textCta2"].forEach(id => {
         const el = document.getElementById(id);
-        if (el) { el.href = sms; }
+        if (el && (!el.getAttribute("href") || el.getAttribute("href") === "#")) {
+            el.href = sms;
+        }
     });
     // Google review links: id (legacy) or data-review-link (multiple per page)
     _qSA('#googleReviewBtn, [data-review-link]').forEach(el => { el.href = BUSINESS.googleReviewUrl; });
@@ -63,13 +65,13 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal
 _qS("#modalGo")?.addEventListener("click", () => {
     closeModal();
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => document.getElementById('zip')?.focus(), 450);
+    setTimeout(() => (_qS('#zip') || _qS('#contractorCompany'))?.focus(), 450);
 });
 
 // Scroll quote
 _qS("#scrollQuote")?.addEventListener("click", () => {
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => document.getElementById('zip')?.focus(), 450);
+    setTimeout(() => (_qS('#zip') || _qS('#contractorCompany'))?.focus(), 450);
 });
 
 // -----------------------------
@@ -81,6 +83,8 @@ const progress = _qS("#progress");
 const nextBtn = _qS("#nextBtn");
 const toStep4 = _qS("#toStep4");
 const form = _qS("#quoteForm");
+const isCommercialIntake = form?.dataset.commercialIntake === "true";
+let commercialMode = "quote";
 
 const steps = _qSA(".step");
 let step = 1;
@@ -150,7 +154,102 @@ function requireField(id) {
     return true;
 }
 
+function getCommercialJobsites() {
+    return _qSA("#jobsitesContainer .jobsite-row").map((row, idx) => {
+        const zip = (_qS(".jobsite-zip", row)?.value || "").trim();
+        const bin14 = parseInt(_qS('.stepper-val[data-bin="14"]', row)?.textContent || "0", 10) || 0;
+        const bin20 = parseInt(_qS('.stepper-val[data-bin="20"]', row)?.textContent || "0", 10) || 0;
+        return { index: idx + 1, zip, bin14, bin20 };
+    });
+}
+
+function updateSmsQrFromMessage(msg) {
+    const qrImage = _qS("#smsQrCode");
+    if (!qrImage || !msg) return;
+    qrImage.dataset.customSms = "true";
+    const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${msg}`);
+    qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+    qrImage.classList.remove("hidden");
+}
+
+function buildCommercialSummary() {
+    const isEs = lang === "es";
+    const company = (_qS("#contractorCompany")?.value || "").trim();
+    const tradeEl = _qS("#contractorTrade");
+    const trade = tradeEl?.options?.[tradeEl.selectedIndex]?.textContent?.trim() || tradeEl?.value || "";
+    const billing = _qS("#billingPref")?.value || "Consolidated monthly invoice";
+    const billingLabel = isEs
+        ? (billing === "Per-job invoice" ? "Factura por trabajo" : "Factura mensual consolidada")
+        : billing;
+    const name = (_qS("#name")?.value || "").trim();
+    const phone = (_qS("#phone")?.value || "").trim();
+    const notes = (_qS("#notes")?.value || "").trim();
+
+    const lines = [];
+
+    if (commercialMode === "account") {
+        const vol = _qS("#monthlyVolume")?.value || "3-5";
+        const email = (_qS("#contractorEmail")?.value || "").trim();
+        lines.push(isEs ? "Solicitud: Cuenta de contratista" : "Request: Contractor account application");
+        if (company) lines.push(`${isEs ? "Empresa" : "Company"}: ${company}`);
+        if (trade) lines.push(`${isEs ? "Oficio" : "Trade"}: ${trade}`);
+        lines.push(`${isEs ? "Volumen mensual" : "Monthly volume"}: ${vol} ${isEs ? "trabajos/mes" : "jobs/month"}`);
+        lines.push(`${isEs ? "Facturación" : "Billing"}: ${billingLabel}`);
+        if (name) lines.push(`${isEs ? "Contacto" : "Contact"}: ${name}`);
+        if (phone) lines.push(`${isEs ? "Teléfono" : "Phone"}: ${phone}`);
+        if (email) lines.push(`${isEs ? "Correo" : "Email"}: ${email}`);
+        if (notes) lines.push(`${isEs ? "Notas" : "Notes"}: ${notes}`);
+    } else {
+        const sites = getCommercialJobsites();
+        let total14 = 0;
+        let total20 = 0;
+        const siteLines = sites.map(s => {
+            total14 += s.bin14;
+            total20 += s.bin20;
+            const parts = [];
+            if (s.bin14 > 0) parts.push(`${s.bin14}x 14-yd ($399)`);
+            if (s.bin20 > 0) parts.push(`${s.bin20}x 20-yd ($499)`);
+            const countsText = parts.length ? parts.join(", ") : (isEs ? "0 contenedores" : "0 bins");
+            const zipText = s.zip || (isEs ? "pendiente" : "TBD");
+            return `- ${isEs ? "Obra" : "Site"} ${s.index} (ZIP ${zipText}): ${countsText}`;
+        });
+        const debris = _qS("#debris")?.value || "Construction debris";
+        const date = _qS("#date")?.value || (isEs ? "Lo antes posible" : "ASAP");
+        const swapEl = _qS("#swapCadence");
+        const swap = swapEl?.options?.[swapEl.selectedIndex]?.textContent?.trim() || swapEl?.value || "";
+        const placeEl = _qS("#placement");
+        const placement = placeEl?.options?.[placeEl.selectedIndex]?.textContent?.trim() || placeEl?.value || "";
+
+        lines.push(isEs ? "Solicitud: Cotización comercial multi-contenedor" : "Request: Multi-bin commercial quote");
+        if (company) lines.push(`${isEs ? "Empresa" : "Company"}: ${company}`);
+        if (trade) lines.push(`${isEs ? "Oficio" : "Trade"}: ${trade}`);
+        lines.push(isEs ? "Obras:" : "Jobsites:");
+        siteLines.forEach(l => lines.push(l));
+        const totalParts = [];
+        if (total14 > 0) totalParts.push(`${total14}x 14-yd`);
+        if (total20 > 0) totalParts.push(`${total20}x 20-yd`);
+        lines.push(`${isEs ? "Total" : "Total bins"}: ${totalParts.length ? totalParts.join(", ") : "0"}`);
+        lines.push(`${isEs ? "Escombro" : "Debris"}: ${debris}`);
+        lines.push(`${isEs ? "Entrega" : "Delivery"}: ${date}`);
+        if (swap) lines.push(`${isEs ? "Cambios" : "Swap-out"}: ${swap}`);
+        if (placement) lines.push(`${isEs ? "Colocación" : "Placement"}: ${placement}`);
+        lines.push(`${isEs ? "Facturación" : "Billing"}: ${billingLabel}`);
+        if (name) lines.push(`${isEs ? "Contacto" : "Contact"}: ${name}`);
+        if (phone) lines.push(`${isEs ? "Teléfono" : "Phone"}: ${phone}`);
+        if (notes) lines.push(`${isEs ? "Notas" : "Notes"}: ${notes}`);
+    }
+
+    const summaryText = lines.join("\n");
+    const summaryEl = _qS("#summary");
+    if (summaryEl) summaryEl.textContent = summaryText;
+    updateSmsQrFromMessage(`Big Bros Commercial Request\n${summaryText}`);
+    return summaryText;
+}
+
 function buildSummary() {
+    if (isCommercialIntake) {
+        return buildCommercialSummary();
+    }
     const zip = _qS("#zip")?.value?.trim() || "";
     const size = _qS("#size")?.value || "";
     const debris = _qS("#debris")?.value || "";
@@ -238,6 +337,18 @@ _qSA("[data-size-pick]").forEach(btn => {
     btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-size-pick');
         document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (isCommercialIntake) {
+            setCommercialMode("quote");
+            const firstRow = _qS("#jobsitesContainer .jobsite-row");
+            if (firstRow) {
+                const valEl = _qS(`.stepper-val[data-bin="${val}"]`, firstRow);
+                if (valEl && (parseInt(valEl.textContent, 10) || 0) < 1) {
+                    valEl.textContent = "1";
+                }
+            }
+            buildSummary();
+            return;
+        }
         showStep(1);
         setTimeout(() => {
             showStep(2);
@@ -250,14 +361,284 @@ _qSA("[data-size-pick]").forEach(btn => {
 _qS("#select20")?.addEventListener('click', () => {
     const val = _qS("#select20")?.dataset.size || "14";
     document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (isCommercialIntake) {
+        setCommercialMode("quote");
+        const firstRow = _qS("#jobsitesContainer .jobsite-row");
+        if (firstRow) {
+            const valEl = _qS(`.stepper-val[data-bin="${val}"]`, firstRow);
+            if (valEl && (parseInt(valEl.textContent, 10) || 0) < 1) {
+                valEl.textContent = "1";
+            }
+        }
+        buildSummary();
+        return;
+    }
     showStep(2);
     const sizeEl = _qS("#size");
     if (sizeEl) sizeEl.value = val;
     showStep(3);
 });
 
+// Commercial intake helpers & persistence (contractors.html)
+function showCommercialError(msg, focusEl) {
+    const errEl = _qS("#commercialFormError");
+    if (errEl) {
+        errEl.textContent = msg;
+        errEl.classList.remove("hidden");
+    }
+    if (focusEl) {
+        focusEl.classList.add("input-error");
+        setTimeout(() => focusEl.classList.remove("input-error"), 1200);
+        focusEl.focus?.();
+    }
+}
+
+function clearCommercialError() {
+    const errEl = _qS("#commercialFormError");
+    if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+    }
+}
+
+function setCommercialMode(mode) {
+    if (!isCommercialIntake) return;
+    commercialMode = mode === "account" ? "account" : "quote";
+    const tabQuote = _qS("#tabQuote");
+    const tabAccount = _qS("#tabAccount");
+    const quoteFields = _qS("#quoteModeFields");
+    const accountFields = _qS("#accountModeFields");
+    const submitBtn = _qS("#commercialSubmitBtn");
+
+    if (tabQuote && tabAccount) {
+        const isQuote = commercialMode === "quote";
+        tabQuote.classList.toggle("is-selected", isQuote);
+        tabQuote.setAttribute("aria-selected", isQuote ? "true" : "false");
+        tabAccount.classList.toggle("is-selected", !isQuote);
+        tabAccount.setAttribute("aria-selected", !isQuote ? "true" : "false");
+    }
+    quoteFields?.classList.toggle("hidden", commercialMode !== "quote");
+    accountFields?.classList.toggle("hidden", commercialMode !== "account");
+
+    if (submitBtn) {
+        const key = commercialMode === "account" ? "contractors.intake.submitAccount" : "contractors.intake.submitQuote";
+        submitBtn.setAttribute("data-i18n", key);
+        const translated = (typeof i18n !== "undefined" && i18n[lang]?.[key]) || submitBtn.textContent;
+        submitBtn.textContent = translated;
+    }
+    clearCommercialError();
+    buildSummary();
+}
+
+function updateRemoveButtons() {
+    const rows = _qSA("#jobsitesContainer .jobsite-row");
+    rows.forEach(row => {
+        const btn = _qS(".remove-jobsite-btn", row);
+        if (btn) btn.classList.toggle("hidden", rows.length <= 1);
+    });
+}
+
+function bindJobsiteRow(row) {
+    const zipInput = _qS(".jobsite-zip", row);
+    zipInput?.addEventListener("input", () => {
+        clearCommercialError();
+        buildSummary();
+    });
+    _qSA(".stepper-btn", row).forEach(btn => {
+        btn.addEventListener("click", () => {
+            const bin = btn.getAttribute("data-bin");
+            const delta = parseInt(btn.getAttribute("data-delta") || "0", 10);
+            const valEl = _qS(`.stepper-val[data-bin="${bin}"]`, row);
+            if (!valEl) return;
+            const next = Math.max(0, (parseInt(valEl.textContent, 10) || 0) + delta);
+            valEl.textContent = String(next);
+            clearCommercialError();
+            buildSummary();
+        });
+    });
+    _qS(".remove-jobsite-btn", row)?.addEventListener("click", () => {
+        row.remove();
+        updateRemoveButtons();
+        buildSummary();
+    });
+}
+
+function addJobsiteRow(initialZip = "", count14 = 0, count20 = 1) {
+    const container = _qS("#jobsitesContainer");
+    if (!container) return;
+    const row = document.createElement("div");
+    row.className = "jobsite-row rounded-xl border border-hairline bg-card p-3 flex flex-wrap items-center justify-between gap-3";
+    row.innerHTML = `
+        <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-stone" data-i18n="contractors.intake.zip">ZIP</span>
+            <input type="text" inputmode="numeric" maxlength="5" placeholder="93720" class="jobsite-zip" aria-label="Jobsite ZIP code" />
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-2">
+                <span class="text-sm text-ink"><span data-i18n="contractors.intake.bin14">14 Yard</span> <span class="price text-xs text-stone">($399)</span></span>
+                <div class="stepper">
+                    <button type="button" class="stepper-btn" data-bin="14" data-delta="-1" aria-label="Decrease 14 yard count">-</button>
+                    <span class="stepper-val" data-bin="14">${count14}</span>
+                    <button type="button" class="stepper-btn" data-bin="14" data-delta="1" aria-label="Increase 14 yard count">+</button>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-sm text-ink"><span data-i18n="contractors.intake.bin20">20 Yard</span> <span class="price text-xs text-stone">($499)</span></span>
+                <div class="stepper">
+                    <button type="button" class="stepper-btn" data-bin="20" data-delta="-1" aria-label="Decrease 20 yard count">-</button>
+                    <span class="stepper-val" data-bin="20">${count20}</span>
+                    <button type="button" class="stepper-btn" data-bin="20" data-delta="1" aria-label="Increase 20 yard count">+</button>
+                </div>
+            </div>
+            <button type="button" class="remove-jobsite-btn text-xs font-semibold text-stone hover:text-orange-deep px-2 py-1" data-i18n="contractors.intake.removeSite">Remove</button>
+        </div>
+    `;
+    const zipEl = _qS(".jobsite-zip", row);
+    if (zipEl && initialZip) zipEl.value = initialZip;
+    container.appendChild(row);
+    bindJobsiteRow(row);
+    updateRemoveButtons();
+    if (typeof applyLang === "function") applyLang();
+    buildSummary();
+    zipEl?.focus();
+}
+
+function saveContractorLead() {
+    if (!isCommercialIntake) return;
+    try {
+        const data = {
+            company: _qS("#contractorCompany")?.value || "",
+            trade: _qS("#contractorTrade")?.value || "",
+            name: _qS("#name")?.value || "",
+            phone: _qS("#phone")?.value || "",
+            email: _qS("#contractorEmail")?.value || "",
+            billingPref: _qS("#billingPref")?.value || "Consolidated monthly invoice",
+            monthlyVolume: _qS("#monthlyVolume")?.value || "3-5",
+            savedAt: Date.now()
+        };
+        localStorage.setItem("bigBrosContractorLead", JSON.stringify(data));
+    } catch (e) { console.warn("Contractor persistence failed", e); }
+}
+
+function loadContractorLead() {
+    if (!isCommercialIntake) return;
+    try {
+        const saved = localStorage.getItem("bigBrosContractorLead");
+        if (!saved) return;
+        const data = JSON.parse(saved);
+        const EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
+        if (Date.now() - (data.savedAt || 0) > EXPIRY_MS) {
+            localStorage.removeItem("bigBrosContractorLead");
+            return;
+        }
+        const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
+        set("#contractorCompany", data.company);
+        set("#contractorTrade", data.trade);
+        set("#name", data.name);
+        set("#phone", data.phone);
+        set("#contractorEmail", data.email);
+        if (data.billingPref) {
+            set("#billingPref", data.billingPref);
+            _qSA(".billing-btn").forEach(b => {
+                b.classList.toggle("is-selected", b.getAttribute("data-billing") === data.billingPref);
+            });
+        }
+        if (data.monthlyVolume) {
+            set("#monthlyVolume", data.monthlyVolume);
+            _qSA(".volumeBtn").forEach(b => {
+                b.classList.toggle("is-selected", b.getAttribute("data-volume") === data.monthlyVolume);
+            });
+        }
+    } catch (e) { console.warn("Contractor load failed", e); }
+}
+
+function setupCommercialIntake() {
+    if (!isCommercialIntake) return;
+
+    // Mode tabs
+    _qSA("[data-intake-mode]").forEach(tab => {
+        tab.addEventListener("click", () => {
+            setCommercialMode(tab.getAttribute("data-intake-mode"));
+        });
+    });
+
+    // External CTAs that jump directly to the Contractor account tab
+    _qSA("[data-open-account-tab]").forEach(cta => {
+        cta.addEventListener("click", (e) => {
+            e.preventDefault();
+            setCommercialMode("account");
+            document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            setTimeout(() => _qS("#contractorCompany")?.focus(), 450);
+        });
+    });
+
+    // Bind initial jobsite row(s) and add-row button
+    _qSA("#jobsitesContainer .jobsite-row").forEach(bindJobsiteRow);
+    updateRemoveButtons();
+    _qS("#addJobsiteBtn")?.addEventListener("click", () => addJobsiteRow("", 0, 1));
+
+    // Debris buttons
+    _qSA(".commercialDebrisBtn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-value") || "";
+            const hidden = _qS("#debris");
+            if (hidden) hidden.value = val;
+            _qSA(".commercialDebrisBtn").forEach(b => b.classList.remove("is-selected"));
+            btn.classList.add("is-selected");
+            clearCommercialError();
+            buildSummary();
+        });
+    });
+
+    // Monthly volume buttons
+    _qSA(".volumeBtn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-volume") || "3-5";
+            const hidden = _qS("#monthlyVolume");
+            if (hidden) hidden.value = val;
+            _qSA(".volumeBtn").forEach(b => b.classList.remove("is-selected"));
+            btn.classList.add("is-selected");
+            saveContractorLead();
+            buildSummary();
+        });
+    });
+
+    // Billing preference toggle
+    _qSA(".billing-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-billing") || "Consolidated monthly invoice";
+            const hidden = _qS("#billingPref");
+            if (hidden) hidden.value = val;
+            _qSA(".billing-btn").forEach(b => b.classList.remove("is-selected"));
+            btn.classList.add("is-selected");
+            saveContractorLead();
+            buildSummary();
+        });
+    });
+
+    // Keep live summary & persistence synced on all inputs
+    ["contractorCompany", "contractorTrade", "date", "swapCadence", "placement", "name", "phone", "contractorEmail", "notes"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        ["input", "change"].forEach(evt => {
+            el.addEventListener(evt, () => {
+                clearCommercialError();
+                saveContractorLead();
+                buildSummary();
+            });
+        });
+    });
+
+    loadContractorLead();
+    setCommercialMode("quote");
+}
+
 // Lead persistence (save to localStorage)
 function saveProgress() {
+    if (isCommercialIntake) {
+        saveContractorLead();
+        return;
+    }
     const data = {
         zip: _qS("#zip")?.value || "",
         size: _qS("#size")?.value || "",
@@ -273,6 +654,7 @@ function saveProgress() {
 }
 
 function loadProgress() {
+    if (isCommercialIntake) return;
     try {
         const saved = localStorage.getItem('bigBrosLead');
         if (!saved) return;
@@ -328,13 +710,78 @@ _qS("#copyBtn")?.addEventListener('click', async () => {
 // Submit -> prefer SMS (mobile) else email
 form?.addEventListener('submit', (e) => {
     e.preventDefault();
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (isCommercialIntake) {
+        clearCommercialError();
+        const companyEl = _qS("#contractorCompany");
+        if (!companyEl?.value?.trim()) {
+            showCommercialError(
+                lang === "es" ? "Ingresa el nombre de tu empresa." : "Please enter your company name.",
+                companyEl
+            );
+            return;
+        }
+        if (commercialMode === "quote") {
+            const sites = getCommercialJobsites();
+            const totalBins = sites.reduce((acc, s) => acc + s.bin14 + s.bin20, 0);
+            if (totalBins < 1) {
+                showCommercialError(
+                    lang === "es" ? "Agrega al menos 1 contenedor en una obra." : "Please select at least 1 dumpster across your jobsites.",
+                    _qS("#jobsitesContainer .stepper-btn[data-delta='1']")
+                );
+                return;
+            }
+            const firstZipEl = _qS("#jobsitesContainer .jobsite-zip");
+            if (firstZipEl && firstZipEl.value.trim() && !/^\d{5}$/.test(firstZipEl.value.trim())) {
+                showCommercialError(
+                    lang === "es" ? "Ingresa un código postal válido de 5 dígitos." : "Please enter a valid 5-digit ZIP code.",
+                    firstZipEl
+                );
+                return;
+            }
+        } else {
+            const nameEl = _qS("#name");
+            const phoneEl = _qS("#phone");
+            const emailEl = _qS("#contractorEmail");
+            if (!nameEl?.value?.trim()) {
+                showCommercialError(
+                    lang === "es" ? "Ingresa el nombre del contacto principal." : "Please enter a primary contact name.",
+                    nameEl
+                );
+                return;
+            }
+            if (!phoneEl?.value?.trim() && !emailEl?.value?.trim()) {
+                showCommercialError(
+                    lang === "es" ? "Ingresa un teléfono o correo laboral." : "Please enter a phone number or work email.",
+                    phoneEl
+                );
+                return;
+            }
+        }
+
+        saveContractorLead();
+        const summary = buildSummary();
+        const subject = commercialMode === "account"
+            ? "Commercial Contractor Account Application"
+            : "Multi-Bin Commercial Dumpster Quote Request";
+        const msg = `Big Bros ${subject}\n${summary}`;
+        updateSmsQrFromMessage(msg);
+
+        if (isMobile) {
+            window.location.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
+        } else {
+            window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
+        }
+        return;
+    }
+
     if (!requireField('zip') || !requireField('size') || !requireField('debris')) {
         showStep(1);
         return;
     }
     const summary = buildSummary();
     const msg = `Big Bros Dumpster Quote Request\n${summary}`;
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
     if (isMobile) {
         window.location.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
@@ -350,14 +797,14 @@ document.getElementById('langBtn')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
-    if (step === 4) buildSummary();
+    if (isCommercialIntake || step === 4) buildSummary();
 });
 
 document.getElementById('langBtnMobile')?.addEventListener('click', () => {
     lang = (lang === 'en') ? 'es' : 'en';
     applyLang();
     validateZip();
-    if (step === 4) buildSummary();
+    if (isCommercialIntake || step === 4) buildSummary();
 });
 
 // -----------------------------
@@ -365,29 +812,36 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
 // -----------------------------
 function setupSmsFeature() {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
+    const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide, #textCta2, #modalText");
     const smsModal = _qS("#smsModal");
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
-    
-    const smsBody = encodeURIComponent("Hi Big Bros, I need a dumpster quote. ZIP: ");
-    const smsHref = `sms:${BUSINESS.smsNumber}?&body=${smsBody}`;
-    
+
+    const defaultBody = isCommercialIntake
+        ? "Hi Big Bros, I'm a contractor and need a commercial dumpster quote or account."
+        : "Hi Big Bros, I need a dumpster quote. ZIP: ";
+    const smsHref = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(defaultBody)}`;
+
     // Set QR code (using api.qrserver.com)
     if (qrImage && !qrImage.dataset.customSms) {
-        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:Hi Big Bros, I need a dumpster quote. ZIP: `);
+        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${defaultBody}`);
         qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
         qrImage.classList.remove('hidden');
     }
 
     smsLinks.forEach(link => {
         if (!link) return;
-        
+
         if (isMobile) {
-            link.href = smsHref;
+            if (!link.getAttribute("href") || link.getAttribute("href") === "#") {
+                link.href = smsHref;
+            }
         } else {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
+                if (isCommercialIntake && link.id === "textSide") {
+                    buildSummary();
+                }
                 smsModal?.classList.remove('hidden');
             });
         }
@@ -650,9 +1104,13 @@ function setupScrollReveal() {
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 applyLang();
-showStep(1);
+if (isCommercialIntake) {
+    setupCommercialIntake();
+} else {
+    showStep(1);
+    loadProgress();
+}
 setBusinessLinks();
-loadProgress();
 setupSmsFeature();
 setupCalendar();
 setupScrollReveal();

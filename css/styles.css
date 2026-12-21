@@ -445,8 +445,138 @@ button:active, a[class*="bg-"]:active {
     }
 }
 
-#smsModal.hidden {
-    display: none;
+#smsModal.hidden,
+.btn-primary.hidden,
+.btn-ghost.hidden,
+[hidden] {
+    display: none !important;
+}
+
+.btn-primary.flex,
+.btn-ghost.flex {
+    display: flex;
+}
+
+.btn-primary.inline-flex,
+.btn-ghost.inline-flex {
+    display: inline-flex;
+}
+
+/* ─── Commercial contractor intake (contractors.html) ─── */
+.intake-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background: var(--ground);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+}
+
+.intake-tab {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--stone);
+    background: transparent;
+    cursor: pointer;
+}
+
+.intake-tab:hover {
+    color: var(--ink);
+}
+
+.billing-toggle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background: var(--ground);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+}
+
+@media (min-width: 640px) {
+    .billing-toggle {
+        border-radius: 999px;
+    }
+}
+
+.billing-btn {
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--stone);
+    background: transparent;
+    cursor: pointer;
+}
+
+.billing-btn:hover {
+    color: var(--ink);
+}
+
+.stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--card);
+    overflow: hidden;
+}
+
+.stepper-btn {
+    padding: 0.3rem 0.65rem;
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--stone);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.stepper-btn:hover {
+    color: var(--orange-deep);
+    background: var(--orange-wash);
+}
+
+.stepper-val {
+    min-width: 2rem;
+    text-align: center;
+    padding: 0.3rem 0.35rem;
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.jobsite-zip {
+    width: 6.25rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.jobsite-zip:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px var(--orange-wash);
+}
+
+.input-error {
+    border-color: var(--orange) !important;
+    box-shadow: 0 0 0 3px var(--orange-wash) !important;
 }
 
 .band-forest p {
