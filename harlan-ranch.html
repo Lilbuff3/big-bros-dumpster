@@ -246,52 +246,82 @@
     </nav>
   </header>
 
-  <main id="main" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-20 sm:space-y-24">
+  <main id="main" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-16 space-y-20 sm:space-y-24">
 
     <!-- HERO -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-      <div class="lg:col-span-7 space-y-7">
+      <div class="lg:col-span-7 space-y-3.5 sm:space-y-7">
         <div class="flex items-center gap-4">
           <span class="h-[2px] w-10 bg-[var(--orange)]"></span>
           <span class="kicker"
             data-i18n="hero.kicker">Fresno &amp; Clovis roll-off dumpsters</span>
         </div>
 
-        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-display font-semibold leading-[1.05] tracking-tight">
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-semibold leading-[1.05] tracking-tight">
           <span>Same-day dumpsters,</span><br>
           <span class="text-orange-deep">delivered in Harlan Ranch.</span>
         </h1>
 
-        <p class="text-lg sm:text-xl text-stone max-w-2xl leading-relaxed">
+        <p class="text-base sm:text-xl text-stone max-w-2xl leading-relaxed">
           New construction meets home customization. Serving Harlan Ranch's master-planned community with all-in pricing and same-day delivery.
         </p>
 
-        <!-- Hero CTA: Hidden on mobile since sticky footer handles it -->
-        <div class="hidden sm:flex flex-col sm:flex-row gap-4 pt-2">
+        <!-- Google Reviews Badge -->
+        <a href="https://g.page/r/CXZ1QsLG5e_dEBM/review" data-review-link target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2.5 group">
+          <span class="text-orange text-base sm:text-lg tracking-tight" aria-hidden="true">★★★★★</span>
+          <span class="font-semibold text-base sm:text-lg">4.9</span>
+          <span class="text-sm text-stone group-hover:text-ink transition">on Google</span>
+        </a>
+
+        <!-- Hero CTA -->
+        <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-4 pt-1 sm:pt-2">
           <a id="textCtaHero" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%20need%20a%20dumpster%20quote%20in%20Fig%20Garden.%20ZIP%3A%20"
-            class="btn-primary text-lg focus-ring"
+            class="btn-primary w-full sm:w-auto text-base sm:text-lg focus-ring"
             data-i18n="hero.textQuote">Text us for a quote</a>
+          <a href="tel:+15594958034" class="btn-ghost w-full sm:w-auto text-base sm:text-lg focus-ring" data-i18n="hero.call">Or call anytime</a>
         </div>
 
-        <!-- Badges: Hidden on mobile -->
-        <div class="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
-          <div class="rounded-xl border border-hairline bg-card p-4">
+        <!-- Compact Flat-Rate Price Strip -->
+        <div class="rounded-xl border border-hairline bg-card overflow-hidden" data-hero-price-strip>
+          <div class="grid grid-cols-2 divide-x divide-hairline">
+            <div class="px-3 py-2.5">
+              <div class="flex items-baseline justify-between gap-1">
+                <span class="text-xs font-semibold text-stone">14-yard</span>
+                <span class="price text-base text-ink whitespace-nowrap">$399 <small class="text-[11px] font-normal text-stone" data-i18n="pricing.flat">flat</small></span>
+              </div>
+              <p class="text-[11px] text-stone mt-0.5 leading-tight" data-i18n="quote.size14">Cleanouts · small remodels</p>
+            </div>
+            <div class="px-3 py-2.5">
+              <div class="flex items-baseline justify-between gap-1">
+                <span class="text-xs font-semibold text-stone">20-yard</span>
+                <span class="price text-base text-ink whitespace-nowrap">$499 <small class="text-[11px] font-normal text-stone" data-i18n="pricing.flat">flat</small></span>
+              </div>
+              <p class="text-[11px] text-stone mt-0.5 leading-tight" data-i18n="quote.size20">Renovations · big volume</p>
+            </div>
+          </div>
+          <div class="border-t border-hairline px-3 py-1.5 text-[11.5px] text-stone" data-i18n="pricing.cardTagline">One flat price. No per-item surcharges — ever.</div>
+        </div>
+
+        <!-- Disclaimer -->
+        <p class="kicker--muted pt-1 sm:pt-2"
+          data-i18n="hero.disclaimer">Every price is confirmed in writing before we roll out.</p>
+
+        <!-- Badges -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1 sm:pt-4">
+          <div class="rounded-xl border border-hairline bg-card p-3.5 sm:p-4">
             <div class="kicker--muted" data-i18n="badges.helpKicker">Real people</div>
             <div class="font-bold" data-i18n="badges.help">You're talking to the owners</div>
           </div>
-          <div class="rounded-xl border border-hairline bg-card p-4">
+          <div class="rounded-xl border border-hairline bg-card p-3.5 sm:p-4">
             <div class="kicker--muted" data-i18n="badges.flatRateKicker">One flat price</div>
             <div class="font-bold" data-i18n="badges.flatRate">Mattresses &amp; appliances included</div>
           </div>
-          <div class="rounded-xl border border-hairline bg-card p-4">
+          <div class="rounded-xl border border-hairline bg-card p-3.5 sm:p-4">
             <div class="kicker--muted" data-i18n="badges.speed">Same-day</div>
             <div class="font-bold" data-i18n="badges.today">Delivered today when you need it</div>
           </div>
         </div>
-
-        <!-- Disclaimer: Hidden on mobile -->
-        <p class="kicker--muted hidden sm:block pt-2"
-          data-i18n="hero.disclaimer">Every price is confirmed in writing before we roll out.</p>
       </div>
 
       <!-- Hero Image: Hidden on mobile to save space -->
