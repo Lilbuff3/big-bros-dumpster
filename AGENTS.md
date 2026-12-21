@@ -77,7 +77,7 @@ Current pages: `index.html`, `fresno.html`, `clovis.html`, `contractors.html`, `
 ## Phone / contact
 
 - Phone: `+1-559-495-8034` → display as `(559) 495‑8034` (non-breaking hyphens `&#8209;` or `‑`), wrapped in `.price` for tabular mono.
-- SMS body prefill pattern: `sms:+15594958034?&body=...` URL-encoded
+- SMS body prefill pattern: `sms:+15594958034?body=...` URL-encoded
 
 ## What NOT to do
 

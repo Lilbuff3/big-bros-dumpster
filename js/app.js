@@ -18,7 +18,7 @@ const _qSA = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 function setBusinessLinks() {
     const phoneText = BUSINESS.phoneDisplay;
     const tel = `tel:${BUSINESS.phoneTel}`;
-    const sms = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent('Hi Big Bros — I need a dumpster quote. ZIP: ')}`;
+    const sms = `sms:${BUSINESS.smsNumber}?body=${encodeURIComponent('Hi Big Bros — I need a dumpster quote. ZIP: ')}`;
 
     ["topPhone", "callCta", "callSide", "callSticky", "modalCall"].forEach(id => {
         const el = document.getElementById(id);
@@ -337,7 +337,7 @@ form?.addEventListener('submit', (e) => {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
     if (isMobile) {
-        window.location.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
+        window.location.href = `sms:${BUSINESS.smsNumber}?body=${encodeURIComponent(msg)}`;
     } else {
         window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent('Dumpster Quote Request')}&body=${encodeURIComponent(msg)}`;
     }
@@ -371,7 +371,7 @@ function setupSmsFeature() {
     const qrImage = _qS("#smsQrCode");
     
     const smsBody = encodeURIComponent("Hi Big Bros, I need a dumpster quote. ZIP: ");
-    const smsHref = `sms:${BUSINESS.smsNumber}?&body=${smsBody}`;
+    const smsHref = `sms:${BUSINESS.smsNumber}?body=${smsBody}`;
     
     // Set QR code (using api.qrserver.com)
     if (qrImage && !qrImage.dataset.customSms) {
@@ -525,7 +525,7 @@ function setupCalendar() {
         msg += `Size: ${sizeStr}\n`;
         msg += `Debris: ${selectedDebris}`;
 
-        const smsHref = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
+        const smsHref = `sms:${BUSINESS.smsNumber}?body=${encodeURIComponent(msg)}`;
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         
         if (isMobile) {
@@ -629,10 +629,7 @@ function setupCalendar() {
 // -----------------------------
 function setupScrollReveal() {
     const targets = _qSA('.reveal-on-scroll');
-    if (!targets.length || !('IntersectionObserver' in window)) {
-        targets.forEach(el => el.classList.add('revealed'));
-        return;
-    }
+    if (!targets.length) return;
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
