@@ -363,6 +363,36 @@ document.getElementById('langBtnMobile')?.addEventListener('click', () => {
 // -----------------------------
 // SMS Feature Logic
 // -----------------------------
+function renderSmsQr(qrImage, smsPayload) {
+    if (!qrImage || !smsPayload || typeof qrcode !== 'function') {
+        qrImage?.classList.add('hidden');
+        return false;
+    }
+
+    if (qrImage.dataset.qrPayload === smsPayload && !qrImage.classList.contains('hidden')) {
+        return true;
+    }
+
+    try {
+        if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+            qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+        }
+        const errorCorrectionLevel = smsPayload.length > 100 ? 'L' : 'M';
+        const qr = qrcode(0, errorCorrectionLevel);
+        qr.addData(smsPayload, 'Byte');
+        qr.make();
+        const svg = qr.createSvgTag(4, 8);
+        qrImage.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        qrImage.dataset.qrPayload = smsPayload;
+        qrImage.classList.remove('hidden');
+        return true;
+    } catch (_err) {
+        qrImage.removeAttribute('data-qr-payload');
+        qrImage.classList.add('hidden');
+        return false;
+    }
+}
+
 function setupSmsFeature() {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     const smsLinks = _qSA("#textCtaHero, #fabSms, #textSticky, #textCta, #textSide");
@@ -370,15 +400,10 @@ function setupSmsFeature() {
     const closeBtn = _qS("#closeSmsModal");
     const qrImage = _qS("#smsQrCode");
     
-    const smsBody = encodeURIComponent("Hi Big Bros, I need a dumpster quote. ZIP: ");
+    const defaultSmsText = "Hi Big Bros, I need a dumpster quote. ZIP: ";
+    const smsBody = encodeURIComponent(defaultSmsText);
     const smsHref = `sms:${BUSINESS.smsNumber}?&body=${smsBody}`;
-    
-    // Set QR code (using api.qrserver.com)
-    if (qrImage && !qrImage.dataset.customSms) {
-        const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:Hi Big Bros, I need a dumpster quote. ZIP: `);
-        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-        qrImage.classList.remove('hidden');
-    }
+    const defaultQrPayload = `SMSTO:${BUSINESS.smsNumber}:${defaultSmsText}`;
 
     smsLinks.forEach(link => {
         if (!link) return;
@@ -388,6 +413,9 @@ function setupSmsFeature() {
         } else {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
+                if (qrImage && !qrImage.dataset.customSms) {
+                    renderSmsQr(qrImage, defaultQrPayload);
+                }
                 smsModal?.classList.remove('hidden');
             });
         }
@@ -533,12 +561,10 @@ function setupCalendar() {
             bookNowBtn.removeAttribute('target');
         } else {
             bookNowBtn.href = "#";
-            // Set dynamic QR code generation
+            // Set dynamic QR code generation locally
             if (qrImage) {
                 qrImage.dataset.customSms = "true";
-                const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${msg}`);
-                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-                qrImage.classList.remove('hidden');
+                renderSmsQr(qrImage, `SMSTO:${BUSINESS.smsNumber}:${msg}`);
             }
         }
     }
