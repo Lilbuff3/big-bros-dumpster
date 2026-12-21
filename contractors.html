@@ -104,34 +104,34 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "How long can I keep the dumpster?",
+        "name": "How do contractor volume rates work?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Most people keep it a few days to a week — it's included in the flat rate. Need longer? Tell us your timeline and we'll make it work."
+          "text": "Standard flat rates are $399 for a 14-yard dumpster and $499 for a 20-yard dumpster. Contractors booking 3+ jobs a month qualify for volume discounts, priority same-day dispatch, and dedicated account terms — confirmed in writing."
         }
       },
       {
         "@type": "Question",
-        "name": "Can I put it on the street?",
+        "name": "Can you drop multiple dumpsters or run scheduled swap-outs?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Sometimes, depending on city and street rules. If you need street placement, we'll tell you exactly what to check for permits."
+          "text": "Yes. We coordinate multi-bin drops across Fresno and Clovis jobsites and run weekly, bi-weekly, or on-call swap-outs so your crew never waits on a full bin."
         }
       },
       {
         "@type": "Question",
-        "name": "What can't go in the dumpster?",
+        "name": "Do you offer consolidated monthly invoicing?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Hazardous waste (chemicals, paint), batteries, and certain appliances need special handling. Not sure? Text us a photo and we'll tell you straight."
+          "text": "Yes. Approved contractor accounts can choose per-job invoices or a single consolidated monthly invoice with jobsite addresses and PO numbers listed cleanly."
         }
       },
       {
         "@type": "Question",
-        "name": "Do you deliver same-day?",
+        "name": "How do you price roofing, concrete, dirt, and heavy demo?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. We answer around the clock and make same-day happen. Text or call with your ZIP, size, and debris type."
+          "text": "Every flat rate includes up to 1 ton of construction debris. Heavy materials like concrete, dirt, and roofing shingles are quoted up front in writing before we roll out so there are no surprise scale tickets."
         }
       }
     ]
@@ -191,7 +191,7 @@
           <a class="hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
           <a class="hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
           <a class="hover:text-ink" href="#booking" data-i18n="nav.booking">Book now</a>
-          <a class="hover:text-ink" href="/cleanouts">Cleanouts</a>
+          <a class="hover:text-ink" href="/cleanouts" data-i18n="nav.cleanouts">Cleanouts</a>
           <div class="relative group">
             <button class="hover:text-ink flex items-center gap-1">
               <span>Fresno / Clovis</span>
@@ -211,7 +211,7 @@
 
         <div class="flex items-center gap-3 lg:hidden">
           <button id="menuBtn" class="btn-ghost text-sm py-2 px-4 focus-ring" aria-expanded="false"
-            aria-controls="mobileMenu">
+            aria-controls="mobileMenu" data-i18n="nav.menu">
             Menu
           </button>
         </div>
@@ -222,7 +222,7 @@
           <a class="block py-3 hover:text-ink" href="#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
           <a class="block py-3 hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
           <a class="block py-3 hover:text-ink" href="#booking" data-i18n="nav.booking">Book now</a>
-          <a class="block py-3 hover:text-ink" href="/cleanouts">Cleanouts</a>
+          <a class="block py-3 hover:text-ink" href="/cleanouts" data-i18n="nav.cleanouts">Cleanouts</a>
           <a class="block py-3 hover:text-ink" href="/fresno">Fresno</a>
           <a class="block py-3 hover:text-ink" href="/clovis">Clovis</a>
           <a class="block py-3 hover:text-ink" href="#area" data-i18n="nav.area">Service area</a>
@@ -244,15 +244,15 @@
       <div class="lg:col-span-7 space-y-7">
         <div class="flex items-center gap-4">
           <span class="h-[2px] w-10 bg-[var(--orange)]"></span>
-          <span class="kicker">Contractor &amp; commercial rentals</span>
+          <span class="kicker" data-i18n="contractors.hero.kicker">Contractor &amp; commercial rentals</span>
         </div>
 
         <h1 class="text-5xl sm:text-6xl lg:text-7xl font-display font-semibold leading-[1.05] tracking-tight">
-          <span>Dumpsters that show up</span><br />
-          <span class="text-orange-deep">before your crew does.</span>
+          <span data-i18n="contractors.hero.title1">Dumpsters that show up</span><br />
+          <span class="text-orange-deep" data-i18n="contractors.hero.title2">before your crew does.</span>
         </h1>
 
-        <p class="text-lg sm:text-xl text-stone max-w-2xl leading-relaxed">
+        <p class="text-lg sm:text-xl text-stone max-w-2xl leading-relaxed" data-i18n="contractors.hero.sub">
           Volume pricing, priority scheduling, and same-day delivery for general contractors, roofers, property
           managers, and realtors in Fresno &amp; Clovis. Text the owners directly — no dispatcher queue.
         </p>
@@ -261,27 +261,29 @@
         <div class="hidden sm:flex flex-col sm:flex-row gap-4 pt-2">
           <a id="textCtaHero" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%27m%20a%20contractor%20and%20need%20a%20dumpster%20quote.%20ZIP%3A%20"
             class="btn-primary text-lg focus-ring" data-i18n="hero.textQuote">Text us for a quote</a>
+          <a href="#pricing" data-open-account-tab="true"
+            class="btn-ghost text-lg focus-ring" data-i18n="contractors.ref.cta">Open a contractor account</a>
         </div>
 
         <div class="hidden sm:flex flex-wrap gap-2">
           <span class="pill-promise" data-i18n="promise.reply">Reply in ~15 min</span>
           <span class="pill-promise" data-i18n="promise.sameday">Often same-day</span>
-          <span class="pill-promise">Swap-outs on schedule</span>
+          <span class="pill-promise" data-i18n="contractors.hero.promiseSwap">Swap-outs on schedule</span>
         </div>
 
         <!-- Badges: Hidden on mobile -->
         <div class="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
           <div class="rounded-xl border border-hairline bg-card p-4">
-            <div class="kicker--muted">Volume rates</div>
-            <div class="font-bold">Save on 3+ jobs a month</div>
+            <div class="kicker--muted" data-i18n="contractors.hero.badge1Kicker">Volume rates</div>
+            <div class="font-bold" data-i18n="contractors.hero.badge1Title">Save on 3+ jobs a month</div>
           </div>
           <div class="rounded-xl border border-hairline bg-card p-4">
-            <div class="kicker--muted">Priority dispatch</div>
-            <div class="font-bold">Same-day for contractors</div>
+            <div class="kicker--muted" data-i18n="contractors.hero.badge2Kicker">Priority dispatch</div>
+            <div class="font-bold" data-i18n="contractors.hero.badge2Title">Same-day for contractors</div>
           </div>
           <div class="rounded-xl border border-hairline bg-card p-4">
-            <div class="kicker--muted">All debris types</div>
-            <div class="font-bold">One dumpster, no sorting</div>
+            <div class="kicker--muted" data-i18n="contractors.hero.badge3Kicker">All debris types</div>
+            <div class="font-bold" data-i18n="contractors.hero.badge3Title">One dumpster, no sorting</div>
           </div>
         </div>
 
@@ -298,16 +300,16 @@
             class="w-full h-full object-cover" loading="eager" width="1024" height="1024" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
 
-          <div class="absolute bottom-5 left-5 right-5 glass p-4">
+          <div class="absolute bottom-5 left-5 right-5 glass p-4 rounded-xl">
             <div class="flex items-start justify-between gap-4">
               <div>
-                <div class="kicker" data-i18n="hero.cardTag">Most popular</div>
-                <div class="font-display font-semibold text-xl" data-i18n="hero.cardTitle">14-yard dumpster</div>
-                <div class="text-stone text-sm" data-i18n="hero.cardUse">Cleanouts · small remodels</div>
+                <div class="kicker" data-i18n="contractors.hero.cardTag">Contractor favorite</div>
+                <div class="font-display font-semibold text-xl" data-i18n="contractors.hero.cardTitle">20-yard dumpster</div>
+                <div class="text-stone text-sm" data-i18n="contractors.hero.cardUse">Remodels · roofing · multi-bin jobs</div>
               </div>
               <button
                 class="btn-ghost text-sm py-2 px-4 bg-card"
-                id="select20" data-size="14" data-i18n="hero.select">Choose this size</button>
+                id="select20" data-size="20" data-i18n="hero.select">Choose this size</button>
             </div>
           </div>
         </div>
@@ -318,12 +320,12 @@
     <section id="about" class="grid grid-cols-1 lg:grid-cols-2 gap-px rounded-2xl bg-hairline border border-hairline overflow-hidden">
       <div class="bg-card p-8 sm:p-12 lg:p-14 space-y-6">
         <div>
-          <p class="kicker">Built for pros · Fresno &amp; Clovis</p>
-          <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight mt-2">Why contractors choose us
+          <p class="kicker" data-i18n="contractors.why.kicker">Built for pros · Fresno &amp; Clovis</p>
+          <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight mt-2" data-i18n="contractors.why.title">Why contractors choose us
           </h2>
         </div>
 
-        <p class="text-stone text-lg leading-relaxed">
+        <p class="text-stone text-lg leading-relaxed" data-i18n="contractors.why.body">
           When you text or call, you're talking to the brothers who own the trucks. We understand jobsite timelines,
           tight margins, and the need for reliable service every single time.
         </p>
@@ -336,8 +338,8 @@
                 <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
               </svg>
             </div>
-            <div class="font-bold">Volume pricing</div>
-            <div class="text-stone text-sm">Running 3+ jobs a month? We offer contractor rates that save you money on every rental. The more you book, the better it gets.</div>
+            <div class="font-bold" data-i18n="contractors.why.b1Title">Volume pricing</div>
+            <div class="text-stone text-sm" data-i18n="contractors.why.b1Body">Running 3+ jobs a month? We offer contractor rates that save you money on every rental. The more you book, the better it gets.</div>
           </div>
           <div class="space-y-2">
             <div class="rounded-lg w-10 h-10 border border-hairline flex items-center justify-center">
@@ -347,8 +349,8 @@
                 <polyline points="12 6 12 12 16 14" />
               </svg>
             </div>
-            <div class="font-bold">Priority scheduling</div>
-            <div class="text-stone text-sm">Your jobs can't wait. Contractor accounts get priority same-day delivery and flexible pickup windows when you're done.</div>
+            <div class="font-bold" data-i18n="contractors.why.b2Title">Priority scheduling</div>
+            <div class="text-stone text-sm" data-i18n="contractors.why.b2Body">Your jobs can't wait. Contractor accounts get priority same-day delivery and flexible pickup windows when you're done.</div>
           </div>
         </div>
 
@@ -362,8 +364,8 @@
                 <path d="M16 10a4 4 0 0 1-8 0"/>
               </svg>
             </div>
-            <div class="font-bold">We take everything</div>
-            <div class="text-stone text-sm">Construction debris, demo material, concrete, dirt, roofing — all in one
+            <div class="font-bold" data-i18n="contractors.why.b3Title">We take everything</div>
+            <div class="text-stone text-sm" data-i18n="contractors.why.b3Body">Construction debris, demo material, concrete, dirt, roofing — all in one
               dumpster. No sorting. Heavy material is quoted up front, in writing.</div>
           </div>
           <div class="space-y-2">
@@ -373,15 +375,15 @@
                 <path d="M12 2l7 4v6c0 5-3 9-7 10-4-1-7-5-7-10V6l7-4z" />
               </svg>
             </div>
-            <div class="font-bold">Driveway protection</div>
-            <div class="text-stone text-sm">Your client's property is your reputation. We place containers carefully and keep equipment clean. HOA-friendly service.</div>
+            <div class="font-bold" data-i18n="contractors.why.b4Title">Driveway protection</div>
+            <div class="text-stone text-sm" data-i18n="contractors.why.b4Body">Your client's property is your reputation. We place containers carefully and keep equipment clean. HOA-friendly service.</div>
           </div>
         </div>
       </div>
 
       <div class="bg-card min-h-[420px] relative overflow-hidden">
         <img src="images/family-photo.webp" width="1200" height="1200" alt="Big Bros family-owned dumpster rental team in Fresno"
-          class="w-full h-full object-cover" loading="lazy" width="1024" height="1024" />
+          class="w-full h-full object-cover" loading="lazy" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"></div>
         <div class="absolute bottom-6 left-6 right-6 text-white">
           <div class="text-xs font-semibold uppercase tracking-wider text-orange-wash" data-i18n="about.photoKicker">
@@ -395,13 +397,13 @@
     </section>
 
     <!-- REFERRAL PROGRAM -->
-    <section class="border border-hairline bg-card p-8 sm:p-12 space-y-6">
+    <section class="rounded-2xl border border-hairline bg-card p-8 sm:p-12 space-y-6">
       <div>
-        <p class="kicker">$50 off for every referral that books</p>
-        <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight mt-2">Refer &amp; save</h2>
+        <p class="kicker" data-i18n="contractors.ref.kicker">$50 off for every referral that books</p>
+        <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight mt-2" data-i18n="contractors.ref.title">Refer &amp; save</h2>
       </div>
 
-      <p class="text-stone text-lg leading-relaxed max-w-3xl">
+      <p class="text-stone text-lg leading-relaxed max-w-3xl" data-i18n="contractors.ref.body">
         Know someone who needs a dumpster? Refer them to Big Bros and get $50 off your next rental for every referral that books. No limit.
       </p>
 
@@ -409,26 +411,26 @@
         <div class="rounded-xl border border-hairline bg-ground p-4">
           <div class="flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-orange flex-none"></span>
-            <span class="text-sm text-stone">General contractors, roofers, property managers</span>
+            <span class="text-sm text-stone" data-i18n="contractors.ref.p1">General contractors, roofers, property managers</span>
           </div>
         </div>
         <div class="rounded-xl border border-hairline bg-ground p-4">
           <div class="flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-orange flex-none"></span>
-            <span class="text-sm text-stone">Realtors and estate sale companies</span>
+            <span class="text-sm text-stone" data-i18n="contractors.ref.p2">Realtors and estate sale companies</span>
           </div>
         </div>
         <div class="rounded-xl border border-hairline bg-ground p-4">
           <div class="flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-orange flex-none"></span>
-            <span class="text-sm text-stone">Home builders and flippers</span>
+            <span class="text-sm text-stone" data-i18n="contractors.ref.p3">Home builders and flippers</span>
           </div>
         </div>
       </div>
 
       <div class="pt-2">
-        <a href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%27m%20a%20contractor%20and%20want%20to%20set%20up%20a%20contractor%20account."
-          class="btn-primary text-lg focus-ring inline-block">Text us to set up a contractor account</a>
+        <a id="contractorAccountCta" href="#pricing" data-open-account-tab="true"
+          class="btn-primary text-lg focus-ring inline-block" data-i18n="contractors.ref.cta">Open a contractor account</a>
       </div>
     </section>
 
@@ -436,8 +438,8 @@
     <section id="sizes" class="space-y-8 rounded-2xl bg-card border border-hairline p-6 sm:p-10">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight" data-i18n="sizes.title">Sizes and pricing</h2>
-          <p class="kicker--muted" data-i18n="sizes.kicker">Two sizes, one flat price each</p>
+          <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight" data-i18n="contractors.sizes.title">Commercial sizes and rates</h2>
+          <p class="kicker--muted" data-i18n="contractors.sizes.kicker">Published flat rates · volume discounts at 3+ jobs/mo</p>
         </div>
         <div class="kicker--muted">
           <span class="inline-flex items-center gap-2"><span
@@ -451,8 +453,8 @@
           class="group rounded-2xl bg-card border border-hairline hover:border-[var(--orange)] transition p-6 sm:p-8 flex flex-col gap-6">
           <div class="flex items-start justify-between">
             <div>
-              <h3 class="font-display text-2xl sm:text-3xl font-semibold">14 Yard</h3>
-              <div class="kicker" data-i18n="sizes.14tag">Cleanouts and small remodels</div>
+              <h3 class="font-display text-2xl sm:text-3xl font-semibold" data-i18n="contractors.sizes.14name">14 Yard</h3>
+              <div class="kicker" data-i18n="contractors.sizes.14tag">Tight jobsites, roofing &amp; concrete</div>
             </div>
             <div class="text-right">
               <div class="kicker" data-i18n="sizes.starting">Flat rate</div>
@@ -464,40 +466,40 @@
 
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-stone">
             <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                data-i18n="sizes.common1">Garage and yard cleanups</span></li>
+                data-i18n="contractors.sizes.14u1">Kitchen &amp; bath remodels</span></li>
             <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                data-i18n="sizes.common2">Roofing (ask first)</span></li>
+                data-i18n="contractors.sizes.14u2">Roofing tear-offs (quoted up front)</span></li>
             <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                data-i18n="sizes.common3">Fits most driveways</span></li>
+                data-i18n="contractors.sizes.14u3">Concrete &amp; dirt loads (up to 1 ton)</span></li>
             <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                data-i18n="sizes.common4">Fast drop-off and pickup</span></li>
+                data-i18n="contractors.sizes.14u4">Fits tight driveways &amp; alleys</span></li>
           </ul>
 
           <div class="border-t border-hairline pt-4">
-            <div class="kicker--muted mb-2">Included -- no hidden fees</div>
+            <div class="kicker--muted mb-2" data-i18n="contractors.sizes.incHead">Included — no hidden fees</div>
             <ul class="grid gap-1.5 text-sm text-ink/80">
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> Keep it 7+ days (just ask)</li>
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> Same-day delivery available</li>
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> We take everything</li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="contractors.sizes.inc1">7-day jobsite rental (extensions available)</span></li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="contractors.sizes.inc2">Priority same-day contractor dispatch</span></li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="contractors.sizes.inc3">Boards under wheels for client driveways</span></li>
             </ul>
           </div>
 
           <div class="rounded-xl border border-hairline bg-ground p-4">
-            <div class="kicker--muted" data-i18n="sizes.tip">Best if you'd rather not over-rent</div>
-            <div class="text-stone text-sm" data-i18n="sizes.14desc">The right call for most home jobs. Not sure? Start here — we'll tell you straight if you need more.</div>
+            <div class="kicker--muted" data-i18n="contractors.sizes.tip1">Best for tight access or heavy debris</div>
+            <div class="text-stone text-sm" data-i18n="contractors.sizes.desc1">Ideal for single-trade remodels, punch-list cleanups, and heavy concrete or dirt loads. Includes up to 1 ton. Dirt, concrete, and roofing are quoted up front.</div>
           </div>
 
           <button
-            class="w-full py-3 border border-hairline hover:border-orange hover:text-orange-deep transition font-display font-semibold"
-            data-size-pick="14" data-i18n="sizes.select">Choose the 14 yard</button>
+            class="w-full py-3 rounded-xl border border-hairline hover:border-orange hover:text-orange-deep transition font-display font-semibold"
+            data-size-pick="14" data-i18n="contractors.sizes.pick14">Quote 14-yard bins</button>
         </article>
 
         <article
           class="group rounded-2xl bg-card border border-hairline hover:border-[var(--orange)] transition p-6 sm:p-8 flex flex-col gap-6">
           <div class="flex items-start justify-between">
             <div>
-              <h3 class="font-display text-2xl sm:text-3xl font-semibold">20 Yard</h3>
-              <div class="kicker" data-i18n="sizes.20tag">Renovations, big cleanouts, light demo</div>
+              <h3 class="font-display text-2xl sm:text-3xl font-semibold" data-i18n="contractors.sizes.20name">20 Yard</h3>
+              <div class="kicker" data-i18n="contractors.sizes.20tag">Full remodels, framing &amp; multi-bin jobs</div>
             </div>
             <div class="text-right">
               <div class="kicker" data-i18n="sizes.starting">Flat rate</div>
@@ -509,32 +511,32 @@
 
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-stone">
             <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                data-i18n="sizes.common5">Remodel debris</span></li>
+                data-i18n="contractors.sizes.20u1">New builds &amp; framing scrap</span></li>
             <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                data-i18n="sizes.common6">Tenant cleanouts</span></li>
+                data-i18n="contractors.sizes.20u2">Commercial demo &amp; tenant build-outs</span></li>
             <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                data-i18n="sizes.common7">Contractor favorite</span></li>
+                data-i18n="contractors.sizes.20u3">Multi-unit property turnovers</span></li>
             <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                data-i18n="sizes.common8">More volume, same simplicity</span></li>
+                data-i18n="contractors.sizes.20u4">Scheduled swap-outs available</span></li>
           </ul>
 
           <div class="border-t border-hairline pt-4">
-            <div class="kicker--muted mb-2">Included -- no hidden fees</div>
+            <div class="kicker--muted mb-2" data-i18n="contractors.sizes.incHead">Included — no hidden fees</div>
             <ul class="grid gap-1.5 text-sm text-ink/80">
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> Keep it 7+ days (just ask)</li>
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> Same-day delivery available</li>
-              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> We take everything</li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="contractors.sizes.inc1">7-day jobsite rental (extensions available)</span></li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="contractors.sizes.inc2">Priority same-day contractor dispatch</span></li>
+              <li class="flex items-center gap-2"><span class="text-green">&#10003;</span> <span data-i18n="contractors.sizes.inc4">Consolidated monthly invoicing eligible</span></li>
             </ul>
           </div>
 
           <div class="rounded-xl border border-hairline bg-ground p-4">
-            <div class="kicker--muted" data-i18n="sizes.tip2">Best when you know you have volume</div>
-            <div class="text-stone text-sm" data-i18n="sizes.20desc">Renovations and whole-home cleanouts. We'll confirm placement space before we deliver.</div>
+            <div class="kicker--muted" data-i18n="contractors.sizes.tip2">Contractor workhorse for high volume</div>
+            <div class="text-stone text-sm" data-i18n="contractors.sizes.desc2">Built for general contractors, roofers, and property managers running active sites. Includes up to 1 ton. Dirt, concrete, and roofing are quoted up front.</div>
           </div>
 
           <button
-            class="w-full py-3 border border-hairline hover:border-orange hover:text-orange-deep transition font-display font-semibold"
-            data-size-pick="20" data-i18n="sizes.select20">Choose the 20 yard</button>
+            class="w-full py-3 rounded-xl border border-hairline hover:border-orange hover:text-orange-deep transition font-display font-semibold"
+            data-size-pick="20" data-i18n="contractors.sizes.pick20">Quote 20-yard bins</button>
         </article>
       </div>
     </section>
@@ -544,9 +546,7 @@
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight" data-i18n="booking.title">Pick a delivery day</h2>
-          <p class="kicker--muted hidden sm:block">24/7 delivery &bull; Select
-            your date &amp; time
-          </p>
+          <p class="kicker--muted hidden sm:block" data-i18n="booking.subtitle">24/7 delivery · Select your date &amp; time</p>
         </div>
         <div class="kicker--muted hidden sm:block">
           <span class="inline-flex items-center gap-2"><span
@@ -556,38 +556,36 @@
 
       <!-- MOBILE ONLY: Simple Text CTA -->
       <div class="lg:hidden space-y-4">
-        <div class="border border-hairline bg-card p-6 text-center space-y-4">
-          <p class="text-stone">Tell us what you need and we'll text back with availability and the best deal.</p>
+        <div class="rounded-2xl border border-hairline bg-card p-6 text-center space-y-4">
+          <p class="text-stone" data-i18n="booking.mobilePrompt">Tell us what you need and we'll text back with availability and volume pricing.</p>
           <a id="mobileQuoteCta"
             href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%27m%20a%20contractor%20and%20need%20a%20dumpster%20quote.%20ZIP%3A%20"
-            class="block w-full bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
+            class="block w-full rounded-xl bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
             data-i18n="booking.mobileQuote">Text for a quick quote</a>
-          <p class="kicker--muted">No payment needed &bull; Instant reply</p>
+          <p class="kicker--muted" data-i18n="booking.mobileNote">No payment needed · Instant reply</p>
         </div>
       </div>
 
       <!-- DESKTOP ONLY: Full Calendar UI -->
       <div class="hidden lg:grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Calendar Widget -->
-        <div class="lg:col-span-7 border border-hairline bg-card p-6">
+        <div class="lg:col-span-7 rounded-2xl border border-hairline bg-card p-6">
           <div class="flex items-center justify-between mb-6">
             <button id="prevMonth"
-              class="kicker--muted px-4 py-2">&larr;
-              Prev</button>
+              class="kicker--muted px-4 py-2" data-i18n="booking.prev">← Prev</button>
             <div id="calendarMonth" class="text-2xl font-display font-semibold"></div>
             <button id="nextMonth"
-              class="kicker--muted px-4 py-2">Next
-              &rarr;</button>
+              class="kicker--muted px-4 py-2" data-i18n="booking.next">Next →</button>
           </div>
 
           <div class="grid grid-cols-7 gap-1 mb-2">
-            <div class="text-center text-sm text-stone py-2">Sun</div>
-            <div class="text-center text-sm text-stone py-2">Mon</div>
-            <div class="text-center text-sm text-stone py-2">Tue</div>
-            <div class="text-center text-sm text-stone py-2">Wed</div>
-            <div class="text-center text-sm text-stone py-2">Thu</div>
-            <div class="text-center text-sm text-stone py-2">Fri</div>
-            <div class="text-center text-sm text-stone py-2">Sat</div>
+            <div class="text-center text-sm text-stone py-2" data-i18n="booking.sun">Sun</div>
+            <div class="text-center text-sm text-stone py-2" data-i18n="booking.mon">Mon</div>
+            <div class="text-center text-sm text-stone py-2" data-i18n="booking.tue">Tue</div>
+            <div class="text-center text-sm text-stone py-2" data-i18n="booking.wed">Wed</div>
+            <div class="text-center text-sm text-stone py-2" data-i18n="booking.thu">Thu</div>
+            <div class="text-center text-sm text-stone py-2" data-i18n="booking.fri">Fri</div>
+            <div class="text-center text-sm text-stone py-2" data-i18n="booking.sat">Sat</div>
           </div>
           <div id="calendarDays" class="grid grid-cols-7 gap-1"></div>
         </div>
@@ -630,16 +628,16 @@
           <div class="kicker--muted mb-3" data-i18n="booking.sizePrompt">Choose a size</div>
           <div class="grid grid-cols-2 gap-3">
             <button type="button"
-              class="bookingSizeBtn p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
+              class="bookingSizeBtn rounded-xl p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
               data-size="14">
-              <div class="font-display font-semibold text-xl">14 Yard</div>
-              <div class="text-sm text-stone">$399</div>
+              <div class="font-display font-semibold text-xl" data-i18n="contractors.sizes.14name">14 Yard</div>
+              <div class="price text-sm text-stone">$399</div>
             </button>
             <button type="button"
-              class="bookingSizeBtn p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
+              class="bookingSizeBtn rounded-xl p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
               data-size="20">
-              <div class="font-display font-semibold text-xl">20 Yard</div>
-              <div class="text-sm text-stone">$499</div>
+              <div class="font-display font-semibold text-xl" data-i18n="contractors.sizes.20name">20 Yard</div>
+              <div class="price text-sm text-stone">$499</div>
             </button>
           </div>
         </div>
@@ -648,256 +646,301 @@
         <div class="lg:col-span-6 rounded-2xl border border-hairline bg-ground p-6">
           <div class="kicker--muted mb-3" data-i18n="booking.debrisPrompt">Debris type</div>
           <select id="bookingDebris" title="Select debris type"
-            class="w-full bg-card border border-hairline p-3 font-bold text-lg outline-none focus:border-[var(--orange)] text-ink/80">
-            <option value="Household Junk">Household Junk</option>
-            <option value="Construction Debris">Construction Debris</option>
-            <option value="Yard Waste">Yard Waste</option>
-            <option value="Furniture/Estate">Furniture / Estate Sales</option>
+            class="w-full rounded-xl bg-card border border-hairline p-3 font-bold text-lg outline-none focus:border-[var(--orange)] text-ink/80">
+            <option value="Construction debris" data-i18n="contractors.intake.debrisConstruction">Construction debris</option>
+            <option value="Roofing" data-i18n="contractors.intake.debrisRoofing">Roofing</option>
+            <option value="Concrete / dirt (heavy)" data-i18n="contractors.intake.debrisHeavy">Concrete / dirt (heavy)</option>
+            <option value="Mixed demo" data-i18n="contractors.intake.debrisDemo">Mixed demo</option>
           </select>
         </div>
 
         <a id="bookNowBtn" href="#" target="_blank" rel="noopener noreferrer"
-          class="lg:col-span-12 block w-full bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
+          class="lg:col-span-12 block w-full rounded-xl bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
           data-i18n="booking.bookNow">Check availability</a>
         <p class="kicker--muted lg:col-span-12 text-center"
           data-i18n="booking.secureNote">No payment now · we reply fast to confirm</p>
       </div>
     </section>
 
-    <!-- PRICING / QUICK QUOTE -->
-    <section id="pricing" class="space-y-8">
-      <div class="rounded-2xl bg-card border border-hairline p-6 sm:p-10 relative overflow-hidden">
-        <div class="absolute inset-0 grid-overlay opacity-[0.05]"></div>
-        <div
-          class="absolute top-0 right-0 p-6 opacity-[0.06] font-display font-semibold text-7xl sm:text-9xl select-none">
-          QUOTE</div>
+    <!-- PRICING / COMMERCIAL INTAKE -->
+    <section id="pricing" class="space-y-6">
+      <div>
+        <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight" data-i18n="contractors.intake.title">Contractor quote &amp; account setup</h2>
+        <p class="text-stone mt-1.5" data-i18n="contractors.intake.sub">Multi-bin job quotes or recurring contractor accounts. Confirmed in writing in ~15 min.</p>
+      </div>
 
-        <div class="relative">
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 class="font-display text-2xl sm:text-3xl font-semibold" data-i18n="quote.title">Get your price in writing</h2>
-              <p class="text-stone" data-i18n="quote.sub">Four quick questions. We'll reply by text or call with your exact price and delivery time — usually within about 15 minutes.</p>
-            </div>
-            <div class="kicker--muted" data-i18n="quote.hint">Tip: include your debris type so the quote is exact the first time.</div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7-Column Commercial Intake Card -->
+        <div class="lg:col-span-7 rounded-2xl bg-card border border-hairline p-6 sm:p-8 shadow-warm">
+          <!-- Mode Switcher -->
+          <div class="intake-tabs mb-6" role="tablist" aria-label="Commercial intake mode">
+            <button type="button" id="tabQuote" role="tab" aria-selected="true" aria-controls="quoteModeFields"
+              data-intake-mode="quote" class="intake-tab is-selected focus-ring" data-i18n="contractors.intake.tabQuote">
+              Multi-bin job quote
+            </button>
+            <button type="button" id="tabAccount" role="tab" aria-selected="false" aria-controls="accountModeFields"
+              data-intake-mode="account" class="intake-tab focus-ring" data-i18n="contractors.intake.tabAccount">
+              Open a contractor account
+            </button>
           </div>
 
-          <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div class="lg:col-span-7">
-              <div class="flex items-center justify-between text-sm text-stone">
-                <div><span data-i18n="quote.step">Step</span> <span id="stepNum">1</span>/4</div>
-                <div id="stepLabel" class="text-stone">Location</div>
+          <form id="quoteForm" data-commercial-intake="true" class="space-y-5" autocomplete="on" novalidate>
+            <!-- Row 1: Company name & Trade -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-stone mb-1.5" for="contractorCompany" data-i18n="contractors.intake.company">Company name</label>
+                <input id="contractorCompany" name="company" type="text" placeholder="Valley Ridge Roofing" class="input" />
               </div>
-              <div class="mt-3 h-1 bg-card">
-                <div id="progress" class="h-full bg-[var(--orange)]" style="width: 25%"></div>
+              <div>
+                <label class="block text-xs font-semibold text-stone mb-1.5" for="contractorTrade" data-i18n="contractors.intake.trade">Trade</label>
+                <select id="contractorTrade" name="trade" class="input">
+                  <option value="Roofing & tear-offs" data-i18n="contractors.intake.tradeRoofing">Roofing &amp; tear-offs</option>
+                  <option value="General contracting" data-i18n="contractors.intake.tradeGC">General contracting</option>
+                  <option value="Demolition & excavation" data-i18n="contractors.intake.tradeDemo">Demolition &amp; excavation</option>
+                  <option value="Property management" data-i18n="contractors.intake.tradePM">Property management</option>
+                  <option value="Concrete & masonry" data-i18n="contractors.intake.tradeConcrete">Concrete &amp; masonry</option>
+                  <option value="Commercial remodeling" data-i18n="contractors.intake.tradeRemodel">Commercial remodeling</option>
+                  <option value="Real estate / flipping" data-i18n="contractors.intake.tradeRealtor">Real estate / flipping</option>
+                </select>
               </div>
+            </div>
 
-              <form id="quoteForm" class="mt-6 space-y-5" autocomplete="on">
-                <!-- Step 1 -->
-                <div class="step" data-step="1">
-                  <label class="block text-xl sm:text-2xl font-display font-semibold" for="zip"
-                    data-i18n="quote.zipLabel">Delivery ZIP code</label>
-                  <input id="zip" name="zip" inputmode="numeric" maxlength="5" placeholder="93704"
-                    class="input mt-3 text-2xl sm:text-3xl font-semibold tracking-widest" />
-                  <p id="zipHelp" class="kicker--muted"
-                    data-i18n="quote.zipHelp">We serve Fresno, Clovis, and nearby. Outside that? We'll confirm.</p>
-                  <div id="zipStatus" class="hidden mt-3 rounded-md border border-hairline bg-ground p-3 text-sm"></div>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="step hidden" data-step="2">
-                  <div class="flex items-end justify-between">
-                    <label class="block text-xl sm:text-2xl font-display font-semibold"
-                      data-i18n="quote.sizeLabel">Choose a size</label>
-                    <button type="button"
-                      class="kicker--muted" data-prev
-                      data-i18n="quote.back">← Back</button>
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <button type="button"
-                      class="sizeBtn rounded-xl p-5 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
-                      data-value="14">
-                      <div class="font-display font-semibold text-2xl">14 Yard <span class="price text-orange-deep">$399</span></div>
-                      <div class="kicker--muted" data-i18n="quote.size14">Cleanouts · small remodels</div>
-                    </button>
-                    <button type="button"
-                      class="sizeBtn rounded-xl p-5 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
-                      data-value="20">
-                      <div class="font-display font-semibold text-2xl">20 Yard <span class="price text-orange-deep">$499</span></div>
-                      <div class="kicker--muted" data-i18n="quote.size20">Renovations · big volume</div>
-                    </button>
-                  </div>
-                  <input type="hidden" id="size" name="size" value="" />
-                </div>
-
-                <!-- Step 3 -->
-                <div class="step hidden" data-step="3">
-                  <div class="flex items-end justify-between">
-                    <label class="block text-xl sm:text-2xl font-display font-semibold"
-                      data-i18n="quote.debrisLabel">Debris type</label>
-                    <button type="button"
-                      class="kicker--muted" data-prev
-                      data-i18n="quote.back">← Back</button>
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
-                      data-value="Household junk" data-i18n="debris.household">Household junk</button>
-                    <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
-                      data-value="Construction debris" data-i18n="debris.construction">Construction debris</button>
-                    <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
-                      data-value="Yard waste" data-i18n="debris.yard">Yard waste</button>
-                    <button type="button"
-                      class="debrisBtn rounded-lg p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left font-bold text-sm transition"
-                      data-value="Concrete / dirt (heavy)" data-i18n="debris.heavy">Concrete / dirt (heavy)</button>
-                  </div>
-                  <input type="hidden" id="debris" name="debris" value="" />
-
-                  <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label class="block">
-                      <span class="kicker--muted"
-                        data-i18n="quote.when">When do you need it?</span>
-                      <input id="date" name="date" type="date"
-                        class="input mt-2" />
-                    </label>
-                    <label class="block">
-                      <span class="kicker--muted"
-                        data-i18n="quote.where">Drop-off spot</span>
-                      <select id="placement" name="placement"
-                        class="input mt-2">
-                        <option value="Driveway" data-i18n="place.driveway">Driveway</option>
-                        <option value="Street (may require permit)" data-i18n="place.street">Street (may require permit)</option>
-                        <option value="Jobsite" data-i18n="place.jobsite">Jobsite</option>
-                      </select>
-                    </label>
-                  </div>
-
-                  <p class="kicker--muted" data-i18n="quote.permitNote">Street placement can need a city permit — we'll tell you what usually works in Fresno and Clovis.</p>
-
-                  <div class="pt-2">
-                    <button type="button" id="toStep4"
-                      class="w-full bg-[var(--orange)] text-white py-4 font-display font-semibold text-lg hover:bg-[var(--orange-deep)] transition">Next
-                      &rarr;</button>
-                  </div>
-                </div>
-
-                <!-- Step 4 -->
-                <div class="step hidden" data-step="4">
-                  <div class="flex items-end justify-between">
-                    <label class="block text-xl sm:text-2xl font-display font-semibold"
-                      data-i18n="quote.contact">Contact info</label>
-                    <button type="button"
-                      class="kicker--muted" data-prev
-                      data-i18n="quote.back">← Back</button>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label class="block">
-                      <span class="kicker--muted"
-                        data-i18n="quote.name">Name</span>
-                      <input id="name" name="name" placeholder=""
-                        class="input mt-2" />
-                    </label>
-                    <label class="block">
-                      <span class="kicker--muted"
-                        data-i18n="quote.phone">Phone (text ok)</span>
-                      <input id="phone" name="phone" inputmode="tel" placeholder="559..."
-                        class="input mt-2" />
-                    </label>
-                  </div>
-                  <label class="block">
-                    <span class="kicker--muted"
-                      data-i18n="quote.notes">Notes (gate code, items, timing)</span>
-                    <textarea id="notes" name="notes" rows="3"
-                      class="input mt-2"
-                      placeholder=""></textarea>
-                  </label>
-
-                  <div class="rounded-xl border border-hairline bg-ground p-4">
-                    <div class="kicker--muted" data-i18n="quote.summary">Summary</div>
-                    <pre id="summary" class="mt-2 whitespace-pre-wrap text-ink/80 text-sm"></pre>
-                    <div class="mt-3 flex flex-col sm:flex-row gap-3">
-                      <button type="submit"
-                        class="flex-1 bg-[var(--orange)] text-white py-4 font-display font-semibold text-lg hover:bg-[var(--orange-deep)] transition"
-                        data-i18n="quote.send">Send request</button>
-                      <button type="button" id="copyBtn"
-                        class="flex-1 rounded-lg border border-hairline py-4 font-display font-semibold text-lg hover:border-orange hover:text-orange-deep transition"
-                        data-i18n="quote.copy">Copy details</button>
+            <!-- MULTI-BIN JOB QUOTE FIELDS -->
+            <div id="quoteModeFields" class="space-y-5">
+              <!-- Repeatable Jobsites & Dumpster Counts -->
+              <div>
+                <label class="block text-xs font-semibold text-stone mb-1.5" data-i18n="contractors.intake.jobsitesLabel">Jobsites &amp; dumpster counts</label>
+                <div id="jobsitesContainer" class="space-y-2.5">
+                  <div class="jobsite-row rounded-xl border border-hairline bg-card p-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-semibold text-stone" data-i18n="contractors.intake.zip">ZIP</span>
+                      <input type="text" inputmode="numeric" maxlength="5" placeholder="93720" class="jobsite-zip" aria-label="Jobsite ZIP code" />
                     </div>
-                    <p class="kicker--muted mt-3"
-                      data-i18n="quote.sendNote">This opens your text or email app with everything pre-filled.</p>
+                    <div class="flex flex-wrap items-center gap-4">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm text-ink"><span data-i18n="contractors.intake.bin14">14 Yard</span> <span class="price text-xs text-stone">($399)</span></span>
+                        <div class="stepper">
+                          <button type="button" class="stepper-btn" data-bin="14" data-delta="-1" aria-label="Decrease 14 yard count">-</button>
+                          <span class="stepper-val" data-bin="14">0</span>
+                          <button type="button" class="stepper-btn" data-bin="14" data-delta="1" aria-label="Increase 14 yard count">+</button>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm text-ink"><span data-i18n="contractors.intake.bin20">20 Yard</span> <span class="price text-xs text-stone">($499)</span></span>
+                        <div class="stepper">
+                          <button type="button" class="stepper-btn" data-bin="20" data-delta="-1" aria-label="Decrease 20 yard count">-</button>
+                          <span class="stepper-val" data-bin="20">1</span>
+                          <button type="button" class="stepper-btn" data-bin="20" data-delta="1" aria-label="Increase 20 yard count">+</button>
+                        </div>
+                      </div>
+                      <button type="button" class="remove-jobsite-btn hidden text-xs font-semibold text-stone hover:text-orange-deep px-2 py-1" data-i18n="contractors.intake.removeSite">Remove</button>
+                    </div>
                   </div>
                 </div>
+                <button type="button" id="addJobsiteBtn"
+                  class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-stone hover:text-orange-deep transition-colors"
+                  data-i18n="contractors.intake.addSite">+ Add another jobsite</button>
+              </div>
 
-                <div class="pt-2">
-                  <button type="button" id="nextBtn"
-                    class="w-full bg-[var(--orange)] text-white py-4 font-display font-semibold text-lg hover:bg-[var(--orange-deep)] transition"
-                    data-i18n="quote.next">Next →</button>
+              <!-- Primary Debris Type -->
+              <div>
+                <label class="block text-xs font-semibold text-stone mb-1.5" data-i18n="contractors.intake.debrisLabel">Primary debris type</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button type="button" class="commercialDebrisBtn is-selected text-left px-4 py-3 rounded-xl border border-hairline bg-card font-semibold text-sm text-ink hover:border-orange transition"
+                    data-value="Construction debris" data-i18n="contractors.intake.debrisConstruction">Construction debris</button>
+                  <button type="button" class="commercialDebrisBtn text-left px-4 py-3 rounded-xl border border-hairline bg-card font-semibold text-sm text-stone hover:border-orange transition"
+                    data-value="Roofing" data-i18n="contractors.intake.debrisRoofing">Roofing</button>
+                  <button type="button" class="commercialDebrisBtn text-left px-4 py-3 rounded-xl border border-hairline bg-card font-semibold text-sm text-stone hover:border-orange transition"
+                    data-value="Concrete / dirt (heavy)" data-i18n="contractors.intake.debrisHeavy">Concrete / dirt (heavy)</button>
+                  <button type="button" class="commercialDebrisBtn text-left px-4 py-3 rounded-xl border border-hairline bg-card font-semibold text-sm text-stone hover:border-orange transition"
+                    data-value="Mixed demo" data-i18n="contractors.intake.debrisDemo">Mixed demo</button>
                 </div>
-              </form>
+                <input type="hidden" id="debris" name="debris" value="Construction debris" />
+              </div>
+
+              <!-- Delivery date, Swap-out cadence, Placement -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-stone mb-1.5" for="date" data-i18n="contractors.intake.deliveryDate">Delivery date</label>
+                  <input id="date" name="date" type="date" class="input" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone mb-1.5" for="swapCadence" data-i18n="contractors.intake.swapCadence">Swap-out cadence</label>
+                  <select id="swapCadence" name="swapCadence" class="input">
+                    <option value="Weekly swap-out" data-i18n="contractors.intake.swapWeekly">Weekly swap-out</option>
+                    <option value="On-call / as needed" data-i18n="contractors.intake.swapOnCall">On-call / as needed</option>
+                    <option value="Bi-weekly swap-out" data-i18n="contractors.intake.swapBiweekly">Bi-weekly swap-out</option>
+                    <option value="Single haul-away" data-i18n="contractors.intake.swapSingle">Single haul-away</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone mb-1.5" for="placement" data-i18n="contractors.intake.placement">Placement</label>
+                  <select id="placement" name="placement" class="input">
+                    <option value="Jobsite" data-i18n="place.jobsite">Jobsite</option>
+                    <option value="Driveway" data-i18n="place.driveway">Driveway</option>
+                    <option value="Street (may require permit)" data-i18n="place.street">Street (may require permit)</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
-            <aside class="lg:col-span-5 space-y-4">
-              <div class="rounded-2xl border border-hairline bg-ground p-6">
-                <div class="kicker" data-i18n="pricing.head">Pricing</div>
-                <h3 class="mt-2 text-2xl font-display font-semibold" data-i18n="pricing.title">One flat price, published</h3>
-                <p class="mt-3 text-stone" data-i18n="pricing.body">14 yard: $399 flat. 20 yard: $499 flat. Seven-day rental, delivery, pickup, and disposal included — plus mattresses, appliances, and furniture at no extra charge.</p>
-                <ul class="kicker--muted mt-4">
-                  <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                      data-i18n="pricing.b1">The quote is the invoice</span></li>
-                  <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                      data-i18n="pricing.b2">Includes up to 1 ton</span></li>
-                  <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-[var(--orange)]"></span><span
-                      data-i18n="pricing.b3">No surprise pickup fees</span></li>
-                </ul>
-              </div>
-
-              <div class="rounded-2xl border border-hairline bg-ground p-6">
-                <div class="kicker--muted" data-i18n="rules.head">What can't go in</div>
-                <div class="mt-2 text-ink/80" data-i18n="rules.body">Hazardous items (paint, chemicals), batteries, and some appliances need extra steps. Ask us — we'll point you to the right disposal option.</div>
-              </div>
-
-              <div class="rounded-2xl border border-hairline bg-ground p-6">
-                <div class="kicker--muted" data-i18n="cta.side">Need it today?</div>
-                <div class="mt-2 flex flex-col gap-3">
-                  <a id="callSide" href="tel:+15594958034"
-                    class="bg-card border border-hairline text-ink py-3 text-center font-display font-semibold hover:bg-[var(--orange)] transition focus-ring"
-                    data-i18n="cta.call">Call us</a>
-                  <a id="textSide" href="sms:+15594958034"
-                    class="rounded-md border border-hairline py-3 text-center font-display font-semibold hover:border-[var(--orange)] hover:text-orange-deep transition focus-ring"
-                    data-i18n="cta.text">Text us</a>
+            <!-- CONTRACTOR ACCOUNT APPLICATION FIELDS -->
+            <div id="accountModeFields" class="hidden space-y-5">
+              <div>
+                <label class="block text-xs font-semibold text-stone mb-1.5" data-i18n="contractors.intake.volumeLabel">Estimated monthly volume</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <button type="button" class="volumeBtn is-selected text-center px-4 py-3 rounded-xl border border-hairline bg-card font-semibold text-sm text-ink hover:border-orange transition"
+                    data-volume="3-5" data-i18n="contractors.intake.vol3">3–5 jobs / mo</button>
+                  <button type="button" class="volumeBtn text-center px-4 py-3 rounded-xl border border-hairline bg-card font-semibold text-sm text-stone hover:border-orange transition"
+                    data-volume="6-10" data-i18n="contractors.intake.vol6">6–10 jobs / mo</button>
+                  <button type="button" class="volumeBtn text-center px-4 py-3 rounded-xl border border-hairline bg-card font-semibold text-sm text-stone hover:border-orange transition"
+                    data-volume="10+" data-i18n="contractors.intake.vol10">10+ jobs / mo</button>
                 </div>
+                <input type="hidden" id="monthlyVolume" name="monthlyVolume" value="3-5" />
               </div>
-            </aside>
-          </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-stone mb-1.5" for="contractorEmail" data-i18n="contractors.intake.contactEmail">Work email</label>
+                <input id="contractorEmail" name="email" type="email" placeholder="dispatch@valleyridgeroofing.com" class="input" />
+              </div>
+            </div>
+
+            <!-- Shared Billing Preference -->
+            <div>
+              <label class="block text-xs font-semibold text-stone mb-1.5" data-i18n="contractors.intake.billingLabel">Billing preference</label>
+              <div class="billing-toggle">
+                <button type="button" class="billing-btn is-selected" data-billing="Consolidated monthly invoice" data-i18n="contractors.intake.billingMonthly">Consolidated monthly invoice</button>
+                <button type="button" class="billing-btn" data-billing="Per-job invoice" data-i18n="contractors.intake.billingPerJob">Per-job invoice</button>
+              </div>
+              <input type="hidden" id="billingPref" name="billingPref" value="Consolidated monthly invoice" />
+            </div>
+
+            <!-- Shared Contact & Notes -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-stone mb-1.5" for="name" data-i18n="contractors.intake.contactName">Primary contact name</label>
+                <input id="name" name="name" type="text" placeholder="Carlos Ramirez" class="input" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-stone mb-1.5" for="phone" data-i18n="contractors.intake.contactPhone">Phone (text ok)</label>
+                <input id="phone" name="phone" inputmode="tel" placeholder="(559) 555-0199" class="input" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-stone mb-1.5" for="notes" data-i18n="contractors.intake.notes">Jobsite notes (gate code, PO #, swap instructions)</label>
+              <textarea id="notes" name="notes" rows="2" class="input" placeholder=""></textarea>
+            </div>
+
+            <!-- Inline Validation Error -->
+            <div id="commercialFormError" class="hidden rounded-xl border border-orange bg-orange-wash px-4 py-3 text-sm font-medium text-orange-deep" role="alert"></div>
+
+            <!-- Live Summary -->
+            <div class="rounded-xl border border-hairline bg-ground p-4">
+              <div class="kicker--muted" data-i18n="contractors.intake.summary">Live summary</div>
+              <pre id="summary" class="mt-2 whitespace-pre-wrap text-ink/85 text-xs sm:text-sm mono leading-relaxed"></pre>
+            </div>
+
+            <!-- Bottom Action Bar -->
+            <div class="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="submit" id="commercialSubmitBtn" class="btn-primary focus-ring" data-i18n="contractors.intake.submitQuote">Send commercial request</button>
+                <button type="button" id="copyBtn" class="btn-ghost focus-ring" data-i18n="contractors.intake.copy">Copy details</button>
+              </div>
+              <p class="text-xs sm:text-sm text-stone" data-i18n="contractors.intake.sendNote">Opens text or email pre-filled, or scan QR on desktop.</p>
+            </div>
+          </form>
         </div>
+
+        <!-- Right 5-Column Sidebar -->
+        <aside class="lg:col-span-5 flex flex-col gap-6">
+          <!-- Card 1: Commercial volume tiers -->
+          <div class="rounded-2xl border border-hairline bg-ground p-6">
+            <h3 class="font-display text-xl sm:text-2xl font-semibold text-ink" data-i18n="contractors.sidebar.tiersTitle">Commercial volume tiers</h3>
+            <p class="price text-sm text-orange-deep mt-2 pb-4 border-b border-hairline" data-i18n="contractors.sidebar.flatRates">14 yard $399 flat · 20 yard $499 flat</p>
+            <ul class="mt-4 space-y-3 text-sm sm:text-base text-ink">
+              <li class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-orange-deep flex-none mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span data-i18n="contractors.sidebar.tier1">Save on 3+ jobs a month</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-orange-deep flex-none mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span data-i18n="contractors.sidebar.tier2">Priority same-day dispatch</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-orange-deep flex-none mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span data-i18n="contractors.sidebar.tier3">Consolidated monthly invoicing</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-stone flex-none mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <span class="text-stone" data-i18n="contractors.sidebar.protect">Includes up to 1 ton. Dirt, concrete, and roofing are quoted up front.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Card 2: Need a contractor account today? -->
+          <div class="rounded-2xl border border-hairline bg-ground p-6">
+            <h3 class="font-display text-xl sm:text-2xl font-semibold text-ink" data-i18n="contractors.sidebar.ctaTitle">Need a contractor account today?</h3>
+            <p class="text-sm text-stone mt-1.5 mb-5" data-i18n="contractors.sidebar.ctaBody">
+              Speak directly with our Fresno &amp; Clovis dispatchers for immediate multi-bin scheduling.
+            </p>
+            <div class="flex flex-col gap-3">
+              <a id="callSide" href="tel:+15594958034"
+                class="btn-primary flex items-center justify-center gap-2 focus-ring">
+                <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />
+                </svg>
+                <span class="price" data-i18n="contractors.sidebar.callBtn">Call (559) 495‑8034</span>
+              </a>
+              <a id="textSide" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%27m%20a%20contractor%20and%20want%20to%20set%20up%20a%20contractor%20account."
+                class="btn-ghost bg-card flex items-center justify-center gap-2 focus-ring">
+                <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" />
+                  <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2" />
+                </svg>
+                <span data-i18n="contractors.sidebar.qrBtn">Text the owners (QR)</span>
+              </a>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 
     <!-- FAQ -->
     <section id="faq" class="space-y-6 rounded-2xl bg-card border border-hairline p-6 sm:p-10">
       <div>
-        <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight" data-i18n="faq.title">Questions</h2>
-        <p class="kicker--muted" data-i18n="faq.kicker">What people ask us every day</p>
+        <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight" data-i18n="contractors.faq.title">Contractor questions</h2>
+        <p class="kicker--muted" data-i18n="contractors.faq.kicker">Volume rates, multi-bin scheduling &amp; billing</p>
       </div>
 
       <div class="space-y-3">
         <details class="faq rounded-xl border border-hairline bg-card p-5">
-          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q1">How long can I keep the dumpster?</summary>
-          <div class="mt-3 text-stone" data-i18n="faq.a1">Most people keep it a few days to a week — it's included in the flat rate. Need longer? Tell us your timeline and we'll make it work.</div>
+          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="contractors.faq.q1">How do contractor volume rates work?</summary>
+          <div class="mt-3 text-stone" data-i18n="contractors.faq.a1">Standard flat rates are $399 for a 14-yard dumpster and $499 for a 20-yard dumpster. Contractors booking 3+ jobs a month qualify for volume discounts, priority same-day dispatch, and dedicated account terms — confirmed in writing.</div>
         </details>
         <details class="faq rounded-xl border border-hairline bg-card p-5">
-          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q2">Can I put it on the street?</summary>
-          <div class="mt-3 text-stone" data-i18n="faq.a2">Sometimes, depending on city and street rules. If you need street placement, we'll tell you exactly what to check for permits.</div>
+          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="contractors.faq.q2">Can you drop multiple dumpsters or run scheduled swap-outs?</summary>
+          <div class="mt-3 text-stone" data-i18n="contractors.faq.a2">Yes. We coordinate multi-bin drops across Fresno and Clovis jobsites and run weekly, bi-weekly, or on-call swap-outs so your crew never waits on a full bin.</div>
         </details>
         <details class="faq rounded-xl border border-hairline bg-card p-5">
-          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q3">What can't go in the dumpster?</summary>
-          <div class="mt-3 text-stone" data-i18n="faq.a3">Hazardous waste (chemicals, paint), batteries, and certain appliances need special handling. Not sure? Text us a photo and we'll tell you straight.</div>
+          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="contractors.faq.q3">Do you offer consolidated monthly invoicing?</summary>
+          <div class="mt-3 text-stone" data-i18n="contractors.faq.a3">Yes. Approved contractor accounts can choose per-job invoices or a single consolidated monthly invoice with jobsite addresses and PO numbers listed cleanly.</div>
         </details>
         <details class="faq rounded-xl border border-hairline bg-card p-5">
-          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q4">Do you deliver same-day?</summary>
-          <div class="mt-3 text-stone" data-i18n="faq.a4">Yes. We answer around the clock and make same-day happen. Text or call with your ZIP, size, and debris type.</div>
+          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="contractors.faq.q4">How do you price roofing, concrete, dirt, and heavy demo?</summary>
+          <div class="mt-3 text-stone" data-i18n="contractors.faq.a4">Every flat rate includes up to 1 ton of construction debris. Heavy materials like concrete, dirt, and roofing shingles are quoted up front in writing before we roll out so there are no surprise scale tickets.</div>
         </details>
       </div>
 
@@ -905,14 +948,13 @@
         class="rounded-2xl border border-hairline bg-ground p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div class="kicker--muted mb-1"
-            data-i18n="faq.ctaKicker">Still have
-            questions?</div>
-          <div class="font-display font-semibold text-2xl sm:text-3xl text-ink mb-2" data-i18n="faq.ctaTitle">Text a photo, we'll size it</div>
-          <div class="text-ink/80 text-lg" data-i18n="faq.ctaBody">Send a pic of what you're hauling and we'll recommend the right size. No guesswork.</div>
+            data-i18n="contractors.faq.ctaKicker">Need multi-bin dispatch?</div>
+          <div class="font-display font-semibold text-2xl sm:text-3xl text-ink mb-2" data-i18n="contractors.faq.ctaTitle">Text your jobsite list — we'll quote it in ~15 min</div>
+          <div class="text-ink/80 text-lg" data-i18n="contractors.faq.ctaBody">Send your ZIP codes, bin counts, and swap-out schedule directly to the owners.</div>
         </div>
-        <a id="textCta2" href="#"
-          class="bg-[var(--orange)] text-white px-6 py-4 font-display font-semibold hover:bg-[var(--orange-deep)] transition focus-ring"
-          data-i18n="faq.text">Text the Bros</a>
+        <a id="textCta2" href="sms:+15594958034?&body=Hi%20Big%20Bros%2C%20I%27m%20a%20contractor%20and%20need%20multi-bin%20dumpster%20dispatch.%20ZIPs%3A%20"
+          class="btn-primary text-lg focus-ring flex-none"
+          data-i18n="contractors.faq.text">Text the Bros</a>
       </div>
     </section>
 
@@ -935,8 +977,8 @@
           <a href="#pricing" class="hover:text-ink" data-i18n="nav.pricing">Quick quote</a>
           <a href="/fresno" class="hover:text-ink">Fresno</a>
           <a href="/clovis" class="hover:text-ink">Clovis</a>
-          <a href="/contractors" class="hover:text-ink">Contractors</a>
-          <a href="/cleanouts" class="hover:text-ink">Cleanouts</a>
+          <a href="/contractors" class="hover:text-ink" data-i18n="nav.contractors">Contractors</a>
+          <a href="/cleanouts" class="hover:text-ink" data-i18n="nav.cleanouts">Cleanouts</a>
           <a href="#faq" class="hover:text-ink" data-i18n="nav.faq">FAQ</a>
         </div>
       </div>
@@ -997,8 +1039,8 @@
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
         </div>
-        <h3 class="font-display text-2xl font-semibold leading-tight">Text us from your phone</h3>
-        <p class="text-stone text-sm">Scan this code to start a text message for a quick quote.</p>
+        <h3 class="font-display text-2xl font-semibold leading-tight" data-i18n="smsModal.title">Text us from your phone</h3>
+        <p class="text-stone text-sm" data-i18n="smsModal.body">Scan this code to start a text message for a quick quote.</p>
 
         <div class="bg-white p-4 inline-block rounded-lg border border-hairline">
           <img id="smsQrCode" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
@@ -1006,7 +1048,7 @@
         </div>
 
         <div class="pt-4 border-t border-hairline">
-          <p class="text-sm text-stone mb-2">Or text manually to</p>
+          <p class="text-sm text-stone mb-2" data-i18n="smsModal.manual">Or text manually to</p>
           <div class="price text-2xl">(559) 495‑8034</div>
         </div>
       </div>
@@ -1020,7 +1062,7 @@
       <div class="card shadow-warm-lg overflow-hidden">
         <div class="flex items-center justify-between p-4 border-b border-hairline">
           <div id="modalTitle" class="kicker--muted" data-i18n="modal.title">Jump to the quote form</div>
-          <button class="btn-ghost text-sm py-2 px-3" data-close>Close</button>
+          <button class="btn-ghost text-sm py-2 px-3" data-close data-i18n="modal.close">Close</button>
         </div>
         <div class="p-5">
           <p class="text-stone" data-i18n="modal.body">We'll take you to the quick quote form. Prefer a person? Call or text and we'll handle it.</p>
