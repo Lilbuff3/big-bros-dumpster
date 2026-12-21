@@ -277,6 +277,11 @@ button:active, a[class*="bg-"]:active {
     color: var(--orange-deep);
 }
 
+.btn-primary.hidden,
+.btn-ghost.hidden {
+    display: none;
+}
+
 /* ─── Price display (only remaining mono role) ─── */
 .price {
     font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -337,47 +342,24 @@ button:active, a[class*="bg-"]:active {
     color: var(--orange-deep) !important;
 }
 
-.cal-cell {
-    padding: 0.75rem;
-    text-align: center;
-    font-size: 0.875rem;
-    border-radius: 0.5rem;
+.window-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
     border: 1px solid var(--hairline);
     background: var(--card);
     color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 500;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-.cal-cell:hover {
+.window-pill:hover {
     border-color: var(--orange);
-}
-
-.cal-cell--past {
-    color: var(--stone);
-    opacity: 0.4;
-    cursor: not-allowed;
-    background: transparent;
-}
-
-.cal-cell--past:hover {
-    border-color: var(--hairline);
-}
-
-.cal-cell--selected {
-    background: var(--orange);
-    border-color: var(--orange);
-    color: #fff;
-}
-
-.cal-cell--selected:hover {
-    border-color: var(--orange);
-}
-
-.cal-cell--empty {
-    border: none;
-    background: transparent;
-    cursor: default;
+    color: var(--orange-deep);
 }
 
 .zip-ok {
