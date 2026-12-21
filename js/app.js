@@ -87,6 +87,10 @@ let step = 1;
 
 const stepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
 
+function getStepLabel(n) {
+    return i18n?.[lang]?.[`quote.step${n}`] || stepNames[n] || "";
+}
+
 // Service ZIP hints (not exhaustive)
 const coreZips = new Set([
     // Fresno
@@ -99,7 +103,7 @@ function showStep(n) {
     step = n;
     steps.forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== step));
     if (stepNum) stepNum.textContent = String(step);
-    if (stepLabel) stepLabel.textContent = stepNames[step] || "";
+    if (stepLabel) stepLabel.textContent = getStepLabel(step);
     if (progress) progress.style.width = `${(step / 4) * 100}%`;
     if (nextBtn) {
         nextBtn.classList.toggle('hidden', step >= 3);
@@ -346,19 +350,19 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+let refreshCalendarLang = null;
+
+function handleLangToggle() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
+    if (stepLabel) stepLabel.textContent = getStepLabel(step);
+    if (refreshCalendarLang) refreshCalendarLang();
     validateZip();
     if (step === 4) buildSummary();
-});
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById('langBtn')?.addEventListener('click', handleLangToggle);
+document.getElementById('langBtnMobile')?.addEventListener('click', handleLangToggle);
 
 // -----------------------------
 // SMS Feature Logic
@@ -619,6 +623,10 @@ function setupCalendar() {
     });
 
     // Initial render
+    refreshCalendarLang = () => {
+        renderCalendar();
+        updateSelectedDateLabel();
+    };
     renderCalendar();
     updateSelectedDateLabel();
     updateSmsLink();
