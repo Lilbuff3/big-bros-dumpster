@@ -233,15 +233,23 @@ _qSA(".debrisBtn").forEach(btn => {
     });
 });
 
-// Cards select -> prefill and jump to quote
+// Cards select -> prefill and jump to booking (if on page) or quote
 _qSA("[data-size-pick]").forEach(btn => {
     btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-size-pick');
+        const bookingSection = document.getElementById('booking');
+        if (bookingSection) {
+            const targetSizeBtn = _qS(`.bookingSizeBtn[data-size="${val}"]`);
+            if (targetSizeBtn) targetSizeBtn.click();
+            bookingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
         document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         showStep(1);
         setTimeout(() => {
             showStep(2);
-            _qS("#size").value = val;
+            const sizeEl = _qS("#size");
+            if (sizeEl) sizeEl.value = val;
             showStep(3);
         }, 450);
     });
@@ -346,19 +354,18 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+let onLangChangeCallbacks = [];
+
+function handleLangToggle() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
     validateZip();
     if (step === 4) buildSummary();
-});
+    onLangChangeCallbacks.forEach(fn => { try { fn(); } catch (_) {} });
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById('langBtn')?.addEventListener('click', handleLangToggle);
+document.getElementById('langBtnMobile')?.addEventListener('click', handleLangToggle);
 
 // -----------------------------
 // SMS Feature Logic
@@ -400,31 +407,226 @@ function setupSmsFeature() {
 }
 
 // -----------------------------
-// Booking Calendar Interactivity
+// Booking Calendar & Stripe Checkout Interactivity
 // -----------------------------
+const BOOKING_STATE_KEY = 'bigBrosBookingState';
+const BOOKING_PRICES = { '14': 399, '20': 499 };
+const HEAVY_DEBRIS_RE = /\b(dirt|soil|concrete|asphalt|brick|masonry|roofing|shingles?|heavy)\b/i;
+
+function formatLocalISO(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function parseLocalISO(isoStr) {
+    if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return null;
+    const [y, m, d] = isoStr.split('-').map(Number);
+    return new Date(y, m - 1, d);
+}
+
 function setupCalendar() {
     const calendarMonth = _qS("#calendarMonth");
     const calendarDays = _qS("#calendarDays");
     const prevMonthBtn = _qS("#prevMonth");
     const nextMonthBtn = _qS("#nextMonth");
     const selectedDateLabel = _qS("#selectedDate");
-    const timeSlots = _qSA("#timeSlots .timeSlot");
+    const timeSlots = _qSA("#booking .timeSlot");
     const bookingSizeBtns = _qSA(".bookingSizeBtn");
     const bookingDebrisSelect = _qS("#bookingDebris");
+    const bookingZipInput = _qS("#bookingZip");
+    const bookingZipStatus = _qS("#bookingZipStatus");
+    const bookingAddressInput = _qS("#bookingAddress");
+    const bookingQuoteNotice = _qS("#bookingQuoteNotice");
+    const bookingError = _qS("#bookingError");
+    const bookingCanceledNotice = _qS("#bookingCanceledNotice");
+    const bookingCtaPrice = _qS("#bookingCtaPrice");
     const bookNowBtn = _qS("#bookNowBtn");
+    const bookingSmsBtn = _qS("#bookingSmsBtn");
+    const bookingSmsLabel = _qS("#bookingSmsLabel");
     const smsModal = _qS("#smsModal");
     const qrImage = _qS("#smsQrCode");
 
     if (!calendarDays || !bookNowBtn) return; // Exit if no calendar on page
 
     let displayedMonth = new Date();
+    displayedMonth.setDate(1);
     let selectedDate = null;
     let selectedTimeSlot = null;
-    let selectedSize = null;
+    let selectedTimeLabel = null;
+    let selectedSize = "14";
     let selectedDebris = bookingDebrisSelect?.value || "Household Junk";
+    let isSubmitting = false;
 
     function getDaysInMonth(year, month) {
         return new Date(year, month + 1, 0).getDate();
+    }
+
+    function saveBookingState() {
+        try {
+            const payload = {
+                date: selectedDate ? formatLocalISO(selectedDate) : "",
+                timeSlot: selectedTimeSlot || "",
+                timeLabel: selectedTimeLabel || "",
+                size: selectedSize || "14",
+                debris: selectedDebris || "Household Junk",
+                zip: (bookingZipInput?.value || "").trim(),
+                address: (bookingAddressInput?.value || "").trim(),
+                savedAt: Date.now()
+            };
+            localStorage.setItem(BOOKING_STATE_KEY, JSON.stringify(payload));
+            sessionStorage.setItem(BOOKING_STATE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+    }
+
+    function restoreBookingState() {
+        const params = new URLSearchParams(window.location.search);
+        const paramSize = params.get("size");
+        const isCanceled = params.get("order") === "canceled";
+
+        try {
+            const raw = sessionStorage.getItem(BOOKING_STATE_KEY) || localStorage.getItem(BOOKING_STATE_KEY);
+            if (raw) {
+                const saved = JSON.parse(raw);
+                const maxAge = 24 * 60 * 60 * 1000;
+                if (Date.now() - (saved.savedAt || 0) <= maxAge) {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const parsedDate = parseLocalISO(saved.date);
+                    if (parsedDate && parsedDate >= today) {
+                        selectedDate = parsedDate;
+                        displayedMonth = new Date(parsedDate.getFullYear(), parsedDate.getMonth(), 1);
+                    }
+                    if (saved.timeSlot) {
+                        const slotBtn = timeSlots.find(s => s.getAttribute("data-time") === saved.timeSlot);
+                        if (slotBtn) {
+                            timeSlots.forEach(s => s.classList.remove("is-selected"));
+                            slotBtn.classList.add("is-selected");
+                            selectedTimeSlot = saved.timeSlot;
+                            selectedTimeLabel = slotBtn.textContent.trim();
+                            const parentDetails = slotBtn.closest("details");
+                            if (parentDetails) parentDetails.open = true;
+                        }
+                    }
+                    if (saved.size === "14" || saved.size === "20") {
+                        selectedSize = saved.size;
+                    }
+                    if (saved.debris && bookingDebrisSelect) {
+                        const match = Array.from(bookingDebrisSelect.options).find(o => o.value === saved.debris);
+                        if (match) {
+                            bookingDebrisSelect.value = saved.debris;
+                            selectedDebris = saved.debris;
+                        }
+                    }
+                    if (saved.zip && bookingZipInput) bookingZipInput.value = saved.zip;
+                    if (saved.address && bookingAddressInput) bookingAddressInput.value = saved.address;
+                }
+            }
+        } catch (_) {}
+
+        if (paramSize === "14" || paramSize === "20") {
+            selectedSize = paramSize;
+        }
+
+        if (isCanceled && bookingCanceledNotice) {
+            bookingCanceledNotice.classList.remove("hidden");
+            setTimeout(() => {
+                document.getElementById("booking")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }, 120);
+        }
+    }
+
+    function showBookingError(msg) {
+        if (!bookingError) return;
+        if (!msg) {
+            bookingError.textContent = "";
+            bookingError.classList.add("hidden");
+            return;
+        }
+        bookingError.textContent = msg;
+        bookingError.classList.remove("hidden");
+    }
+
+    function applySizeSelection(size) {
+        selectedSize = size === "20" ? "20" : "14";
+        bookingSizeBtns.forEach(b => {
+            const active = b.getAttribute("data-size") === selectedSize;
+            b.classList.toggle("is-selected", active);
+            b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        if (bookingCtaPrice) {
+            bookingCtaPrice.textContent = `$${BOOKING_PRICES[selectedSize]}`;
+        }
+    }
+
+    function evaluateQuoteRequirement() {
+        const zip = (bookingZipInput?.value || "").trim();
+        const isFiveDigitZip = /^\d{5}$/.test(zip);
+        const isOutOfArea = isFiveDigitZip && !coreZips.has(zip);
+        const isInArea = isFiveDigitZip && coreZips.has(zip);
+        const isHeavy = HEAVY_DEBRIS_RE.test(selectedDebris);
+
+        // Update ZIP inline status
+        if (bookingZipStatus) {
+            if (!zip) {
+                bookingZipStatus.textContent = "";
+                bookingZipStatus.className = "mt-1.5 text-xs hidden";
+            } else if (!isFiveDigitZip) {
+                bookingZipStatus.textContent = lang === 'es' ? "Ingrese 5 dígitos" : "Enter a 5-digit ZIP";
+                bookingZipStatus.className = "mt-1.5 text-xs text-stone";
+            } else if (isInArea) {
+                bookingZipStatus.textContent = lang === 'es' ? "✓ En área de servicio (Fresno/Clovis)" : "✓ In service area (Fresno/Clovis)";
+                bookingZipStatus.className = "mt-1.5 text-xs font-medium text-green";
+            } else {
+                bookingZipStatus.textContent = lang === 'es' ? "Fuera de tarifa fija — cotización por texto" : "Outside flat-rate zone — custom quote";
+                bookingZipStatus.className = "mt-1.5 text-xs font-medium text-orange-deep";
+            }
+        }
+
+        const needsCustomQuote = isHeavy || isOutOfArea;
+
+        if (bookingQuoteNotice) {
+            if (needsCustomQuote) {
+                let noticeMsg = "";
+                if (isHeavy && isOutOfArea) {
+                    noticeMsg = lang === 'es'
+                        ? "Tierra, concreto, techos y códigos postales fuera de Fresno/Clovis requieren cotización previa. Envíenos un texto con sus detalles para un precio exacto."
+                        : "Dirt, concrete, roofing, and ZIP codes outside Fresno & Clovis require an upfront quote. Text us your prefilled details below for an exact price.";
+                } else if (isHeavy) {
+                    noticeMsg = lang === 'es'
+                        ? "Tierra, concreto y techos se cotizan por adelantado para evitar cargos por sobrepeso. Envíenos un texto con sus detalles abajo."
+                        : "Dirt, concrete, and roofing are quoted up front so you never get hit with overweight fees. Text us your prefilled details below.";
+                } else {
+                    noticeMsg = lang === 'es'
+                        ? `El código postal ${zip} está fuera de nuestra zona fija de Fresno y Clovis. Envíenos un texto para confirmar disponibilidad y precio.`
+                        : `ZIP ${zip} is outside our flat-rate Fresno & Clovis zone. Text us your details below and we'll confirm availability and an upfront price.`;
+                }
+                bookingQuoteNotice.textContent = noticeMsg;
+                bookingQuoteNotice.classList.remove("hidden");
+            } else {
+                bookingQuoteNotice.textContent = "";
+                bookingQuoteNotice.classList.add("hidden");
+            }
+        }
+
+        if (!isSubmitting) {
+            bookNowBtn.disabled = needsCustomQuote;
+            bookNowBtn.setAttribute("aria-disabled", needsCustomQuote ? "true" : "false");
+        }
+
+        if (bookingSmsBtn) {
+            bookingSmsBtn.classList.toggle("btn-ghost--highlight", needsCustomQuote);
+        }
+        if (bookingSmsLabel) {
+            const key = needsCustomQuote ? "booking.smsCustomQuote" : "booking.smsFallback";
+            bookingSmsLabel.setAttribute("data-i18n", key);
+            if (typeof i18n !== "undefined" && i18n[lang]?.[key]) {
+                bookingSmsLabel.textContent = i18n[lang][key];
+            }
+        }
+
+        return { needsCustomQuote, isHeavy, isOutOfArea, isInArea, isFiveDigitZip };
     }
 
     function renderCalendar() {
@@ -433,7 +635,6 @@ function setupCalendar() {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        // Update Header Month/Year
         if (calendarMonth) {
             calendarMonth.textContent = displayedMonth.toLocaleString(lang === 'es' ? 'es-ES' : 'en-US', {
                 month: 'long',
@@ -441,7 +642,6 @@ function setupCalendar() {
             });
         }
 
-        // Disable Prev Month if displayedMonth is current month
         if (prevMonthBtn) {
             const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
             prevMonthBtn.disabled = isCurrentMonth;
@@ -449,20 +649,16 @@ function setupCalendar() {
             prevMonthBtn.style.cursor = isCurrentMonth ? "not-allowed" : "pointer";
         }
 
-        // Clear Days
         calendarDays.innerHTML = "";
-
-        // First day of the month (0 = Sunday, 1 = Monday, etc.)
         const firstDayIndex = new Date(year, month, 1).getDay();
         const daysInMonth = getDaysInMonth(year, month);
 
-        // Render Empty cells for padding
         for (let i = 0; i < firstDayIndex; i++) {
             const emptyCell = document.createElement("div");
+            emptyCell.className = "cal-cell--empty";
             calendarDays.appendChild(emptyCell);
         }
 
-        // Render Day cells
         for (let day = 1; day <= daysInMonth; day++) {
             const cellDate = new Date(year, month, day);
             const isPast = cellDate < today;
@@ -471,6 +667,7 @@ function setupCalendar() {
             const cell = document.createElement("button");
             cell.type = "button";
             cell.textContent = String(day);
+            cell.dataset.date = formatLocalISO(cellDate);
             cell.className = "cal-cell font-semibold select-none";
 
             if (isPast) {
@@ -478,12 +675,15 @@ function setupCalendar() {
                 cell.disabled = true;
             } else if (isSelected) {
                 cell.className = "cal-cell cal-cell--selected font-bold select-none";
+                cell.setAttribute("aria-pressed", "true");
             } else {
                 cell.addEventListener("click", () => {
                     selectedDate = cellDate;
+                    showBookingError("");
                     renderCalendar();
                     updateSelectedDateLabel();
                     updateSmsLink();
+                    saveBookingState();
                 });
             }
 
@@ -497,131 +697,292 @@ function setupCalendar() {
             selectedDateLabel.textContent = selectedDate.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', {
                 weekday: 'short',
                 month: 'short',
-                day: 'numeric',
-                year: 'numeric'
+                day: 'numeric'
             });
             selectedDateLabel.classList.remove('text-stone');
-            selectedDateLabel.classList.add('text-ink');
+            selectedDateLabel.classList.add('text-ink', 'font-medium');
         } else {
             selectedDateLabel.textContent = lang === 'es' ? "Seleccione una fecha" : "Select a date";
-            selectedDateLabel.classList.remove('text-ink');
+            selectedDateLabel.classList.remove('text-ink', 'font-medium');
             selectedDateLabel.classList.add('text-stone');
         }
     }
 
-    function updateSmsLink() {
-        if (!selectedDate) {
-            bookNowBtn.href = "#";
-            return;
-        }
+    function buildSmsMessage() {
+        const dateStr = selectedDate
+            ? selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+            : "(choose date)";
+        const timeStr = selectedTimeLabel || selectedTimeSlot || "(choose time)";
+        const sizeStr = selectedSize ? `${selectedSize}-yard` : "(choose size)";
+        const zipStr = (bookingZipInput?.value || "").trim() || "(ZIP)";
+        const addrStr = (bookingAddressInput?.value || "").trim();
 
-        const dateStr = selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        const timeStr = selectedTimeSlot ? selectedTimeSlot : "(choose time)";
-        const sizeStr = selectedSize ? `${selectedSize}yd` : "(choose size)";
-        
-        let msg = `Hi Big Bros — I want to check availability for a dumpster drop-off:\n`;
+        const isQuote = HEAVY_DEBRIS_RE.test(selectedDebris) || (/^\d{5}$/.test(zipStr) && !coreZips.has(zipStr));
+        let msg = isQuote
+            ? `Hi Big Bros — I need a custom quote for a dumpster drop-off:\n`
+            : `Hi Big Bros — I want to check availability for a dumpster drop-off:\n`;
         msg += `Date: ${dateStr}\n`;
-        msg += `Time slot: ${timeStr}\n`;
+        msg += `Time window: ${timeStr}\n`;
         msg += `Size: ${sizeStr}\n`;
-        msg += `Debris: ${selectedDebris}`;
+        msg += `Debris: ${selectedDebris}\n`;
+        msg += `ZIP: ${zipStr}`;
+        if (addrStr) msg += `\nAddress: ${addrStr}`;
+        return msg;
+    }
 
+    function updateSmsLink() {
+        if (!bookingSmsBtn) return;
+        const msg = buildSmsMessage();
         const smsHref = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(msg)}`;
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        
-        if (isMobile) {
-            bookNowBtn.href = smsHref;
-            bookNowBtn.removeAttribute('target');
-        } else {
-            bookNowBtn.href = "#";
-            // Set dynamic QR code generation
-            if (qrImage) {
-                qrImage.dataset.customSms = "true";
-                const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${msg}`);
-                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
-                qrImage.classList.remove('hidden');
-            }
-        }
+        bookingSmsBtn.href = smsHref;
     }
 
     // Month Navigation Listeners
-    if (prevMonthBtn) {
-        prevMonthBtn.addEventListener("click", () => {
-            displayedMonth.setMonth(displayedMonth.getMonth() - 1);
-            renderCalendar();
-        });
-    }
+    prevMonthBtn?.addEventListener("click", () => {
+        displayedMonth.setMonth(displayedMonth.getMonth() - 1);
+        renderCalendar();
+    });
 
-    if (nextMonthBtn) {
-        nextMonthBtn.addEventListener("click", () => {
-            displayedMonth.setMonth(displayedMonth.getMonth() + 1);
-            renderCalendar();
-        });
-    }
+    nextMonthBtn?.addEventListener("click", () => {
+        displayedMonth.setMonth(displayedMonth.getMonth() + 1);
+        renderCalendar();
+    });
 
     // Time Slot Click Listeners
     timeSlots.forEach(slot => {
         slot.addEventListener("click", () => {
-            timeSlots.forEach(s => s.classList.remove("is-selected"));
+            timeSlots.forEach(s => {
+                s.classList.remove("is-selected");
+                s.setAttribute("aria-pressed", "false");
+            });
             slot.classList.add("is-selected");
-            selectedTimeSlot = slot.getAttribute("data-time") || slot.textContent;
-            // Format time for user display if needed
+            slot.setAttribute("aria-pressed", "true");
+            selectedTimeSlot = slot.getAttribute("data-time") || slot.textContent.trim();
+            selectedTimeLabel = slot.textContent.trim();
+            showBookingError("");
             updateSmsLink();
+            saveBookingState();
         });
     });
 
     // Dumpster Size Buttons
     bookingSizeBtns.forEach(btn => {
         btn.addEventListener("click", () => {
-            bookingSizeBtns.forEach(b => b.classList.remove("is-selected"));
-            btn.classList.add("is-selected");
-            selectedSize = btn.getAttribute("data-size");
+            applySizeSelection(btn.getAttribute("data-size"));
+            showBookingError("");
             updateSmsLink();
+            saveBookingState();
         });
     });
 
     // Debris Select
-    if (bookingDebrisSelect) {
-        bookingDebrisSelect.addEventListener("change", (e) => {
-            selectedDebris = e.target.value;
-            updateSmsLink();
-        });
-    }
+    bookingDebrisSelect?.addEventListener("change", (e) => {
+        selectedDebris = e.target.value;
+        showBookingError("");
+        evaluateQuoteRequirement();
+        updateSmsLink();
+        saveBookingState();
+    });
 
-    // Book Now Click (Validation on Desktop fallback)
-    bookNowBtn.addEventListener("click", (e) => {
+    // ZIP & Address Inputs
+    bookingZipInput?.addEventListener("input", () => {
+        showBookingError("");
+        evaluateQuoteRequirement();
+        updateSmsLink();
+        saveBookingState();
+    });
+
+    bookingAddressInput?.addEventListener("input", () => {
+        showBookingError("");
+        updateSmsLink();
+        saveBookingState();
+    });
+
+    // Secondary SMS Fallback Button
+    bookingSmsBtn?.addEventListener("click", (e) => {
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        
-        if (!selectedDate) {
+        const msg = buildSmsMessage();
+        if (!isMobile && smsModal) {
             e.preventDefault();
-            alert(lang === 'es' ? "Por favor, seleccione una fecha en el calendario." : "Please select a date on the calendar.");
+            if (qrImage) {
+                qrImage.dataset.customSms = "true";
+                const qrContent = encodeURIComponent(`SMSTO:${BUSINESS.smsNumber}:${msg}`);
+                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrContent}`;
+                qrImage.classList.remove('hidden');
+            }
+            smsModal.classList.remove('hidden');
+        }
+    });
+
+    // Primary Online Checkout Click
+    bookNowBtn.addEventListener("click", async () => {
+        if (isSubmitting) return;
+        showBookingError("");
+
+        const { needsCustomQuote, isFiveDigitZip } = evaluateQuoteRequirement();
+        if (needsCustomQuote) {
+            bookingSmsBtn?.focus();
+            return;
+        }
+
+        if (!selectedDate) {
+            showBookingError(lang === 'es' ? "Por favor, seleccione una fecha de entrega en el calendario." : "Please select a delivery date on the calendar.");
             calendarDays.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
 
         if (!selectedTimeSlot) {
-            e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija un horario de entrega." : "Please choose a delivery time slot.");
+            showBookingError(lang === 'es' ? "Por favor, elija una ventana de entrega de 1 hora." : "Please choose a 1-hour delivery window.");
             _qS("#timeSlots")?.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
 
-        if (!selectedSize) {
-            e.preventDefault();
-            alert(lang === 'es' ? "Por favor, elija el tamaño del contenedor." : "Please choose a dumpster size.");
-            _qS(".bookingSizeBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        const zip = (bookingZipInput?.value || "").trim();
+        if (!isFiveDigitZip) {
+            showBookingError(lang === 'es' ? "Por favor, ingrese un código postal de 5 dígitos (Fresno o Clovis)." : "Please enter a 5-digit Fresno or Clovis ZIP code.");
+            bookingZipInput?.focus();
             return;
         }
 
-        if (!isMobile) {
-            e.preventDefault();
-            smsModal?.classList.remove('hidden');
+        const address = (bookingAddressInput?.value || "").trim();
+        if (address.length < 5) {
+            showBookingError(lang === 'es' ? "Por favor, ingrese la dirección de entrega." : "Please enter your delivery street address.");
+            bookingAddressInput?.focus();
+            return;
+        }
+
+        saveBookingState();
+        isSubmitting = true;
+        bookNowBtn.disabled = true;
+        bookNowBtn.setAttribute("aria-busy", "true");
+        const priceEl = bookingCtaPrice;
+        const labelEl = bookNowBtn.querySelector('[data-i18n="booking.bookPay"]');
+        const prevLabel = labelEl ? labelEl.textContent : "";
+        if (labelEl) {
+            labelEl.textContent = lang === 'es' ? "Abriendo pago seguro..." : "Opening secure checkout...";
+        }
+        if (priceEl) priceEl.classList.add("hidden");
+
+        try {
+            const response = await fetch("/api/create-checkout-session", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    size: selectedSize,
+                    date: formatLocalISO(selectedDate),
+                    timeSlot: selectedTimeSlot,
+                    debris: selectedDebris,
+                    zip,
+                    address,
+                    lang,
+                    returnPath: window.location.pathname || "/fresno"
+                })
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.url) {
+                throw new Error(data.error || (lang === 'es'
+                    ? "No pudimos iniciar el pago en línea. Intente de nuevo o envíenos un texto al (559) 495-8034."
+                    : "Unable to start online checkout right now. Please try again or text (559) 495-8034."));
+            }
+
+            window.location.assign(data.url);
+        } catch (err) {
+            isSubmitting = false;
+            bookNowBtn.disabled = false;
+            bookNowBtn.removeAttribute("aria-busy");
+            if (labelEl) labelEl.textContent = prevLabel;
+            if (priceEl) priceEl.classList.remove("hidden");
+            showBookingError(err?.message || (lang === 'es'
+                ? "Error de conexión. Por favor envíenos un texto al (559) 495-8034."
+                : "Connection error. Please try again or text (559) 495-8034."));
         }
     });
 
+    // React to EN/ES toggle
+    onLangChangeCallbacks.push(() => {
+        renderCalendar();
+        updateSelectedDateLabel();
+        evaluateQuoteRequirement();
+    });
+
     // Initial render
+    restoreBookingState();
+    applySizeSelection(selectedSize);
     renderCalendar();
     updateSelectedDateLabel();
+    evaluateQuoteRequirement();
     updateSmsLink();
+}
+
+// -----------------------------
+// Order Confirmed Page Renderer
+// -----------------------------
+function setupOrderConfirmed() {
+    const container = _qS("#orderConfirmed");
+    if (!container) return;
+
+    const params = new URLSearchParams(window.location.search);
+    let saved = {};
+    try {
+        const raw = sessionStorage.getItem(BOOKING_STATE_KEY) || localStorage.getItem(BOOKING_STATE_KEY);
+        if (raw) saved = JSON.parse(raw);
+    } catch (_) {}
+
+    const size = params.get("size") || saved.size || "14";
+    const price = BOOKING_PRICES[size] || 399;
+    const dateISO = params.get("date") || saved.date || "";
+    const timeLabel = params.get("time") || saved.timeLabel || saved.timeSlot || "";
+    const debris = params.get("debris") || saved.debris || "";
+    const zip = params.get("zip") || saved.zip || "";
+    const address = saved.address || "";
+    const sessionId = params.get("session_id") || "";
+
+    function renderConfirmedText() {
+        const sizeEl = _qS("#confirmedSize");
+        const priceEl = _qS("#confirmedPrice");
+        const dateEl = _qS("#confirmedDate");
+        const timeEl = _qS("#confirmedTime");
+        const debrisEl = _qS("#confirmedDebris");
+        const addressEl = _qS("#confirmedAddress");
+        const refRow = _qS("#confirmedRefRow");
+        const refEl = _qS("#confirmedRef");
+        const textBtn = _qS("#confirmedTextBtn");
+
+        if (sizeEl) {
+            sizeEl.textContent = lang === 'es'
+                ? `${size} yardas · precio fijo (7 días)`
+                : `${size}-yard flat rate (7-day rental)`;
+        }
+        if (priceEl) priceEl.textContent = `$${price}`;
+
+        if (dateEl) {
+            const parsed = parseLocalISO(dateISO);
+            dateEl.textContent = parsed
+                ? parsed.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', {
+                    weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+                })
+                : (dateISO || "—");
+        }
+
+        if (timeEl) timeEl.textContent = timeLabel || "—";
+        if (debrisEl) debrisEl.textContent = debris || "—";
+        if (addressEl) {
+            const loc = [address, zip ? `ZIP ${zip}` : ""].filter(Boolean).join(" · ");
+            addressEl.textContent = loc || "—";
+        }
+        if (sessionId && refRow && refEl) {
+            refEl.textContent = sessionId;
+            refRow.classList.remove("hidden");
+        }
+        if (textBtn) {
+            const smsMsg = `Hi Big Bros — I just booked a ${size}-yard dumpster online for ${dateISO || "delivery"} (${timeLabel || "TBD"}), ZIP ${zip || ""}.`;
+            textBtn.href = `sms:${BUSINESS.smsNumber}?&body=${encodeURIComponent(smsMsg)}`;
+        }
+    }
+
+    onLangChangeCallbacks.push(renderConfirmedText);
+    renderConfirmedText();
 }
 
 // -----------------------------
@@ -655,5 +1016,6 @@ setBusinessLinks();
 loadProgress();
 setupSmsFeature();
 setupCalendar();
+setupOrderConfirmed();
 setupScrollReveal();
 

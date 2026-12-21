@@ -260,6 +260,39 @@ button:active, a[class*="bg-"]:active {
     color: #fff;
 }
 
+.btn-primary:disabled,
+.btn-primary[aria-disabled="true"] {
+    opacity: 0.48;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-primary:disabled:hover,
+.btn-primary[aria-disabled="true"]:hover {
+    background: var(--orange);
+}
+
+.btn-ghost--highlight {
+    border-color: var(--orange) !important;
+    background: var(--orange-wash) !important;
+    color: var(--orange-deep) !important;
+}
+
+#bookingQuoteNotice.hidden,
+#bookingError.hidden,
+#bookingCanceledNotice.hidden,
+#confirmedRefRow.hidden {
+    display: none;
+}
+
+#bookNowBtn,
+#bookingSmsBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
 .btn-ghost {
     display: inline-block;
     background: transparent;

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#F7F5EE" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Order Confirmed | Big Bros Dumpster Rentals</title>
+  <meta name="google-site-verification" content="OFYE5Mu_xRRkYmwbsq9svyHp0maegloCPchgMHRm8e0" />
+  <meta name="description" content="Your Big Bros Dumpster Rentals online booking is confirmed. Review your delivery details and free cancellation policy." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..900&family=Fraunces:opsz,wght@9..144,300..700&family=JetBrains+Mono:wght@400..800&display=swap"
+    rel="stylesheet">
+
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+
+  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="selection:bg-orange-wash selection:text-ink">
+  <a href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:bg-white focus:text-ink focus:border focus:border-hairline focus:rounded-lg focus:px-4 focus:py-2">Skip
+    to content</a>
+
+  <!-- Utility bar -->
+  <div class="bg-card border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="chip chip--green"><span class="dot"></span><span data-i18n="top.sameDay">Delivering today across
+              Fresno &amp; Clovis</span></span>
+          <span class="hidden md:inline text-sm text-stone" data-i18n="top.family">Family-owned · Hablamos
+            español</span>
+        </div>
+        <div class="hidden sm:flex items-center justify-end gap-4">
+          <button id="langBtn"
+            class="text-xs font-semibold rounded-lg border border-hairline text-stone px-3 py-1.5 hover:border-orange hover:text-orange-deep transition-colors focus-ring"
+            aria-label="Toggle language">
+            EN / ES
+          </button>
+          <a id="topPhone" class="text-sm text-ink hover:text-orange-deep" href="tel:+15594958034">
+            <span data-i18n="top.dispatchLine">Talk to a real person:</span>
+            <span class="price ml-1">(559) 495&#8209;8034</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-50 glass">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="h-18 py-3 flex items-center justify-between">
+        <a href="/" class="flex items-center" aria-label="Big Bros Dumpster Rentals">
+          <img src="assets/logo.webp" width="600" height="212" alt="Big Bros Dumpster Rentals Logo"
+            class="h-11 w-auto sm:h-14" />
+        </a>
+
+        <div class="hidden lg:flex items-center gap-8 text-sm font-medium text-stone">
+          <a class="hover:text-ink" href="/#sizes" data-i18n="nav.sizes">Sizes &amp; pricing</a>
+          <a class="hover:text-ink" href="/fresno#booking" data-i18n="nav.booking">Book now</a>
+          <a class="hover:text-ink" href="/cleanouts">Cleanouts</a>
+          <a class="hover:text-ink" href="/fresno">Fresno</a>
+          <a class="hover:text-ink" href="/clovis">Clovis</a>
+          <a class="hover:text-ink" href="/#faq" data-i18n="nav.faq">FAQ</a>
+        </div>
+
+        <div class="flex items-center gap-3 lg:hidden">
+          <button id="langBtnMobile"
+            class="text-xs font-semibold rounded-lg border border-hairline text-stone px-3 py-2 hover:border-orange hover:text-orange-deep transition-colors"
+            aria-label="Toggle language">
+            EN / ES
+          </button>
+          <a href="/" class="btn-ghost text-sm py-2 px-4 focus-ring" data-i18n="confirmed.backHome">Back to home</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-20 space-y-8">
+    <section id="orderConfirmed" class="card p-6 sm:p-10 space-y-6">
+      <div class="space-y-3">
+        <span class="chip chip--green">
+          <span class="dot"></span>
+          <span data-i18n="confirmed.badge">Payment received · Order confirmed</span>
+        </span>
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight" data-i18n="confirmed.title">
+          You're on the schedule.
+        </h1>
+        <p class="text-stone leading-relaxed" data-i18n="confirmed.receipt">
+          Stripe has emailed your payment receipt. We'll text you before we roll out with your dumpster and place boards under the wheels to protect your driveway.
+        </p>
+      </div>
+
+      <!-- Order summary -->
+      <div class="rounded-xl border border-hairline bg-ground p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-4 border-b border-hairline pb-3">
+          <h2 class="font-display text-xl font-semibold" data-i18n="confirmed.summaryTitle">Booking summary</h2>
+          <span id="confirmedPrice" class="price text-xl text-orange-deep">$399</span>
+        </div>
+
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div>
+            <dt class="kicker--muted" data-i18n="confirmed.labelSize">Dumpster size</dt>
+            <dd id="confirmedSize" class="mt-1 font-semibold text-ink">14-yard flat rate</dd>
+          </div>
+          <div>
+            <dt class="kicker--muted" data-i18n="confirmed.labelDate">Delivery date</dt>
+            <dd id="confirmedDate" class="mt-1 font-semibold text-ink">—</dd>
+          </div>
+          <div>
+            <dt class="kicker--muted" data-i18n="confirmed.labelTime">1-hour window</dt>
+            <dd id="confirmedTime" class="mt-1 font-semibold text-ink">—</dd>
+          </div>
+          <div>
+            <dt class="kicker--muted" data-i18n="confirmed.labelDebris">Debris type</dt>
+            <dd id="confirmedDebris" class="mt-1 font-semibold text-ink">—</dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt class="kicker--muted" data-i18n="confirmed.labelAddress">Delivery location</dt>
+            <dd id="confirmedAddress" class="mt-1 font-semibold text-ink">—</dd>
+          </div>
+          <div id="confirmedRefRow" class="sm:col-span-2 hidden">
+            <dt class="kicker--muted" data-i18n="confirmed.labelRef">Confirmation reference</dt>
+            <dd id="confirmedRef" class="mt-1 price text-xs text-stone break-all"></dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Cancellation & rescheduling policy -->
+      <div class="rounded-xl border border-hairline bg-card p-5 space-y-2">
+        <div class="flex items-center gap-2 font-semibold text-ink">
+          <svg class="w-5 h-5 text-green shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span data-i18n="confirmed.cancelTitle">Free cancellation or rescheduling</span>
+        </div>
+        <p class="text-sm text-stone leading-relaxed" data-i18n="confirmed.cancelBody">
+          Need to change your delivery day or cancel? You can cancel or reschedule for free anytime before 3 p.m. the day before delivery. Just text or call (559) 495&#8209;8034.
+        </p>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <a id="confirmedTextBtn" href="sms:+15594958034?&body=Hi%20Big%20Bros%20%E2%80%94%20I%20just%20booked%20online."
+          class="btn-primary text-center focus-ring" data-i18n="confirmed.textUs">Text us delivery notes</a>
+        <a id="callCta" href="tel:+15594958034" class="btn-ghost text-center focus-ring" data-i18n="cta.call">Call us</a>
+        <a href="/" class="btn-ghost text-center focus-ring" data-i18n="confirmed.backHome">Back to home</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-card border-t border-hairline mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-stone">
+      <div>© <span id="year"></span> Big Bros Dumpster Rentals · Fresno &amp; Clovis, CA</div>
+      <div class="price text-ink">(559) 495&#8209;8034</div>
+    </div>
+  </footer>
+
+  <script src="js/i18n.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+
+</html>
