@@ -1,0 +1,15 @@
+<!-- Sticky Mobile CTA -->
+<div class="fixed bottom-0 left-0 right-0 z-50 sticky-glass lg:hidden">
+  <div class="max-w-7xl mx-auto px-4 py-3 grid grid-cols-3 gap-2">
+    <a id="callSticky" href="tel:+15594958034" class="btn-primary text-center text-sm py-3 px-2"
+      data-i18n="modal.call">Call</a>
+    <a id="textSticky" href="#" class="btn-ghost text-center text-sm py-3 px-2 bg-card"
+      data-i18n="modal.text">Text</a>
+{{#if quoteHref}}
+    <a href="{{quoteHref}}" class="btn-ghost text-center text-sm py-3 px-2 bg-card" data-i18n="nav.quote">Get a quote</a>
+{{else}}
+    <button id="quoteSticky" class="btn-ghost text-center text-sm py-3 px-2 bg-card" data-i18n="nav.quote">Get a
+      quote</button>
+{{/if}}
+  </div>
+</div>

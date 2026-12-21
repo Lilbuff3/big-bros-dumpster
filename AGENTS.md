@@ -48,7 +48,19 @@ Every landing page surfaces these (the "reassurance row" — 3 hairline-divided 
 
 ## Page pattern
 
-Every page is a standalone HTML file with: utility bar (green availability chip + `#langBtn` + `#topPhone`) → sticky nav (light `.glass`, logo links `/`, one orange `#openQuote`) → `<main>` → footer (`bg-card`) → sticky mobile CTA → SMS modal + quote modal → `i18n.js`/`app.js` script pair. There is no component system — when you change shared chrome on one page, update all pages (`index.html` is the canonical copy source).
+Every landing page is authored as a template under `src/pages/` and compiled into the repository root `*.html` files by `scripts/build-pages.mjs` (zero-dependency Node.js script run as part of `npm run build` before Tailwind CSS compilation). Shared layout chrome and interactive widgets live in `src/partials/`:
+
+- `utility-bar.html` — skip link + green availability chip + `#langBtn` + `#topPhone`
+- `header.html` — sticky `.glass` nav + `#mobileMenu` (supports `showBooking="true"` for pages with `#booking`)
+- `booking.html` — `#booking` calendar widget (requires `smsBody` parameter)
+- `quote-form.html` — `#pricing` section + `#quoteForm` wizard (requires `zipPlaceholder`; optional `showEyebrow="true"`)
+- `footer.html` — `bg-card` footer (optional `descI18n`, `descText`, `creditHref`)
+- `sticky-mobile-cta.html` — sticky mobile CTA bar (optional `quoteHref` for pages without `#quoteForm`)
+- `sms-modal.html` — `#smsModal` desktop SMS QR fallback modal
+- `quote-modal.html` — `#quoteModal` quick jump modal
+- `scripts.html` — `js/i18n.js` + `js/app.js` (`defer`, in order) + Vercel Speed Insights & Web Analytics
+
+When updating shared chrome or widgets, edit the partial in `src/partials/` and run `npm run build` (or `npm run watch`) to regenerate all 11 root landing pages and `css/tailwind.css`. Page-specific `<head>` metadata, JSON-LD blocks, and `<main>` copy are edited in `src/pages/<page>.html`. `404.html` remains a standalone lightweight error page in the repository root.
 
 Current pages: `index.html`, `fresno.html`, `clovis.html`, `contractors.html`, `cleanouts.html`, six neighborhood pages (`tower-district.html`, `woodward-park.html`, `fig-garden.html`, `sunnyside.html`, `old-town-clovis.html`, `harlan-ranch.html`), and `404.html`.
 

@@ -1,0 +1,154 @@
+<!-- BOOKING CALENDAR -->
+<section id="booking" class="space-y-8">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h2 class="text-3xl sm:text-4xl font-display font-semibold tracking-tight" data-i18n="booking.title">Pick a delivery day</h2>
+      <p class="kicker--muted hidden sm:block">24/7 delivery &bull; Select your date &amp; time</p>
+    </div>
+    <div class="kicker--muted hidden sm:block">
+      <span class="inline-flex items-center gap-2"><span
+          class="w-2 h-2 rounded-full bg-green"></span><span data-i18n="booking.status">Delivering today</span></span>
+    </div>
+  </div>
+
+  <!-- MOBILE ONLY: Simple Text CTA -->
+  <div class="lg:hidden space-y-4">
+    <div class="border border-hairline bg-card p-6 text-center space-y-4">
+      <p class="text-stone">Tell us what you need and we'll text back with availability and the best deal.</p>
+      <a id="mobileQuoteCta"
+        href="sms:+15594958034?&body={{url:smsBody}}"
+        class="block w-full bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
+        data-i18n="booking.mobileQuote">Text for a quick quote</a>
+      <p class="kicker--muted">No payment needed &bull; Instant reply</p>
+    </div>
+  </div>
+
+  <!-- DESKTOP ONLY: Full Calendar UI -->
+  <div class="hidden lg:grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Calendar Widget -->
+    <div class="lg:col-span-7 border border-hairline bg-card p-6">
+      <div class="flex items-center justify-between mb-6">
+        <button id="prevMonth"
+          class="btn-ghost text-sm py-2 px-3 bg-card">&larr; Prev</button>
+        <div id="calendarMonth" class="text-2xl font-display font-semibold"></div>
+        <button id="nextMonth"
+          class="btn-ghost text-sm py-2 px-3 bg-card">Next &rarr;</button>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1 mb-2">
+        <div class="text-center text-sm text-stone py-2">Sun</div>
+        <div class="text-center text-sm text-stone py-2">Mon</div>
+        <div class="text-center text-sm text-stone py-2">Tue</div>
+        <div class="text-center text-sm text-stone py-2">Wed</div>
+        <div class="text-center text-sm text-stone py-2">Thu</div>
+        <div class="text-center text-sm text-stone py-2">Fri</div>
+        <div class="text-center text-sm text-stone py-2">Sat</div>
+      </div>
+      <div id="calendarDays" class="grid grid-cols-7 gap-1"></div>
+    </div>
+
+    <!-- Time Slots & Booking Summary -->
+    <div class="lg:col-span-5 space-y-4">
+      <div class="rounded-2xl border border-hairline bg-ground p-6">
+        <div class="kicker"
+          data-i18n="booking.selectedDate">Selected date</div>
+        <div id="selectedDate" class="mt-2 text-2xl font-display font-semibold"
+          data-i18n="booking.selectDatePrompt">Select a date</div>
+      </div>
+
+      <div class="rounded-2xl border border-hairline bg-ground p-6">
+        <div class="kicker--muted mb-4" data-i18n="booking.timePrompt">Choose a delivery window (1 hour)</div>
+        <div id="timeSlots" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="08:00">8:00 AM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="09:00">9:00 AM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="10:00">10:00 AM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="11:00">11:00 AM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="12:00">12:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="13:00">1:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="14:00">2:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="15:00">3:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="16:00">4:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="17:00">5:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="18:00">6:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="19:00">7:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="20:00">8:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="21:00">9:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="22:00">10:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="23:00">11:00 PM</button>
+          <button type="button"
+            class="timeSlot p-3 border border-hairline hover:border-[var(--orange)] bg-card text-center text-sm"
+            data-time="00:00">12:00 AM</button>
+        </div>
+      </div>
+      <p class="kicker--muted mt-3" data-i18n="booking.timeNote">Evening and night windows available — we deliver around the clock</p>
+    </div>
+
+    <div class="lg:col-span-6 rounded-2xl border border-hairline bg-ground p-6">
+      <div class="kicker--muted mb-3" data-i18n="booking.sizePrompt">Choose a size</div>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button"
+          class="bookingSizeBtn p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
+          data-size="14">
+          <div class="font-display font-semibold text-xl">14 Yard</div>
+          <div class="text-sm text-stone">$399</div>
+        </button>
+        <button type="button"
+          class="bookingSizeBtn p-4 border border-hairline hover:border-[var(--orange)] bg-card text-left transition"
+          data-size="20">
+          <div class="font-display font-semibold text-xl">20 Yard</div>
+          <div class="text-sm text-stone">$499</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Debris Selection -->
+    <div class="lg:col-span-6 rounded-2xl border border-hairline bg-ground p-6">
+      <div class="kicker--muted mb-3" data-i18n="booking.debrisPrompt">Debris type</div>
+      <select id="bookingDebris" name="debris" title="Select debris type"
+        class="w-full bg-card border border-hairline p-4 text-ink focus:outline-none focus:border-[var(--orange)]">
+        <option value="Household Junk">Household Junk</option>
+        <option value="Construction Debris">Construction Debris</option>
+        <option value="Yard Waste">Yard Waste</option>
+        <option value="Furniture/Estate">Furniture / Estate Sales</option>
+      </select>
+    </div>
+
+    <a id="bookNowBtn" href="#" target="_blank" rel="noopener noreferrer"
+      class="lg:col-span-12 block w-full bg-[var(--orange)] text-white py-5 text-center font-display font-semibold text-xl hover:bg-[var(--orange-deep)] transition"
+      data-i18n="booking.bookNow">Check availability</a>
+    <p class="kicker--muted lg:col-span-12 text-center"
+      data-i18n="booking.secureNote">No payment now · we reply fast to confirm</p>
+  </div>
+</section>

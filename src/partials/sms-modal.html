@@ -1,0 +1,32 @@
+<!-- Desktop SMS Fallback Modal -->
+<div id="smsModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm">
+  <div class="card p-8 max-w-sm w-full relative overflow-hidden shadow-warm-lg">
+    <div class="absolute top-0 right-0 p-4">
+      <button id="closeSmsModal" class="text-stone hover:text-ink" aria-label="Close SMS Modal">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="space-y-6 text-center">
+      <div
+        class="inline-flex items-center justify-center w-16 h-16 bg-orange-wash text-orange-deep rounded-full mb-2">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <h3 class="font-display text-2xl font-semibold leading-tight">Text us from your phone</h3>
+      <p class="text-stone text-sm">Scan this code to start a text message for a quick quote.</p>
+
+      <div class="bg-white p-4 inline-block rounded-lg border border-hairline">
+        <img id="smsQrCode" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          alt="Scan to text Big Bros" class="w-40 h-40 hidden" width="160" height="160" />
+      </div>
+
+      <div class="pt-4 border-t border-hairline">
+        <p class="text-sm text-stone mb-2">Or text manually to</p>
+        <div class="price text-2xl">(559) 495‑8034</div>
+      </div>
+    </div>
+  </div>
+</div>
