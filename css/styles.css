@@ -443,6 +443,11 @@ button:active, a[class*="bg-"]:active {
         transform: none;
         transition: none;
     }
+
+    details.faq summary::after,
+    .city-chevron {
+        transition: none;
+    }
 }
 
 #smsModal.hidden {
@@ -467,9 +472,24 @@ article.group:hover {
                 0 16px 40px -16px rgba(35, 31, 26, 0.16);
 }
 
+/* ─── Desktop city dropdown ─── */
+#cityMenuBtn[aria-expanded="true"] {
+    color: var(--orange-deep);
+    background: var(--card);
+    box-shadow: 0 0 0 2px var(--orange-wash);
+}
+
+#cityMenuBtn[aria-expanded="true"] .city-chevron {
+    transform: rotate(180deg);
+}
+
 /* ─── FAQ detail open animation ─── */
 details.faq summary {
     list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     transition: color 0.2s ease;
 }
 
@@ -477,32 +497,38 @@ details.faq summary::-webkit-details-marker {
     display: none;
 }
 
-details.faq[open] summary {
-    color: var(--orange-deep);
-}
-
-details.faq > div {
-    animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.faq-toggle {
+details.faq summary::after {
+    content: "+";
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 26px;
     height: 26px;
     border-radius: 50%;
+    background: var(--card);
     border: 1px solid var(--hairline);
     color: var(--orange-deep);
+    font-family: Outfit, system-ui, -apple-system, sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
     flex: none;
-    transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+    transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
-details.faq[open] .faq-toggle {
+details.faq[open] summary {
+    color: var(--orange-deep);
+}
+
+details.faq[open] summary::after {
     background: var(--orange);
     color: #fff;
     border-color: var(--orange);
     transform: rotate(45deg);
+}
+
+details.faq > div {
+    animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ─── Headline tracking ─── */

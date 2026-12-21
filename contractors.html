@@ -192,15 +192,15 @@
           <a class="hover:text-ink" href="#pricing" data-i18n="nav.pricing">Quick quote</a>
           <a class="hover:text-ink" href="#booking" data-i18n="nav.booking">Book now</a>
           <a class="hover:text-ink" href="/cleanouts">Cleanouts</a>
-          <div class="relative group">
-            <button class="hover:text-ink flex items-center gap-1">
+          <div class="relative" data-city-dropdown>
+            <button id="cityMenuBtn" type="button" class="hover:text-ink flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg focus-ring transition-colors" aria-haspopup="true" aria-expanded="false" aria-controls="cityMenu">
               <span>Fresno / Clovis</span>
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-3 h-3 city-chevron transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M19 9l-7 7-7-7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg>
             </button>
-            <div
-              class="absolute left-0 mt-2 w-48 rounded-xl bg-card border border-hairline hidden group-hover:block group-focus-within:block shadow-warm-lg overflow-hidden">
+            <div id="cityMenu"
+              class="absolute left-0 mt-2 w-48 rounded-xl bg-card border border-hairline hidden shadow-warm-lg overflow-hidden z-50">
               <a href="/fresno" class="block px-4 py-3 text-ink hover:bg-ground border-b border-hairline">Fresno</a>
               <a href="/clovis" class="block px-4 py-3 text-ink hover:bg-ground">Clovis</a>
             </div>
@@ -802,7 +802,7 @@
                     <label class="block">
                       <span class="kicker--muted"
                         data-i18n="quote.phone">Phone (text ok)</span>
-                      <input id="phone" name="phone" inputmode="tel" placeholder="559..."
+                      <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="559..."
                         class="input mt-2" />
                     </label>
                   </div>
@@ -981,10 +981,10 @@
   </div>
 
   <!-- Desktop SMS Fallback Modal -->
-  <div id="smsModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm">
+  <div id="smsModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="smsModalTitle">
     <div class="card p-8 max-w-sm w-full relative overflow-hidden shadow-warm-lg">
       <div class="absolute top-0 right-0 p-4">
-        <button id="closeSmsModal" class="text-stone hover:text-ink" aria-label="Close SMS Modal">
+        <button id="closeSmsModal" type="button" class="text-stone hover:text-ink focus-ring rounded-lg" aria-label="Close SMS Modal">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
@@ -997,7 +997,7 @@
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
         </div>
-        <h3 class="font-display text-2xl font-semibold leading-tight">Text us from your phone</h3>
+        <h3 id="smsModalTitle" class="font-display text-2xl font-semibold leading-tight">Text us from your phone</h3>
         <p class="text-stone text-sm">Scan this code to start a text message for a quick quote.</p>
 
         <div class="bg-white p-4 inline-block rounded-lg border border-hairline">
