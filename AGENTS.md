@@ -6,8 +6,8 @@ Website for Big Bros Dumpster Rentals, a family-owned roll-off dumpster service 
 
 - **Static HTML**, one file per route. No framework, no bundler.
 - **Tailwind CSS v4** compiled locally via the Tailwind CLI. Source: `css/tailwind.src.css`. Output: `css/tailwind.css` (checked in, linked by every page). After editing HTML classes or `tailwind.src.css`, run `npm run build` (or `npm run watch` during development). The CDN runtime compiler is **not** used — it caused a zoomed-out flash on mobile.
-- **Vanilla JS** for interactivity: `js/app.js` (booking UI, modals), `js/i18n.js` (EN/ES toggle via `data-i18n` attributes, persisted in localStorage).
-- **Script order matters:** every page loads `js/i18n.js` then `js/app.js`, both with `defer`. app.js calls functions defined in i18n.js at init — reversing the order breaks all interactivity on the page.
+- **Vanilla JS** for interactivity: `js/app.js` (booking UI, modals, EN/ES toggle via `data-i18n` attributes persisted in `localStorage`) and `js/i18n-es.js` (Spanish-only dictionary lazy-loaded on demand when switching to or starting in Spanish).
+- **Script loading:** every content page loads only `<script src="js/app.js" defer></script>`. `js/app.js` skips translation work on default English loads and dynamically loads `js/i18n-es.js` only when `lang === 'es'` or the visitor clicks `#langBtn` / `#langBtnMobile`.
 - **Design tokens** live in two synced places: `css/tailwind.src.css` `@theme` (`--color-*`, generates utilities like `bg-card`, `text-stone`, `border-hairline`) and `css/styles.css` `:root` (plain aliases like `--orange` for JS/inline use). Change both together. Don't add new stylesheet files.
 - **Deployed to Vercel** (see `vercel.json`). Clean URLs enabled — internal links can be written as `/fresno` or `fresno.html`.
 
@@ -36,7 +36,7 @@ Calm concierge in a gritty industry: empathetic, transparent, hyper-local, appro
 
 ## Pricing copy rules
 
-Flat rates are **published**: 14-yard **$399 flat**, 20-yard **$499 flat** — 7-day rental, delivery, pickup, disposal, and mattresses/appliances/furniture included. Always pair with the protection line: "Includes up to 1 ton. Dirt, concrete, and roofing are quoted up front." If rates change, update: visible prices (search `$399`/`$499`), `pricing.*` i18n values (EN+ES), JSON-LD Offer `price` fields, and meta descriptions.
+Flat rates are **published**: 14-yard **$399 flat**, 20-yard **$499 flat** — 7-day rental, delivery, pickup, disposal, and mattresses/appliances/furniture included. Always pair with the protection line: "Includes up to 1 ton. Dirt, concrete, and roofing are quoted up front." If rates change, update: visible prices (search `$399`/`$499`), `pricing.*` Spanish values in `js/i18n-es.js`, JSON-LD Offer `price` fields, and meta descriptions.
 
 ## The three differentiators
 
@@ -48,14 +48,14 @@ Every landing page surfaces these (the "reassurance row" — 3 hairline-divided 
 
 ## Page pattern
 
-Every page is a standalone HTML file with: utility bar (green availability chip + `#langBtn` + `#topPhone`) → sticky nav (light `.glass`, logo links `/`, one orange `#openQuote`) → `<main>` → footer (`bg-card`) → sticky mobile CTA → SMS modal + quote modal → `i18n.js`/`app.js` script pair. There is no component system — when you change shared chrome on one page, update all pages (`index.html` is the canonical copy source).
+Every page is a standalone HTML file with: utility bar (green availability chip + `#langBtn` + `#topPhone`) → sticky nav (light `.glass`, logo links `/`, one orange `#openQuote`) → `<main>` → footer (`bg-card`) → sticky mobile CTA → SMS modal + quote modal → `<script src="js/app.js" defer></script>`. There is no component system — when you change shared chrome on one page, update all pages (`index.html` is the canonical copy source).
 
 Current pages: `index.html`, `fresno.html`, `clovis.html`, `contractors.html`, `cleanouts.html`, six neighborhood pages (`tower-district.html`, `woodward-park.html`, `fig-garden.html`, `sunnyside.html`, `old-town-clovis.html`, `harlan-ranch.html`), and `404.html`.
 
 ## i18n rules
 
-- Every copy change updates **both** `en` and `es` blocks in `js/i18n.js` in the same edit — missing keys fail silent (English leaks into Spanish mode).
-- Default text inside a `data-i18n` element must match the EN value or first paint flickers.
+- Static English HTML is the single source of truth for English copy — `js/app.js` captures initial `[data-i18n]` text before the first switch to Spanish so toggling back to English restores it without shipping an English dictionary.
+- Every copy change updates the static English HTML and the matching Spanish key in `js/i18n-es.js` in the same edit — missing keys fail silent (English leaks into Spanish mode).
 - Don't remove the EN/ES toggle or `data-i18n` attributes.
 
 ## SEO conventions
@@ -88,4 +88,4 @@ Current pages: `index.html`, `fresno.html`, `clovis.html`, `contractors.html`, `
 - Don't put color literals in `js/app.js` — toggle the CSS state classes instead.
 - Don't add `aggregateRating` without real review data.
 - Don't duplicate a city page for an unserved area. Current service area is Fresno + Clovis (plus surrounding Fresno County). Don't create pages for Sanger, Selma, Kerman, or Madera without confirmation.
-- Don't remove the EN/ES language toggle or `data-i18n` attributes without updating `js/i18n.js`.
+- Don't remove the EN/ES language toggle or `data-i18n` attributes without updating `js/i18n-es.js`.

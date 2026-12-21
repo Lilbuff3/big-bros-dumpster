@@ -1,4 +1,99 @@
 // -----------------------------
+// i18n (lazy-loaded Spanish dictionary)
+// -----------------------------
+let lang = (() => {
+    try { return localStorage.getItem('bigBrosLang') === 'es' ? 'es' : 'en'; }
+    catch (e) { return 'en'; }
+})();
+
+let englishCache = null;
+let esLoadPromise = null;
+let onLangChangeCalendar = null;
+
+function captureEnglishText() {
+    if (englishCache) return;
+    englishCache = new Map();
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+        englishCache.set(el, el.textContent);
+    });
+}
+
+function loadSpanishDict() {
+    if (window.i18nEs) return Promise.resolve(window.i18nEs);
+    if (esLoadPromise) return esLoadPromise;
+
+    esLoadPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'js/i18n-es.js';
+        script.async = true;
+        script.onload = () => {
+            if (window.i18nEs) {
+                resolve(window.i18nEs);
+            } else {
+                script.remove();
+                esLoadPromise = null;
+                reject(new Error('Spanish dictionary failed to initialize'));
+            }
+        };
+        script.onerror = () => {
+            script.remove();
+            esLoadPromise = null;
+            reject(new Error('Failed to load js/i18n-es.js'));
+        };
+        document.head.appendChild(script);
+    });
+
+    return esLoadPromise;
+}
+
+function refreshLangUi() {
+    validateZip();
+    if (step === 4) buildSummary();
+    if (onLangChangeCalendar) onLangChangeCalendar();
+}
+
+function applyLang() {
+    if (lang === 'es') {
+        return loadSpanishDict().then(dict => {
+            if (lang !== 'es') return;
+            captureEnglishText();
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                const val = dict[key];
+                if (val && el.textContent !== val) {
+                    el.textContent = val;
+                }
+            });
+            if (document.documentElement.lang !== 'es') {
+                document.documentElement.lang = 'es';
+            }
+            try { localStorage.setItem('bigBrosLang', 'es'); } catch (e) { /* private mode */ }
+            refreshLangUi();
+        }).catch(() => {
+            lang = 'en';
+            if (document.documentElement.lang !== 'en') {
+                document.documentElement.lang = 'en';
+            }
+            refreshLangUi();
+        });
+    }
+
+    if (englishCache) {
+        englishCache.forEach((val, el) => {
+            if (el.textContent !== val) {
+                el.textContent = val;
+            }
+        });
+    }
+    if (document.documentElement.lang !== 'en') {
+        document.documentElement.lang = 'en';
+    }
+    try { localStorage.setItem('bigBrosLang', 'en'); } catch (e) { /* private mode */ }
+    refreshLangUi();
+    return Promise.resolve();
+}
+
+// -----------------------------
 // Config (replace with real values)
 // -----------------------------
 const BUSINESS = {
@@ -346,19 +441,13 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
-    applyLang(); // Relies on 'applyLang' from i18n.js
-    validateZip();
-    if (step === 4) buildSummary();
-});
-
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
+function toggleLang() {
     lang = (lang === 'en') ? 'es' : 'en';
     applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+}
+
+document.getElementById('langBtn')?.addEventListener('click', toggleLang);
+document.getElementById('langBtnMobile')?.addEventListener('click', toggleLang);
 
 // -----------------------------
 // SMS Feature Logic
@@ -618,6 +707,11 @@ function setupCalendar() {
         }
     });
 
+    onLangChangeCalendar = () => {
+        renderCalendar();
+        updateSelectedDateLabel();
+    };
+
     // Initial render
     renderCalendar();
     updateSelectedDateLabel();
@@ -649,7 +743,9 @@ function setupScrollReveal() {
 // -----------------------------
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
-applyLang();
+if (lang !== 'en' || document.documentElement.lang !== 'en') {
+    applyLang();
+}
 showStep(1);
 setBusinessLinks();
 loadProgress();
