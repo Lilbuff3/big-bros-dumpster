@@ -88,22 +88,104 @@ let step = 1;
 const stepNames = { 1: "Location", 2: "Size", 3: "Details", 4: "Send" };
 
 // Service ZIP hints (not exhaustive)
+const clovisZips = new Set(["93611", "93612", "93619"]);
 const coreZips = new Set([
     // Fresno
     "93701", "93702", "93703", "93704", "93705", "93706", "93710", "93711", "93720", "93721", "93722", "93723", "93725", "93726", "93727", "93728", "93730",
     // Clovis
-    "93611", "93612", "93619"
+    ...clovisZips
 ]);
+
+let manualPermitCity = "fresno";
+
+function t(key, fallback = "") {
+    return (typeof i18n !== "undefined" && i18n[lang]?.[key]) || fallback;
+}
+
+function getZipCity(zip) {
+    if (!/^\d{5}$/.test(zip)) return null;
+    if (clovisZips.has(zip)) return "clovis";
+    if (coreZips.has(zip) && zip.startsWith("937")) return "fresno";
+    return null;
+}
+
+function isStreetPlacement(val) {
+    return String(val || "").toLowerCase().includes("street");
+}
+
+function isJobsitePlacement(val) {
+    return String(val || "").toLowerCase().includes("jobsite");
+}
+
+function updateDeliveryReadiness() {
+    const panel = _qS("#deliveryReadiness");
+    if (!panel) return;
+
+    const placement = _qS("#placement")?.value || "Driveway";
+    const zip = String(_qS("#zip")?.value || "").trim();
+    const detectedCity = getZipCity(zip);
+    const activeCity = detectedCity || manualPermitCity;
+
+    const headingEl = _qS("#readinessHeading");
+    const guidanceEl = _qS("#readinessGuidance");
+    const permitToggle = _qS("#permitCityToggle");
+    const permitCheckWrap = _qS("#prepPermitWrap");
+    const fresnoBtn = _qS("#permitCityFresno");
+    const clovisBtn = _qS("#permitCityClovis");
+
+    const titleBase = t("prep.title", "Delivery readiness");
+    const streetMode = isStreetPlacement(placement);
+    const jobsiteMode = isJobsitePlacement(placement);
+
+    if (streetMode) {
+        const modeLabel = t("prep.modeStreet", "Street");
+        const cityDisplay = activeCity === "clovis" ? "Clovis" : "Fresno";
+        const suffix = detectedCity ? ` (${cityDisplay} ${zip})` : "";
+        if (headingEl) headingEl.textContent = `${titleBase} · ${modeLabel}${suffix}`;
+
+        const basePermitText = activeCity === "clovis"
+            ? t("prep.streetClovis", "")
+            : t("prep.streetFresno", "");
+        const outSuffix = (!detectedCity && /^\d{5}$/.test(zip))
+            ? t("prep.streetOutOfAreaSuffix", "")
+            : "";
+        if (guidanceEl) guidanceEl.textContent = `${basePermitText}${outSuffix}`;
+
+        if (permitToggle) permitToggle.classList.toggle("hidden", Boolean(detectedCity));
+        if (permitCheckWrap) permitCheckWrap.classList.remove("hidden");
+        if (fresnoBtn) {
+            fresnoBtn.classList.toggle("is-selected", activeCity === "fresno");
+            fresnoBtn.setAttribute("aria-pressed", activeCity === "fresno" ? "true" : "false");
+        }
+        if (clovisBtn) {
+            clovisBtn.classList.toggle("is-selected", activeCity === "clovis");
+            clovisBtn.setAttribute("aria-pressed", activeCity === "clovis" ? "true" : "false");
+        }
+    } else if (jobsiteMode) {
+        const modeLabel = t("prep.modeJobsite", "Jobsite");
+        if (headingEl) headingEl.textContent = `${titleBase} · ${modeLabel}`;
+        if (guidanceEl) guidanceEl.textContent = t("prep.jobsiteBody", "");
+        if (permitToggle) permitToggle.classList.add("hidden");
+        if (permitCheckWrap) permitCheckWrap.classList.add("hidden");
+    } else {
+        const modeLabel = t("prep.modeDriveway", "Driveway");
+        if (headingEl) headingEl.textContent = `${titleBase} · ${modeLabel}`;
+        if (guidanceEl) guidanceEl.textContent = t("prep.drivewayBody", "");
+        if (permitToggle) permitToggle.classList.add("hidden");
+        if (permitCheckWrap) permitCheckWrap.classList.add("hidden");
+    }
+}
 
 function showStep(n) {
     step = n;
     steps.forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== step));
     if (stepNum) stepNum.textContent = String(step);
-    if (stepLabel) stepLabel.textContent = stepNames[step] || "";
+    if (stepLabel) stepLabel.textContent = t(`quote.step${step}`, stepNames[step] || "");
     if (progress) progress.style.width = `${(step / 4) * 100}%`;
     if (nextBtn) {
         nextBtn.classList.toggle('hidden', step >= 3);
     }
+    if (step === 3) updateDeliveryReadiness();
 }
 
 function validateZip() {
@@ -160,12 +242,20 @@ function buildSummary() {
     const phone = _qS("#phone")?.value?.trim() || "";
     const notes = _qS("#notes")?.value?.trim() || "";
 
+    const prepItems = [];
+    if (_qS("#prepApproach")?.checked) prepItems.push(t("prep.summaryApproach", "Approach cleared"));
+    if (_qS("#prepOverhead")?.checked) prepItems.push(t("prep.summaryOverhead", "Overhead checked"));
+    if (isStreetPlacement(placement) && _qS("#prepPermit")?.checked) {
+        prepItems.push(t("prep.summaryPermit", "Permit/HOA reviewed"));
+    }
+
     const lines = [
         `ZIP: ${zip}`,
         `Size: ${size ? size + ' yard' : ''}`,
         `Debris: ${debris}`,
         `Needed: ${date || 'ASAP'}`,
         `Placement: ${placement}`,
+        prepItems.length ? `${t("prep.summaryLabel", "Site prep")}: ${prepItems.join(", ")}` : "",
         `Name: ${name}`,
         `Phone: ${phone}`,
         notes ? `Notes: ${notes}` : ""
@@ -213,7 +303,29 @@ _qSA("[data-prev]").forEach(btn => btn.addEventListener('click', () => {
 }));
 
 // ZIP live check
-_qS("#zip")?.addEventListener('input', validateZip);
+_qS("#zip")?.addEventListener('input', () => {
+    validateZip();
+    updateDeliveryReadiness();
+});
+
+// Placement live readiness update
+_qS("#placement")?.addEventListener('change', () => {
+    updateDeliveryReadiness();
+    if (step === 4) buildSummary();
+    saveProgress();
+});
+
+// Manual city permit toggle (for out-of-area or blank ZIP in Street mode)
+_qS("#permitCityFresno")?.addEventListener('click', () => {
+    manualPermitCity = "fresno";
+    updateDeliveryReadiness();
+    saveProgress();
+});
+_qS("#permitCityClovis")?.addEventListener('click', () => {
+    manualPermitCity = "clovis";
+    updateDeliveryReadiness();
+    saveProgress();
+});
 
 // Size buttons
 _qSA(".sizeBtn").forEach(btn => {
@@ -267,6 +379,10 @@ function saveProgress() {
         name: _qS("#name")?.value || "",
         phone: _qS("#phone")?.value || "",
         notes: _qS("#notes")?.value || "",
+        prepApproach: Boolean(_qS("#prepApproach")?.checked),
+        prepOverhead: Boolean(_qS("#prepOverhead")?.checked),
+        prepPermit: Boolean(_qS("#prepPermit")?.checked),
+        permitCity: manualPermitCity,
         savedAt: Date.now()
     };
     localStorage.setItem('bigBrosLead', JSON.stringify(data));
@@ -275,14 +391,19 @@ function saveProgress() {
 function loadProgress() {
     try {
         const saved = localStorage.getItem('bigBrosLead');
-        if (!saved) return;
+        if (!saved) {
+            updateDeliveryReadiness();
+            return;
+        }
         const data = JSON.parse(saved);
         const EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
         if (Date.now() - (data.savedAt || 0) > EXPIRY_MS) {
             localStorage.removeItem('bigBrosLead');
+            updateDeliveryReadiness();
             return;
         }
         const set = (sel, val) => { const el = _qS(sel); if (el && val) el.value = val; };
+        const setCheck = (sel, val) => { const el = _qS(sel); if (el) el.checked = Boolean(val); };
         set("#zip", data.zip);
         set("#size", data.size);
         if (data.debris) setDebris(data.debris);
@@ -291,7 +412,14 @@ function loadProgress() {
         set("#name", data.name);
         set("#phone", data.phone);
         set("#notes", data.notes);
+        setCheck("#prepApproach", data.prepApproach);
+        setCheck("#prepOverhead", data.prepOverhead);
+        setCheck("#prepPermit", data.prepPermit);
+        if (data.permitCity === "clovis" || data.permitCity === "fresno") {
+            manualPermitCity = data.permitCity;
+        }
         validateZip();
+        updateDeliveryReadiness();
     } catch (e) { console.warn("Persistence failed", e); }
 }
 
@@ -304,6 +432,15 @@ function loadProgress() {
             if (step === 4) buildSummary();
             saveProgress();
         });
+    });
+});
+
+["prepApproach", "prepOverhead", "prepPermit"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', () => {
+        if (step === 4) buildSummary();
+        saveProgress();
     });
 });
 
@@ -346,19 +483,17 @@ form?.addEventListener('submit', (e) => {
 // -----------------------------
 // Language toggle
 // -----------------------------
-document.getElementById('langBtn')?.addEventListener('click', () => {
+function handleLangToggle() {
     lang = (lang === 'en') ? 'es' : 'en'; // Relies on 'lang' from i18n.js
     applyLang(); // Relies on 'applyLang' from i18n.js
+    if (stepLabel) stepLabel.textContent = t(`quote.step${step}`, stepNames[step] || "");
     validateZip();
+    updateDeliveryReadiness();
     if (step === 4) buildSummary();
-});
+}
 
-document.getElementById('langBtnMobile')?.addEventListener('click', () => {
-    lang = (lang === 'en') ? 'es' : 'en';
-    applyLang();
-    validateZip();
-    if (step === 4) buildSummary();
-});
+document.getElementById('langBtn')?.addEventListener('click', handleLangToggle);
+document.getElementById('langBtnMobile')?.addEventListener('click', handleLangToggle);
 
 // -----------------------------
 // SMS Feature Logic

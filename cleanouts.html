@@ -126,7 +126,7 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Can I throw mattresses and appliances in the dumpster?",
+        "name": "Can I throw mattresses and appliances in?",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "Yes. Our flat rate covers mattresses, box springs, couches, fridges, washers, dryers, and furniture with no per-item surcharges. Freon-containing appliances just need to be noted when you book."
@@ -134,18 +134,18 @@
       },
       {
         "@type": "Question",
-        "name": "How fast can you drop a dumpster for a cleanout?",
+        "name": "How fast can you drop it off?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "We make same-day happen. The bros are on 24/7 — call or text anytime across Fresno and Clovis."
+          "text": "We make same-day happen. We answer around the clock — call or text anytime across Fresno and Clovis."
         }
       },
       {
         "@type": "Question",
-        "name": "What size dumpster do I need for a cleanout?",
+        "name": "What size do I need?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "A 14-yard fits most single-room, garage, or attic cleanouts. A 20-yard covers whole-home, estate, or multi-room cleanouts. When in doubt, text a photo and we'll size it."
+          "text": "The 14-yard fits most single-room, garage, or attic cleanouts. The 20-yard covers whole-home, estate, or multi-room jobs. Text a photo and we'll size it."
         }
       },
       {
@@ -153,7 +153,31 @@
         "name": "Are you a licensed hauler?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Big Bros is a licensed hauler with a franchise agreement with Fresno County. You're working with a legally authorized local operator, not a broker."
+          "text": "Yes. Big Bros is a licensed hauler with a franchise agreement with Fresno County. You're working with a legally authorized local operator, not a broker call center."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How long can I keep it?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Most cleanouts take a few days to a week. Need longer? Just ask when you book — we'll work with your timeline."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I put it on the street?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Private driveways need no city permit. For public street or right-of-way placement, check HOA rules and obtain an encroachment permit before delivery: in Fresno, apply through City of Fresno Public Works (Traffic Operations & Planning) with your address, bin size, and dates; in Clovis, apply through City of Clovis Engineering / Public Works for a temporary encroachment permit. Text us your address if you want us to double-check before drop-off."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How much space and clearance does the delivery truck need?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Plan for 60 ft of straight approach length, 10.5 ft of width, 25–30 ft of vertical overhead clearance (clear of power lines and tree branches), a 12 ft unlocked gate if entering a yard or jobsite, and a firm, level surface. Move parked cars ahead of drop-off — we place wooden boards under every wheel to protect your driveway."
         }
       }
     ]
@@ -526,6 +550,48 @@
       </div>
     </section>
 
+    <!-- DELIVERY PREP & BOARD PROTECTION -->
+    <section id="delivery-prep" class="rounded-2xl bg-card border border-hairline p-6 sm:p-10 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="kicker" data-i18n="prep.cleanoutsKicker">Before we roll up</p>
+          <h2 class="text-2xl sm:text-3xl font-display font-semibold tracking-tight mt-1" data-i18n="prep.cleanoutsTitle">Delivery prep &amp; driveway board protection</h2>
+        </div>
+        <span class="chip chip--green text-xs py-1 px-3" data-i18n="prep.badge">Clearance check</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl border border-hairline bg-ground px-4 py-3">
+          <div class="mono text-base font-semibold text-ink" data-i18n="prep.specApproachVal">60 ft</div>
+          <div class="text-xs text-stone" data-i18n="prep.specApproachLabel">straight approach</div>
+        </div>
+        <div class="rounded-xl border border-hairline bg-ground px-4 py-3">
+          <div class="mono text-base font-semibold text-ink" data-i18n="prep.specWidthVal">10.5 ft</div>
+          <div class="text-xs text-stone" data-i18n="prep.specWidthLabel">width</div>
+        </div>
+        <div class="rounded-xl border border-hairline bg-ground px-4 py-3">
+          <div class="mono text-base font-semibold text-ink" data-i18n="prep.specOverheadVal">25–30 ft</div>
+          <div class="text-xs text-stone" data-i18n="prep.specOverheadLabel">overhead</div>
+        </div>
+        <div class="rounded-xl border border-hairline bg-ground px-4 py-3">
+          <div class="mono text-base font-semibold text-ink" data-i18n="prep.specGateVal">12 ft</div>
+          <div class="text-xs text-stone" data-i18n="prep.specGateLabel">unlocked gate</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-hairline bg-ground p-5 space-y-2">
+          <div class="kicker--muted" data-i18n="prep.asideTitle">Driveway protection &amp; clearance</div>
+          <p class="text-stone text-sm leading-relaxed" data-i18n="prep.drivewayBody">Private driveways need no city permit. We place wooden boards under every wheel and contact point to protect concrete, pavers, and asphalt. Move parked cars ahead of drop-off and avoid soft soil or steep slopes.</p>
+          <p class="text-xs text-stone" data-i18n="prep.surfaceNote">Requires a firm, level surface — concrete, asphalt, or compacted gravel.</p>
+        </div>
+        <div class="rounded-xl border border-hairline bg-ground p-5 space-y-2">
+          <div class="kicker--muted" data-i18n="faq.q2">Can I put it on the street?</div>
+          <p class="text-stone text-sm leading-relaxed" data-i18n="prep.cleanoutsPermitNote">Private driveways need no city permit. For public street drops, apply for an encroachment permit through City of Fresno Public Works or City of Clovis Engineering / Public Works before delivery, and check HOA rules if applicable.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- FAQ -->
     <section id="faq" class="space-y-6 rounded-2xl bg-card border border-hairline p-6 sm:p-10">
       <div>
@@ -553,6 +619,14 @@
         <details class="faq rounded-xl border border-hairline bg-card p-5">
           <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="cleanouts.faq.q5">How long can I keep it?</summary>
           <div class="mt-3 text-stone" data-i18n="cleanouts.faq.a5">Most cleanouts take a few days to a week. Need longer? Just ask when you book — we'll work with your timeline.</div>
+        </details>
+        <details class="faq rounded-xl border border-hairline bg-card p-5">
+          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q2">Can I put it on the street?</summary>
+          <div class="mt-3 text-stone" data-i18n="faq.a2">Private driveways need no city permit. For public street or right-of-way placement, check HOA rules and obtain an encroachment permit before delivery: in Fresno, apply through City of Fresno Public Works (Traffic Operations &amp; Planning) with your address, bin size, and dates; in Clovis, apply through City of Clovis Engineering / Public Works for a temporary encroachment permit. Text us your address if you want us to double-check before drop-off.</div>
+        </details>
+        <details class="faq rounded-xl border border-hairline bg-card p-5">
+          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q5">How much space and clearance does the delivery truck need?</summary>
+          <div class="mt-3 text-stone" data-i18n="faq.a5">Plan for 60 ft of straight approach length, 10.5 ft of width, 25–30 ft of vertical overhead clearance (clear of power lines and tree branches), a 12 ft unlocked gate if entering a yard or jobsite, and a firm, level surface. Move parked cars ahead of drop-off — we place wooden boards under every wheel to protect your driveway.</div>
         </details>
       </div>
 
