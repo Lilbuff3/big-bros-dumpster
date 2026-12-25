@@ -445,8 +445,20 @@ button:active, a[class*="bg-"]:active {
     }
 }
 
-#smsModal.hidden {
+#smsModal.hidden,
+#prepPermitWrap.hidden,
+#permitCityToggle.hidden,
+.btn-primary.hidden {
     display: none;
+}
+
+.readiness-check {
+    accent-color: var(--orange);
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.15rem;
+    flex: none;
+    cursor: pointer;
 }
 
 .band-forest p {

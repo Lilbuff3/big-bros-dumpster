@@ -123,7 +123,7 @@
         "name": "Can I put it on the street?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Sometimes, depending on city and street rules. If you need street placement, we'll tell you exactly what to check for permits."
+          "text": "Private driveways need no city permit. For public street or right-of-way placement, check HOA rules and obtain an encroachment permit before delivery: in Fresno, apply through City of Fresno Public Works (Traffic Operations & Planning) with your address, bin size, and dates; in Clovis, apply through City of Clovis Engineering / Public Works for a temporary encroachment permit. Text us your address if you want us to double-check before drop-off."
         }
       },
       {
@@ -140,6 +140,14 @@
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "Yes. We answer around the clock and make same-day happen. Text or call with your ZIP, size, and debris type."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How much space and clearance does the delivery truck need?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Plan for 60 ft of straight approach length, 10.5 ft of width, 25–30 ft of vertical overhead clearance (clear of power lines and tree branches), a 12 ft unlocked gate if entering a yard or jobsite, and a firm, level surface. Move parked cars ahead of drop-off — we place wooden boards under every wheel to protect your driveway."
         }
       }
     ]
@@ -764,7 +772,67 @@
                     </label>
                   </div>
 
-                  <p class="kicker--muted" data-i18n="quote.permitNote">Street placement can need a city permit — we'll tell you what usually works in Fresno and Clovis.</p>
+                  <!-- Inline Delivery Readiness Panel -->
+                <div id="deliveryReadiness" class="mt-4 rounded-xl border border-hairline bg-ground p-4 sm:p-5 space-y-3.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-4 h-4 text-orange-deep flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M1 3h15v13H1z" />
+                        <path d="M16 8h4l3 3v5h-7V8z" />
+                        <circle cx="5.5" cy="18.5" r="2.5" />
+                        <circle cx="18.5" cy="18.5" r="2.5" />
+                      </svg>
+                      <h3 id="readinessHeading" class="font-display font-semibold text-base text-ink">Delivery readiness · Driveway</h3>
+                    </div>
+                    <span class="chip chip--green text-xs py-0.5 px-2.5" data-i18n="prep.badge">Clearance check</span>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="rounded-lg border border-hairline bg-card px-3 py-2">
+                      <div class="mono text-sm font-semibold text-ink" data-i18n="prep.specApproachVal">60 ft</div>
+                      <div class="text-xs text-stone" data-i18n="prep.specApproachLabel">straight approach</div>
+                    </div>
+                    <div class="rounded-lg border border-hairline bg-card px-3 py-2">
+                      <div class="mono text-sm font-semibold text-ink" data-i18n="prep.specWidthVal">10.5 ft</div>
+                      <div class="text-xs text-stone" data-i18n="prep.specWidthLabel">width</div>
+                    </div>
+                    <div class="rounded-lg border border-hairline bg-card px-3 py-2">
+                      <div class="mono text-sm font-semibold text-ink" data-i18n="prep.specOverheadVal">25–30 ft</div>
+                      <div class="text-xs text-stone" data-i18n="prep.specOverheadLabel">overhead</div>
+                    </div>
+                    <div class="rounded-lg border border-hairline bg-card px-3 py-2">
+                      <div class="mono text-sm font-semibold text-ink" data-i18n="prep.specGateVal">12 ft</div>
+                      <div class="text-xs text-stone" data-i18n="prep.specGateLabel">unlocked gate</div>
+                    </div>
+                  </div>
+
+                  <p class="text-xs text-stone" data-i18n="prep.surfaceNote">Requires a firm, level surface — concrete, asphalt, or compacted gravel.</p>
+
+                  <div id="permitCityToggle" class="hidden flex flex-wrap items-center gap-2 pt-0.5">
+                    <span class="text-xs font-medium text-stone" data-i18n="prep.cityPrompt">Check city street-permit rules:</span>
+                    <button type="button" id="permitCityFresno" class="rounded-full border border-hairline bg-card px-3 py-1 text-xs font-semibold text-ink hover:border-orange transition is-selected" aria-pressed="true" data-i18n="prep.cityFresno">City of Fresno</button>
+                    <button type="button" id="permitCityClovis" class="rounded-full border border-hairline bg-card px-3 py-1 text-xs font-semibold text-ink hover:border-orange transition" aria-pressed="false" data-i18n="prep.cityClovis">City of Clovis</button>
+                  </div>
+
+                  <p id="readinessGuidance" class="text-sm text-stone leading-relaxed">Private driveways need no city permit. We place wooden boards under every wheel and contact point to protect concrete, pavers, and asphalt. Move parked cars ahead of drop-off and avoid soft soil or steep slopes.</p>
+
+                  <div class="space-y-2 pt-1">
+                    <label class="flex items-start gap-2.5 cursor-pointer text-sm text-ink">
+                      <input id="prepApproach" type="checkbox" class="readiness-check" />
+                      <span data-i18n="prep.checkApproach">60 ft straight path and parked cars cleared</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 cursor-pointer text-sm text-ink">
+                      <input id="prepOverhead" type="checkbox" class="readiness-check" />
+                      <span data-i18n="prep.checkOverhead">25–30 ft overhead clear of power lines and branches</span>
+                    </label>
+                    <label id="prepPermitWrap" class="hidden flex items-start gap-2.5 cursor-pointer text-sm text-ink">
+                      <input id="prepPermit" type="checkbox" class="readiness-check" />
+                      <span data-i18n="prep.checkPermit">Street permit or HOA rules reviewed</span>
+                    </label>
+                  </div>
+
+                  <p class="text-xs text-stone" data-i18n="prep.optionalNote">Optional — unsure about a tight spot? Send the quote or text us a photo and we'll check it.</p>
+                </div>
 
                   <div class="pt-2">
                     <button type="button" id="toStep4"
@@ -844,6 +912,16 @@
                 </ul>
               </div>
 
+            <div class="rounded-xl border border-hairline bg-ground p-6">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-green flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 2l7 4v6c0 5-3 9-7 10-4-1-7-5-7-10V6l7-4z" />
+                </svg>
+                <div class="kicker--muted" data-i18n="prep.asideTitle">Driveway protection &amp; clearance</div>
+              </div>
+              <p class="mt-2 text-ink/80 text-sm leading-relaxed" data-i18n="prep.asideBody">Wooden boards go under every wheel and contact point to protect concrete, pavers, and asphalt driveways. Plan for 60 ft straight approach, 10.5 ft width, 25–30 ft overhead clearance, and a 12 ft unlocked gate on firm, level ground.</p>
+            </div>
+
               <div class="rounded-2xl border border-hairline bg-ground p-6">
                 <div class="kicker--muted" data-i18n="rules.head">What can't go in</div>
                 <div class="mt-2 text-ink/80" data-i18n="rules.body">Hazardous items (paint, chemicals), batteries, and some appliances need extra steps. Ask us — we'll point you to the right disposal option.</div>
@@ -916,7 +994,7 @@
         </details>
         <details class="faq rounded-xl border border-hairline bg-card p-5">
           <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q2">Can I put it on the street?</summary>
-          <div class="mt-3 text-stone" data-i18n="faq.a2">Sometimes, depending on city and street rules. If you need street placement, we'll tell you exactly what to check for permits.</div>
+          <div class="mt-3 text-stone" data-i18n="faq.a2">Private driveways need no city permit. For public street or right-of-way placement, check HOA rules and obtain an encroachment permit before delivery: in Fresno, apply through City of Fresno Public Works (Traffic Operations &amp; Planning) with your address, bin size, and dates; in Clovis, apply through City of Clovis Engineering / Public Works for a temporary encroachment permit. Text us your address if you want us to double-check before drop-off.</div>
         </details>
         <details class="faq rounded-xl border border-hairline bg-card p-5">
           <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q3">What can't go in the dumpster?</summary>
@@ -925,6 +1003,10 @@
         <details class="faq rounded-xl border border-hairline bg-card p-5">
           <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q4">Do you deliver same-day?</summary>
           <div class="mt-3 text-stone" data-i18n="faq.a4">Yes. We answer around the clock and make same-day happen. Text or call with your ZIP, size, and debris type.</div>
+        </details>
+        <details class="faq rounded-xl border border-hairline bg-card p-5">
+          <summary class="cursor-pointer font-display font-semibold text-xl" data-i18n="faq.q5">How much space and clearance does the delivery truck need?</summary>
+          <div class="mt-3 text-stone" data-i18n="faq.a5">Plan for 60 ft of straight approach length, 10.5 ft of width, 25–30 ft of vertical overhead clearance (clear of power lines and tree branches), a 12 ft unlocked gate if entering a yard or jobsite, and a firm, level surface. Move parked cars ahead of drop-off — we place wooden boards under every wheel to protect your driveway.</div>
         </details>
       </div>
 
